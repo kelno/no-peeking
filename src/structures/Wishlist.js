@@ -67,6 +67,9 @@ export class Wishlist {
   }
 
   async add({ itemUrlOrName, suggest, note, addedBy }) {
+    // Fork: a field sent twice arrives as a list, which broke the page that showed it
+    itemUrlOrName = itemUrlOrName == null ? '' : `${itemUrlOrName}`
+    note = note == null ? undefined : `${note}`
     if (!itemUrlOrName) {
       throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
     }
@@ -82,7 +85,7 @@ export class Wishlist {
       if (url) productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
       // Fork: the lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
-      console.log('Product lookup failed:', url.href, `${err}`)
+      console.log('Product lookup failed:', JSON.stringify(url.href), `${err}`)
       nonFatalErrors.push(_CC.lang('WISHLIST_LOOKUP_FAILED'))
     }
 
@@ -270,7 +273,8 @@ export class Wishlist {
       if (!Object.prototype.hasOwnProperty.call(data, key)) {
         throw new Error(_CC.lang('NOTE_MISSING_PROP', key))
       }
-      item[key] = data[key]
+      // Fork: as strings, since a field sent twice arrives as a list, which broke the list page for everyone
+      item[key] = data[key] == null ? data[key] : `${data[key]}`
     }
     this.#keepVersionForReserver(item, before, editor)
 
@@ -291,7 +295,11 @@ export class Wishlist {
     try {
       productData = await getProductData(item.url, _CC.config.proxyServer)
     } catch (err) {
-      console.log('Product lookup failed:', item.url, `${err}`)
+      console.log(
+        'Product lookup failed:',
+        JSON.stringify(`${item.url}`),
+        `${err}`,
+      )
       throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'))
     }
     if (!productData) return // short-circuit when there's no data

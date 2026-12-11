@@ -2,7 +2,7 @@
 
 This page is for whoever puts the site on a server. Once it runs, the [admin guide](admin-guide.md) takes over.
 
-You need a machine that stays on, with Docker, and a way for your family to reach it from their phones: usually a domain name and a reverse proxy that adds HTTPS.
+You need a machine that stays on, with Docker and Docker Compose v2 (the `docker compose` command), and a way for your family to reach it from their phones: usually a domain name and a reverse proxy that adds HTTPS.
 
 ## Quick start with Docker
 
@@ -39,13 +39,29 @@ Then, in the `wishlist` folder, build and start it:
 docker compose up --detach --build
 ```
 
-The site now answers on port 3000 of this machine, and your reverse proxy sends `wishlist.example.org` there. With [Caddy](https://caddyserver.com/) on the same machine, which also gets the HTTPS certificate on its own, that is all of its config:
+The site now answers on port 3000 of this machine, and only there.
+
+## First visit
+
+The first visitor gets a **Setup** page that creates the admin account, so do it before the site is on the internet. From your own computer, open a tunnel to the server:
+
+```sh
+ssh -L 3000:127.0.0.1:3000 your-server
+```
+
+then open `http://localhost:3000/` (followed by the path, if `ROOT_URL` has one), choose your username and password, and log in.
+
+## Putting it online
+
+Have your reverse proxy send `wishlist.example.org` to port 3000. With [Caddy](https://caddyserver.com/) on the same machine, which also gets the HTTPS certificate on its own, this is all of its config; add it, then reload Caddy:
 
 ```
 wishlist.example.org {
     reverse_proxy 127.0.0.1:3000
 }
 ```
+
+If you skipped the tunnel, open the site's address right away: anyone on the internet could otherwise be the first visitor. If you get the login page instead of Setup, someone else got there first, so stop the site, empty `data`, and start again.
 
 <details>
 <summary>When Caddy runs in Docker too</summary>
@@ -64,44 +80,12 @@ networks:
     name: caddy_default
 ```
 
-with `caddy_default` replaced by the network Caddy is on (`docker network ls` lists them). In Caddy's config, use `reverse_proxy wishlist:80` in place of `127.0.0.1:3000`, here and under a path below, then reload Caddy.
+with `caddy_default` replaced by the network Caddy is on (`docker network ls` lists them). In Caddy's config, use `reverse_proxy wishlist:80` in place of `127.0.0.1:3000`, then reload Caddy. Without `ports`, the tunnel above doesn't reach the site, so do the first visit through its address.
 
 </details>
-
-## First visit
-
-Open the site's address as soon as it answers: the first visitor gets a **Setup** page that creates the admin account, and anyone on the internet could be that visitor. Choose your username and password there, then log in. If someone else got there first, stop the site, empty `data`, and start again.
-
-## Settings
-
-Settings go in the `environment` part of `compose.yaml`. After changing one, run `docker compose up --detach` again.
-
-| Setting | What it does |
-|---|---|
-| `ROOT_URL` | The site's full address. Invitation and password links are built from it, so set it, or the admin gets links without the domain. |
-| `SITE_TITLE` | The name in the top bar and the browser tab. "Christmas Community" by default. |
-| `LANGUAGE` | `en-us` (the default) or `fr-fr`; other codes in `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
-| `PFP` | `"false"` turns off profile pictures. Keep the quotes, here and for the other `"true"` and `"false"` values. |
-
-The site options, such as the login duration, are set by the admin on the site itself: see [Site options](admin-guide.md#site-options).
 
 <details>
-<summary>Less common settings</summary>
-
-| Setting | What it does |
-|---|---|
-| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
-| `SINGLE_LIST` | `"true"` sends everyone to the admin's list, for a wedding or birthday registry. Keep a single admin with it. |
-| `LISTS_PUBLIC` | `"true"` lets anyone with the address read the lists without logging in. Reserving still needs an account. Visitors without an account see who reserved what, so a list's owner can too, by logging out. |
-| `GUEST_PASSWORD` | Lets visitors without an account read the lists and reserve gifts, by adding `?pw=` and this password to the address of any page; their browser then remembers it. All guests count as one person, "a guest". It turns `LISTS_PUBLIC` off. As with `LISTS_PUBLIC`, guests see who reserved what. The password ends up in addresses and logs, so don't reuse a real one. |
-| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Adds a "Sign in with Google" button. Register `ROOT_URL` followed by `auth/oidc/redirect` and by `auth/oidc/link/redirect` as redirect addresses with Google. For another provider, also set `OIDC_PROVIDER_NAME`, `OIDC_ISSUER`, `OIDC_AUTHORIZATION_URL`, `OIDC_TOKEN_URL` and `OIDC_USERINFO_URL`. People link their account from their profile. |
-| `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
-| `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community has a newer version, checked on GitHub every hour. This fork doesn't follow its releases one by one, so it's off by default. |
-| `UPDATE_GPD` | `"true"` lets the server update, every hour from npm, the library that reads shop pages, and restart itself. Off by default. |
-
-</details>
-
-## Under a path instead of a domain
+<summary>Under a path instead of a domain</summary>
 
 To serve the site at an address such as `https://example.org/gifts/`, set `ROOT_URL` to that address and have the proxy pass the path on unchanged. With Caddy, inside the `example.org` block, use `handle`, not `handle_path`, which would remove the path:
 
@@ -112,20 +96,60 @@ handle /gifts/* {
 }
 ```
 
-Moving an existing site to a new domain logs everyone out. To keep bookmarks and invitation links working, have the old address redirect to the new one, for example `redir https://example.org/gifts{uri} permanent` in the old site's Caddy block.
+</details>
+
+Moving an existing site to a new address logs everyone out. To keep bookmarks and invitation links working, have the old address redirect to the new one. For a site that was at the root of `old.example.org`, the old block becomes:
+
+```
+old.example.org {
+    redir https://wishlist.example.org{uri} permanent
+}
+```
+
+## Settings
+
+Settings go in the `environment` part of `compose.yaml`. Write `"true"` and `"false"` with their quotes. After changing one, run `docker compose up --detach` again.
+
+| Setting | What it does |
+|---|---|
+| `ROOT_URL` | The site's full address. Invitation and password links are built from it, so set it, or the admin gets links without the domain. |
+| `SITE_TITLE` | The name in the top bar and the browser tab. "Christmas Community" by default. |
+| `LANGUAGE` | `en-us` (the default) or `fr-fr`; other codes in `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
+| `PFP` | `"false"` turns off profile pictures. |
+
+The site options, such as the login duration, are set by the admin on the site itself: see [Site options](admin-guide.md#site-options).
+
+<details>
+<summary>Less common settings</summary>
+
+| Setting | What it does |
+|---|---|
+| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
+| `SINGLE_LIST` | `"true"` sends everyone to one admin's list, for a wedding or birthday registry. With several admins, it's the one whose username comes first alphabetically. |
+| `LISTS_PUBLIC` | Visitors without an account see who reserved what and the ideas others added, so a list's owner can too, by logging out. `"true"` lets anyone with the address read the lists without logging in; reserving still needs an account. |
+| `GUEST_PASSWORD` | Guests see who reserved what and the ideas others added, as with `LISTS_PUBLIC`, which this setting turns off. It lets visitors without an account read the lists, reserve gifts and add ideas, by adding `?pw=` and this password to the address of any page; their browser then remembers it. All guests count as one person, "a guest", so any guest can cancel another guest's reservation. The password ends up in addresses and logs, so don't reuse a real one. |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Adds a "Sign in with Google" button. Register `ROOT_URL` followed by `auth/oidc/redirect` and by `auth/oidc/link/redirect` as redirect addresses with Google. For another provider, also set `OIDC_PROVIDER_NAME`, `OIDC_ISSUER`, `OIDC_AUTHORIZATION_URL`, `OIDC_TOKEN_URL` and `OIDC_USERINFO_URL`. People link their account from their profile. |
+| `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
+| `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community's version differs from this one. |
+| `UPDATE_GPD` | `"true"` lets the server update, every hour from npm, the library that reads shop pages, and restart itself. |
+
+</details>
 
 ## Your data
 
-Everything the site keeps is in the `data` folder: lists, accounts, uploaded pictures, and the key that keeps people logged in. The container writes it as root.
+Everything the site keeps is in the `data` folder: lists, accounts, uploaded pictures, and the key that keeps people logged in.
 
-**To back it up**, stop the site for the few seconds of the copy, and copy the folder, ideally to another machine. As a script that cron can run each night as root:
+**To back it up**, stop the site for the few seconds of the copy, and copy the folder, ideally to another machine. As a script that cron can run each night as root, since the container writes `data` as root:
 
 ```sh
 #!/bin/sh
 cd /path/to/wishlist || exit 1
+mkdir -p /backups
 docker compose stop
 cp --archive data "/backups/wishlist-$(date +%F-%H%M)"
+status=$?
 docker compose start
+exit $status
 ```
 
 Then send `/backups` off the machine with whatever you already use, and delete old copies now and then.
@@ -134,16 +158,25 @@ Then send `/backups` off the machine with whatever you already use, and delete o
 
 ## Updating
 
-Back up first, then get the new version and rebuild:
+Back up first, note the version you have, then get the new one and rebuild:
 
 ```sh
+git -C app rev-parse HEAD
 git -C app pull
 docker compose up --detach --build
 ```
 
-Your data stays in `data`.
+If the new version misbehaves, go back to the one you noted, and restore the backup if the site had already changed the data:
 
-## Without Docker
+```sh
+git -C app checkout <the noted commit>
+docker compose up --detach --build
+```
+
+Before the next update, run `git -C app switch -` to get back on the branch.
+
+<details>
+<summary>Without Docker</summary>
 
 The site runs on Node.js 24. In the repository's folder, as the user that will run it:
 
@@ -154,3 +187,5 @@ npm start
 ```
 
 `npm start` must run from that folder, which also holds the data, in `dbs`. The site answers on port 3000 (`PORT` changes it). Settings go in a `.env` file there, one `NAME=value` per line, and `HOST=127.0.0.1` keeps the site off the network for a reverse proxy on the same machine; without it, it listens on every network interface. To back it up, stop it and copy `dbs`.
+
+</details>

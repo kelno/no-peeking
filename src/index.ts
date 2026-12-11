@@ -24,6 +24,7 @@ import ensurePfp from './utils/ensurePfp.js'
 import { SESSION_DAY } from './structures/Settings.js'
 import { SessionStore, markAuthChange } from './sessionStore.js'
 import { nameKey } from './structures/DisplayNames.js'
+import { IMPERSONATED_BY } from './impersonation.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -215,7 +216,9 @@ if (config.oidcEnabled) {
 passport.serializeUser((user, callback) =>
   callback(
     null,
-    user.impersonatedBy ? { id: user._id, by: user.impersonatedBy } : user._id,
+    user[IMPERSONATED_BY]
+      ? { id: user._id, by: user[IMPERSONATED_BY] }
+      : user._id,
   ),
 )
 
@@ -302,7 +305,8 @@ app.use((req, _res, next) => {
     return logIn.apply(this, args)
   }
   req.logout = req.logOut = function (...args) {
-    markAuthChange(this)
+    // Only with a login, so that a visitor's post to /logout stores no session (saveUninitialized is off)
+    if (this.session?.passport?.user) markAuthChange(this)
     return logOut.apply(this, args)
   }
   next()

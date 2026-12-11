@@ -17,6 +17,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **The list page's add button only on phones** (`src/views/wishlist.pug`, `src/static/js/wishlist.js`, `WISHLIST_ADD_NEW` in French): it only scrolls to the add form, so on a wide screen, with the form in view, it looked like the form's own button and did nothing. It now shows on phones only, with a down arrow, scrolls smoothly and makes the form flash.
 - **No refresh button on the list page** (`src/views/wishlist.pug`): it only reloaded the page, as the browser does, and the owner found it clutter.
 - **The user menu on the right** (`src/views/includes/navbar.pug`): the name and its menu sit at the top bar's right end and open under the name, as on most sites; upstream put them on the left, next to the title.
+- **The home page's heading uses the short title** (`WISHLISTS_TITLE` in `src/languages/fr-fr.ts`): "Noël - Listes d'envies", at the owner's request, where the site title gave "Listes de Noël - Listes d'envies".
 - **Password-reset links expire** (`src/routes/resetpw/index.js`): upstream compared `doc.expiry`, a field only invite links have, so a reset link stayed valid until used. It now compares `doc.pwExpiry`, which the admin page sets and shows.
 
 ## Not differences

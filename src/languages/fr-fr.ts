@@ -264,7 +264,8 @@ export const strings = {
   WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n > 1 ? 'envies' : 'envie'}`,
   WISHLISTS_COUNT_PLEDGED: (n) => `${n} ${n > 1 ? 'réservées' : 'réservée'}`,
   WISHLISTS_COUNT_UNPLEDGED: (n) => `${n} à prendre`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listes d'envies`,
+  // Fork: the short title ("Noël"), since the site title ("Listes de Noël") repeated "Listes"
+  WISHLISTS_TITLE: `${_CC.config.shortTitle} - Listes d'envies`,
   YES: 'Oui',
   NO: 'Non',
 } as const

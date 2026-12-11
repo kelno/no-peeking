@@ -91,6 +91,9 @@ jobs:
       - name: Start it as the deploy does
         run: |
           mkdir data
+          # As kelno-infra's christmas_community task runs it (its environment list and quadlet), so change both
+          # together. The title, language and login length only need to differ from the app's defaults, to show they
+          # reach it; they are the family site's.
           docker run --detach --name smoke --init --user "$(id -u):$(id -g)" \
             --volume "$PWD/data:/data" --publish 127.0.0.1:1885:1885 \
             --env PORT=1885 --env ROOT_URL=https://wishes.example/noel/ --env TRUST_PROXY=true \
@@ -115,9 +118,13 @@ jobs:
           location=$(curl --silent --output /dev/null --cookie cookies --write-out '%{redirect_url}' "$BASE")
           echo "home page sends to: $location"
           case "$location" in */noel/wishlist*) ;; *) exit 1 ;; esac
-          # In the deploy's language and title
+          # The title, language and login length set above reach the app: French text, not only French settings echoed
           curl --fail --silent --show-error --location --cookie cookies "$BASE" | grep --quiet '<title>.*Listes de Noël'
-          curl --fail --silent --show-error "${BASE}login" | grep --quiet 'lang="fr'
+          curl --fail --silent --show-error "${BASE}login" | grep --quiet 'Mot de passe'
+          expires=$(awk -F '\t' '$6 == "christmas_community.connect.sid" { print $5 }' cookies)
+          left=$((expires - $(date +%s)))
+          echo "login cookie lasts $left s"
+          if [ "$left" -lt 7775900 ] || [ "$left" -gt 7776000 ]; then exit 1; fi
           ls -l data data/dbs
       - name: The app's log
         if: always()

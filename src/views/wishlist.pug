@@ -54,6 +54,10 @@ block content
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
       //- data-group keeps a drag within the owner's own items or within the others', as the page shows them
       li.wish-card(id=item.id, data-group=(item.addedBy === req.params.user ? 'own' : 'other'), class=reserved ? 'is-reserved' : '')
+        if canManage
+          //- Only a hint that the card can be dragged: the whole card is the handle
+          span.icon.wish-grip(aria-hidden='true')
+            i.fas.fa-grip-vertical
         if item.image
           .wish-image
             img(src=item.image, alt='', loading='lazy')

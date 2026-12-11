@@ -5,9 +5,10 @@ export default function () {
   const router = express.Router()
 
   router.get('/', verifyAuth(), (_req, res) => res.render('logout'))
-  router.post('/', (req, res) => {
-    req.logout()
-    res.redirect('/')
+  router.post('/', (req, res, next) => {
+    // Fork: passport saves the session before replacing it, which would store one for a visitor never logged in
+    if (!req.user) return res.redirect('/')
+    req.logout((err) => (err ? next(err) : res.redirect('/')))
   })
 
   return router

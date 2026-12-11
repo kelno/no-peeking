@@ -1,50 +1,133 @@
-// Fork: session-pouchdb-store keeps each session in memory and merges every save into it, one level deep. A request
-// saves the session as it loaded it, so one that ended after a login or logout of the same session (a slow "fill from
-// the link", say) put back the login from before: a logout came undone. Each login and logout now bumps the session's
-// `authGen` (markAuthChange), and a save or touch that carries an older one changes everything but the login and
-// its messages, which were meant for whoever was logged in before.
-// The store's changes feed is off for the same reason: it re-applied the app's own commits, late, over newer changes,
-// and the app is the only one writing to its sessions database. The store also replaced the live session's cookie
-// with a plain copy, so express-session then wrote a new login's cookie without its options (no expiry, no HttpOnly):
-// it now gets a shallow copy of the session.
-import PouchSession from 'session-pouchdb-store'
+// Fork: the sessions' store, in place of session-pouchdb-store, unmaintained, which kept every session in memory,
+// merged every save into it, re-applied its own commits late through a changes feed, never deleted a session, and
+// failed to destroy one that was never saved, which passport 0.7 does at every login. Each session is one document of
+// the sessions database, laid out as that store left them (the session's fields, with its id as `_id`), so the
+// sessions it stored still log in.
+//
+// passport gives a session a new id at each login and logout and destroys the old one. A request that started before
+// and ends after would save the old session again, bringing back a login that ended, so a session id destroyed by
+// this process is never written again.
+import session from 'express-session'
 
-const LOGIN_FIELDS = ['passport', 'authGen', 'flash']
+const DAY = 24 * 60 * 60 * 1000
+// A save that only pushes the expiry back (express-session's touch) is written when it moves by at least this much
+const TOUCH_STEP = DAY
+const SAVE_TRIES = 3
 
-export class SessionStore extends PouchSession {
-  constructor(pouchDB, options) {
-    super(pouchDB, options)
+// For a call without a callback: an error is logged rather than left unhandled
+const logError = (error, _data) => {
+  if (error) console.log('Session store:', `${error}`)
+}
+
+export class SessionStore extends session.Store {
+  #db
+  #destroyed = new Set()
+
+  constructor(db) {
+    super()
+    this.#db = db
+    void this.#removeExpired()
+    setInterval(() => void this.#removeExpired(), DAY).unref()
   }
 
-  _subscribe() {}
-
-  set(sid, session, callback) {
-    this.#withoutStaleLogin(sid, session, callback, (copy) =>
-      super.set(sid, copy, callback),
+  get(sid, callback = logError) {
+    this.#read(sid).then(
+      (doc) => callback(null, doc && !isExpired(doc) ? sessionOf(doc) : null),
+      callback,
     )
   }
 
-  touch(sid, session, callback) {
-    this.#withoutStaleLogin(sid, session, callback, (copy) =>
-      super.touch(sid, copy, callback),
-    )
+  set(sid, data, callback = logError) {
+    if (this.#destroyed.has(sid)) return callback()
+    this.#write(sid, data).then(() => callback(), callback)
   }
 
-  #withoutStaleLogin(sid, session, callback, write) {
-    super.get(sid, (err, stored) => {
-      if (err) return callback?.(err)
-      const copy = { ...session }
-      if ((copy.authGen ?? 0) < (stored?.authGen ?? 0)) {
-        for (const field of LOGIN_FIELDS) delete copy[field]
+  touch(sid, data, callback = logError) {
+    if (this.#destroyed.has(sid)) return callback()
+    this.#read(sid)
+      .then((doc) => {
+        const moved = expiryOf(plain(data)) - (doc ? expiryOf(doc) : 0)
+        if (doc && moved < TOUCH_STEP) return
+        return this.#write(sid, data)
+      })
+      .then(() => callback(), callback)
+  }
+
+  destroy(sid, callback = logError) {
+    this.#destroyed.add(sid)
+    this.#remove(sid).then(() => callback(), callback)
+  }
+
+  async #read(sid) {
+    try {
+      return await this.#db.get(sid)
+    } catch (error) {
+      if (error.status === 404) return null
+      throw error
+    }
+  }
+
+  // The whole session, over whatever is stored: another request's save of the same session in the meantime gives way
+  async #write(sid, data) {
+    for (let tries = 1; ; tries++) {
+      const stored = await this.#read(sid)
+      try {
+        await this.#db.put({
+          ...plain(data),
+          _id: sid,
+          ...(stored ? { _rev: stored._rev } : {}),
+        })
+        return
+      } catch (error) {
+        if (error.status !== 409 || tries >= SAVE_TRIES) throw error
       }
-      write(copy)
-    })
+    }
+  }
+
+  async #remove(sid) {
+    const stored = await this.#read(sid)
+    if (!stored) return
+    try {
+      await this.#db.remove(stored)
+    } catch (error) {
+      // Saved or removed meanwhile: the id is refused from now on anyway
+      if (error.status !== 409 && error.status !== 404) throw error
+    }
+  }
+
+  async #removeExpired() {
+    try {
+      const { rows } = await this.#db.allDocs({ include_docs: true })
+      const expired = rows.filter((row) => isExpired(row.doc))
+      await this.#db.bulkDocs(
+        expired.map((row) => ({
+          _id: row.id,
+          _rev: row.doc._rev,
+          _deleted: true,
+        })),
+      )
+    } catch (error) {
+      console.log('Expired sessions not removed:', `${error}`)
+    }
   }
 }
 
-// A login or logout of this session: older saves no longer carry the login (above), and messages queued for whoever
-// was logged in aren't shown to whoever is next on this browser. Set to null, not deleted, since the store merges.
-export function markAuthChange(req) {
-  req.session.authGen = (req.session.authGen ?? 0) + 1
-  if (req.session.flash) req.session.flash = null
+// The session as express-session gives it, as JSON: its cookie becomes plain data
+function plain(data) {
+  return JSON.parse(JSON.stringify(data))
+}
+
+// The session in a stored document, without the document's own fields and the old store's bookkeeping
+function sessionOf(doc) {
+  const { _id, _rev, $ts, $dirty, ...data } = doc
+  return data
+}
+
+function expiryOf(data) {
+  const expires = data.cookie?.expires
+  return expires ? new Date(expires).getTime() : Infinity
+}
+
+function isExpired(doc) {
+  return expiryOf(doc) <= Date.now()
 }

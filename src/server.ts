@@ -20,7 +20,7 @@ import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
 import { checkPassword } from './utils/passwords.js'
 import { sessionMaxAgeMs } from './structures/Settings.js'
-import { SessionStore, markAuthChange } from './sessionStore.js'
+import { SessionStore } from './sessionStore.js'
 import { cleanName, nameKey } from './structures/DisplayNames.js'
 import { IMPERSONATED_BY } from './impersonation.js'
 
@@ -269,7 +269,7 @@ const sessionCookie = {
 _CC.settings.onChange(() => {
   sessionCookie.maxAge = sessionMaxAgeMs(_CC.settings)
 })
-// Fork: the store keeps a request that ends late from undoing a login or logout, or the cookie's options (sessionStore.js)
+// Fork: the fork's own store, which also ends a login for good at logout (sessionStore.js)
 const sessionStore = new SessionStore(new PouchDB('sessions'))
 app.use(
   session({
@@ -306,20 +306,6 @@ app.use((req, _res, next) => {
 })
 app.use(passport.initialize())
 app.use(passport.session())
-// Fork: each login and logout is marked in the session (sessionStore.js); passport's authenticate calls req.logIn too
-app.use((req, _res, next) => {
-  const { logIn, logOut } = req
-  req.login = req.logIn = function (...args) {
-    markAuthChange(this)
-    return logIn.apply(this, args)
-  }
-  req.logout = req.logOut = function (...args) {
-    // Only with a login, so that a visitor's post to /logout stores no session (saveUninitialized is off)
-    if (this.session?.passport?.user) markAuthChange(this)
-    return logOut.apply(this, args)
-  }
-  next()
-})
 
 app.use((await import('./middlewares/locals.js')).default)
 

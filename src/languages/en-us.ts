@@ -55,8 +55,6 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SELF: 'You cannot demote yourself.',
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} is no longer an admin.`,
-  ADMIN_SETTINGS_USERS_EDIT_IMPERSONATE_SUCCESS: (name) =>
-    `You're now acting as ${name}.`, // Fork: as WISHLIST_ACT_AS
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'No username provided',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN: 'user is already admin',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'User not found.',
@@ -112,7 +110,6 @@ export const strings = {
   CONFIRM_ACCOUNT_INVALID:
     "This link isn't valid. If you already chose your password with it, log in with your name and that password. Otherwise, some characters at the end may have been cut off, or the account was deleted.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
-  CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'New password',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
@@ -143,9 +140,7 @@ export const strings = {
   WISHLIST_PLEDGE_DONE: (name) => `You reserved "${name}".`,
   LOGIN_BUTTON: 'Log In',
   LOGIN_OIDC_BUTTON: `Sign in with ${_CC.config.oidcProviderName}`,
-  LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',
   LOGIN_PASSWORD: 'Password',
-  LOGIN_USERNAME_PLACEHOLDER: 'john',
   LOGIN_USERNAME: 'Username',
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
@@ -159,8 +154,6 @@ export const strings = {
   LOGIN_SSO_UNLINK_FAILURE: 'Failed to unlink account',
   LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS:
     'The external account is already linked to another account on this site!',
-  LOGIN_SSO_CREATED_USER: (username) =>
-    `Congratulations, ${username}! You've been added and automatically logged in!`,
   LOGOUT_BUTTON: 'Log Out',
   NAVBAR_ADMIN: 'Admin Settings',
   NAVBAR_LOGIN: 'Log In',
@@ -168,7 +161,6 @@ export const strings = {
   NAVBAR_PROFILE: 'Profile',
   NAVBAR_WISHLIST: 'My Wishlist',
   NOTE_BACK: (name) => `Back to ${name}'s wishlist`,
-  NOTE_GET_PRODUCT_DATA: 'Get Product Data',
   NOTE_GUARD: 'Invalid user',
   NOTE_IMAGE_URL: 'Image URL',
   NOTE_MISSING_PROP: (prop) => `Missing property ${prop}`, // not really possible to localize this unfortunately
@@ -180,9 +172,6 @@ export const strings = {
   NOTE_REFRESH_HELP: "Takes the name, price and image from the link's page.",
   NOTE_REFRESH_SAVE_FIRST: 'Save a link first to fill the item from its page.',
   NOTE_CANCEL: 'Cancel',
-  NOTE_REMOVE_GUARD: 'Invalid user',
-  NOTE_REMOVE_MISSING: 'Has no note',
-  NOTE_REMOVE_SUCCESS: 'Successfully removed note',
   NOTE_SAVE_BUTTON: 'Save Item',
   NOTE_SUCCESS: 'Successfully saved!',
   NOTE_URL: 'URL',
@@ -202,8 +191,6 @@ export const strings = {
   PROFILE_PASSWORD_TITLE: (name) => `Profile Settings - Password - ${name}`,
   PROFILE_PHONE_MODEL: 'Phone Model',
   PROFILE_RING_SIZE: 'Ring Size',
-  PROFILE_SAVE_PFP_DISABLED: 'Profile pictures are disabled.',
-  PROFILE_SAVE_PFP_SUCCESS: 'Saved profile picture!',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Change Password',
   // Fork: display names
   PROFILE_DISPLAY_NAME_HEADER: 'Your name',
@@ -243,7 +230,6 @@ export const strings = {
     `Hello ${name}! Make up a new password here; you'll log in with it from now on.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Reset Link Invalid`,
   RESET_PASSWORD_HEADER_VALID: `${_CC.config.siteTitle} | Reset Password`,
-  RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
   RESET_PASSWORD_PASSWORD: 'New password',
   RESET_PASSWORD_SUCCESS: 'Password reset successfully!',
   RESET_PASSWORD_ALREADY_USED:
@@ -301,21 +287,13 @@ export const strings = {
   WISHLIST_DELETE: 'Delete',
   WISHLIST_EDIT_ITEM: 'Edit Item',
   WISHLIST_FETCH_FAIL: 'Failed to fetch the wishlist -- does the user exist?',
-  WISHLIST_IMAGE: 'Image',
   WISHLIST_ITEM_MISSING: 'Failed to find item',
   WISHLIST_MOVE_DOWN: 'Move Down',
-  WISHLIST_MOVE_BOTTOM: 'Move Bottom',
   WISHLIST_MOVE_GUARD: 'Not correct user',
   WISHLIST_MOVE_INVALID: 'Invalid move',
-  WISHLIST_MOVE_ITEM_DOWN: 'Move Item Down',
-  WISHLIST_MOVE_ITEM_BOTTOM: 'Move Item Bottom',
-  WISHLIST_MOVE_ITEM_TOP: 'Move Item Top',
-  WISHLIST_MOVE_ITEM_UP: 'Move Item Up',
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
-  WISHLIST_MOVE_TOP: 'Move Top',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',
   WISHLIST_MOVE_UP: 'Move Up',
-  WISHLIST_NAME: 'Name',
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optional',
   WISHLIST_PLEDGE_DUPLICATE: 'Item already reserved',
@@ -323,7 +301,6 @@ export const strings = {
   WISHLIST_OWN_LIST_WHILE_ACTING:
     "You're acting as someone else. Go back to your account to change your own wishlist.", // Fork
   WISHLIST_PLEDGE_ITEM: 'Reserve item',
-  WISHLIST_PLEDGE_SUCCESS: 'Item reserved!',
   WISHLIST_PLEDGE: 'Reserve',
   WISHLIST_PLEDGED: (pledgedBy) => `Reserved by ${pledgedBy}`,
   WISHLIST_PLEDGED_GUEST: 'Reserved by a guest',
@@ -331,7 +308,6 @@ export const strings = {
     `Added a gift for ${user}, reserved by you.`,
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
     `Suggested a gift for ${user}: anyone can reserve it.`, // Fork
-  WISHLIST_PRICE: 'Price',
   WISHLIST_REFRESH_GUARD: 'Invalid user',
   WISHLIST_REFRESH_NO_URL: 'Item has no URL.',
   WISHLIST_REFRESH_SUCCESS: 'Successfully refreshed data!',
@@ -346,12 +322,9 @@ export const strings = {
   WISHLIST_UNPLEDGE_GUARD: 'You did not reserve this', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: 'Reservation cancelled.',
   WISHLIST_UNPLEDGE: 'Cancel reservation',
-  WISHLIST_UNPLEDGE_ITEM: 'Cancel reservation',
   WISHLIST_URL_LABEL: `Item URL or Name (<a href="${_CC.config.base}supported-sites">Supported Sites</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Item URL or Name is required',
-  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
-  WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
   // Fork: the home page's counts, one tag each
   WISHLISTS_COUNT_EMPTY: 'no items yet',
   WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,

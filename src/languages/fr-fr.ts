@@ -59,8 +59,6 @@ export const strings = {
     'Vous ne pouvez pas vous supprimer vous même.',
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} n'est plus un administrateur.`,
-  ADMIN_SETTINGS_USERS_EDIT_IMPERSONATE_SUCCESS: (name) =>
-    `Vous agissez maintenant en tant que ${name}.`, // Fork: as WISHLIST_ACT_AS
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED:
     "Aucun nom d'utilisateur fourni",
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
@@ -124,7 +122,6 @@ export const strings = {
   CONFIRM_ACCOUNT_INVALID:
     "Ce lien n'est pas valide. Si vous avez déjà choisi votre mot de passe avec lui, connectez-vous avec votre nom et ce mot de passe. Sinon, la fin du lien a peut-être été coupée, ou le compte a été supprimé.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Enregistrer mon mot de passe',
-  CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
   // read as one they had been sent
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'Nouveau mot de passe',
@@ -155,9 +152,7 @@ export const strings = {
     `Supprimer le compte « ${name} » et sa liste ?`,
   LOGIN_BUTTON: 'Connexion',
   LOGIN_OIDC_BUTTON: `Se connecter avec ${_CC.config.oidcProviderName}`,
-  LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',
   LOGIN_PASSWORD: 'Mot de passe', // Fork: upstream left it in English
-  LOGIN_USERNAME_PLACEHOLDER: 'jean',
   LOGIN_USERNAME: "Nom d'utilisateur",
   LOGIN_INCORRECT_USERNAME: 'Nom d’utilisateur incorrect',
   LOGIN_INCORRECT_PASSWORD: 'Mot de passe incorrect',
@@ -171,9 +166,6 @@ export const strings = {
   LOGIN_SSO_UNLINK_FAILURE: 'Impossible de dissocier le compte',
   LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS:
     'Ce compte externe est déjà associé à un autre compte sur ce site !',
-  // Fork: the one string French lacked, so that French counts as complete (Language.ts)
-  LOGIN_SSO_CREATED_USER: (username) =>
-    `Bienvenue, ${username} ! Votre compte a été créé et votre session est ouverte.`,
   LOGOUT_BUTTON: 'Déconnexion', // Fork: with its accent
   NAVBAR_ADMIN: 'Administration', // Fork: as ADMIN_SETTINGS_HEADER
   NAVBAR_LOGIN: 'Connexion',
@@ -181,7 +173,6 @@ export const strings = {
   NAVBAR_PROFILE: 'Profil',
   NAVBAR_WISHLIST: "Ma liste d'envies",
   NOTE_BACK: (name) => `Retour à la liste d'envie de ${name}`,
-  NOTE_GET_PRODUCT_DATA: 'Obtenir des données sur le produit',
   NOTE_GUARD: 'Utilisateur invalide',
   NOTE_IMAGE_URL: "URL de l'Image",
   NOTE_MISSING_PROP: (prop) => `Propriété manquante ${prop}`, // not really possible to localize this unfortunately
@@ -195,9 +186,6 @@ export const strings = {
   NOTE_REFRESH_SAVE_FIRST:
     "Enregistrez d'abord un lien pour pouvoir remplir l'article depuis sa page.",
   NOTE_CANCEL: 'Annuler',
-  NOTE_REMOVE_GUARD: 'Utilisateur invalide',
-  NOTE_REMOVE_MISSING: "N'a pas de note",
-  NOTE_REMOVE_SUCCESS: 'Note supprimée avec succès',
   NOTE_SAVE_BUTTON: "Enregistrer l'article",
   NOTE_SUCCESS: 'Enregistré avec succès!',
   NOTE_URL: 'Lien', // Fork: plainer than "URL"
@@ -218,8 +206,6 @@ export const strings = {
     `Paramètres de profil - Mot de passe - ${name}`,
   PROFILE_PHONE_MODEL: 'Modèle de téléphone',
   PROFILE_RING_SIZE: 'Taille de bague',
-  PROFILE_SAVE_PFP_DISABLED: 'Les photos de profil sont désactivées.',
-  PROFILE_SAVE_PFP_SUCCESS: 'Photo de profil enregistrée !',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Changer le mot de passe',
   // Fork: display names
   PROFILE_DISPLAY_NAME_HEADER: 'Votre nom',
@@ -259,7 +245,6 @@ export const strings = {
     `Bonjour ${name} ! Inventez ici un nouveau mot de passe : c'est avec lui que vous vous connecterez désormais.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de réinitialisation invalide`,
   RESET_PASSWORD_HEADER_VALID: `${_CC.config.siteTitle} | Réinitialiser le mot de passe`,
-  RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
   RESET_PASSWORD_PASSWORD: 'Nouveau mot de passe', // Fork: was English
   RESET_PASSWORD_SUCCESS: 'Réinitialisation du mot de passe avec succès!',
   RESET_PASSWORD_ALREADY_USED:
@@ -319,21 +304,13 @@ export const strings = {
   WISHLIST_EDIT_ITEM: "Modifier l'article",
   WISHLIST_FETCH_FAIL:
     "Échec de la récupération de la liste de souhaits : l'utilisateur existe-t-il ?",
-  WISHLIST_IMAGE: 'Image',
   WISHLIST_ITEM_MISSING: "Impossible de trouver l'article",
   WISHLIST_MOVE_DOWN: 'Descendre',
-  WISHLIST_MOVE_BOTTOM: 'Descendre tout en bas',
   WISHLIST_MOVE_GUARD: 'Utilisateur incorrect',
   WISHLIST_MOVE_INVALID: 'Déplacement Invalide',
-  WISHLIST_MOVE_ITEM_DOWN: "Déplacer l'élément tout en bas",
-  WISHLIST_MOVE_ITEM_BOTTOM: "Descendre l'élément",
-  WISHLIST_MOVE_ITEM_TOP: "Déplacer l'élément tout en haut",
-  WISHLIST_MOVE_ITEM_UP: "Déplacer l'élément en haut",
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
-  WISHLIST_MOVE_TOP: 'Déplacer tout en haut',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
   WISHLIST_MOVE_UP: 'Monter', // Fork: one place up, as WISHLIST_MOVE_DOWN (upstream read as "to the top")
-  WISHLIST_NAME: 'Nom',
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
   WISHLIST_PLEDGE_DUPLICATE: 'Article déjà promis pour',
@@ -342,7 +319,6 @@ export const strings = {
   WISHLIST_OWN_LIST_WHILE_ACTING:
     "Vous agissez en tant que quelqu'un d'autre. Revenez à votre compte pour changer votre propre liste.", // Fork
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
-  WISHLIST_PLEDGE_SUCCESS: "L'article a été promis avec succès!",
   WISHLIST_PLEDGE_DONE: (name) => `Vous avez réservé « ${name} ».`, // Fork: reserving said nothing
   WISHLIST_PLEDGE: "Je l'offre",
   // Fork: "réservé", the word the home page uses
@@ -352,7 +328,6 @@ export const strings = {
     `Cadeau ajouté pour ${user}, réservé par vous.`, // Fork: said « proposé » for a reservation too
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
     `Cadeau proposé pour ${user} : les autres peuvent le réserver.`, // Fork
-  WISHLIST_PRICE: 'Prix',
   WISHLIST_REFRESH_GUARD: 'Utilisateur invalide',
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",
   WISHLIST_REFRESH_SUCCESS: 'Données actualisées avec succès!',
@@ -366,13 +341,10 @@ export const strings = {
   WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site
   WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès !",
-  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: as WISHLIST_UNPLEDGE_ITEM
-  WISHLIST_UNPLEDGE_ITEM: 'Annuler la réservation',
+  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: was « Se désengager »
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",
-  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
-  WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
   // Fork: the home page's counts, one tag each
   WISHLISTS_COUNT_EMPTY: "pas encore d'envies",
   WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n > 1 ? 'envies' : 'envie'}`,

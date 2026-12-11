@@ -5,7 +5,7 @@ import marked from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
-import { impersonatorOf } from '../../impersonation.js'
+import { isActingOnOwnList } from '../../impersonation.js'
 
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
@@ -68,7 +68,7 @@ export default function (db) {
         const wishlist = await wishlistManager.get(req.params.user)
         await wishlist.fetch()
         // Fork: an admin acting as someone sees their own real list as its owner would (routes/impersonate)
-        const hideReservations = impersonatorOf(req) === wishlist.username
+        const hideReservations = isActingOnOwnList(req, wishlist.username)
         const items = await wishlist.itemsVisibleToUser(
           hideReservations ? wishlist.username : req.user._id,
         )
@@ -104,23 +104,16 @@ export default function (db) {
   )
 
   // Fork: while an admin acts as someone, the admin's own list shows as its owner sees it, with no add form and no
-  // reserve buttons (routes/impersonate). A tab left open from before could still post here, reserving a gift on the
-  // admin's own list in the other person's name, which the admin couldn't see once back in their account. The two
-  // "seen" routes would tell, by their answer, whether the person reserved a gift there, or dismiss their notes.
-  router.post(
-    [
-      '/:user',
-      '/:user/pledge/:itemId',
-      '/:user/unpledge/:itemId',
-      '/:user/seen/:itemId',
-      '/:user/removed-seen/:itemId',
-    ],
-    (req, res, next) => {
-      if (impersonatorOf(req) !== req.params.user) return next()
-      req.flash('error', _CC.lang('WISHLIST_OWN_LIST_WHILE_ACTING'))
-      res.redirect(`/wishlist/${req.params.user}`)
-    },
-  )
+  // reserve buttons (routes/impersonate). Every other route under it refuses meanwhile: a tab left open from before
+  // could still add or reserve in the other person's name, and the item routes would tell, by their answers, what
+  // others suggested or reserved there. Refusing them all, rather than a list of them, keeps a new route covered.
+  const refuseOwnListWhileActing = (req, res, next) => {
+    if (!isActingOnOwnList(req, req.params.user)) return next()
+    req.flash('error', _CC.lang('WISHLIST_OWN_LIST_WHILE_ACTING'))
+    res.redirect(`/wishlist/${req.params.user}`)
+  }
+  router.post('/:user', refuseOwnListWhileActing)
+  router.all('/:user/*', refuseOwnListWhileActing)
 
   router.post('/:user', verifyAuth(), async (req, res) => {
     try {

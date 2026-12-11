@@ -7,6 +7,12 @@ export function impersonatorOf(req) {
   return req.session?.passport?.user?.by ?? null
 }
 
+// Whether an admin acting as someone is looking at the admin's own list, which then shows and allows only what its
+// owner may see (routes/wishlist)
+export function isActingOnOwnList(req, username) {
+  return impersonatorOf(req) === username
+}
+
 // Who the admin really is, on the user given to req.login. A symbol, so that no stored user document, which the
 // login page logs in as it is, can carry it.
 export const IMPERSONATED_BY = Symbol('impersonatedBy')

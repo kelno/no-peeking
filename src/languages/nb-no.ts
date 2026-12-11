@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} har ikke blitt oversatt til norsk enda.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Tøm alle ønskelister',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Dette vil umiddelbart og irreversibelt <b>slette alle ønskelister!</b> Vurder å ta en sikkerhetskopi av databasen før du bruker dette.',
@@ -181,4 +182,4 @@ export const strings = {
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Elementlenke eller navn er påkrevd',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Ønskeliste`,
-} as const
+} satisfies Partial<Strings>

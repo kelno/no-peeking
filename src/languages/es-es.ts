@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} todavía no ha sido traducido al español.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Borrar todas las listas de deseos',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Esto va a, inmediatamente, <b>irreversiblemente borrar todas las listas de deseo!</b> Considere hacer una copia de la base de datos antes de hacer esto.',
@@ -171,17 +172,15 @@ export const strings = {
   WISHLIST_REFRESH_NO_URL: 'Este producto no tiene URL.',
   WISHLIST_REFRESH_SUCCESS: '¡Datos acualizados!',
   WISHLIST_REMOVE_GUARD: 'Usuario no es correcto',
-  WISHLIST_REMOVE_MISSING: 'No se pudo encontrar este producto',
   WISHLIST_REMOVE_SUCCESS: '¡Eliminado de la lista de deseos!',
   WISHLIST_SUGGEST: 'Sugerir producto',
   WISHLIST_TITLE: (name) =>
     `${_CC.config.siteTitle} - Lista de deseos - ${name}`,
   WISHLIST_UNPLEDGE_GUARD: 'No se comprometió a esto', // should never happen unless someone makes their own http requests
-  WISHLIST_UNPLEDGE_MISSING: 'No se pudo encontrar producto',
   WISHLIST_UNPLEDGE_SUCCESS: '¡Comprometido para producto eliminado!',
   WISHLIST_UNPLEDGE: 'Eliminar comprometido',
   WISHLIST_URL_LABEL: `Nombre de producto o URL (<a href="${_CC.config.base}supported-sites">Sitios web compatibles</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Necesita un nombre de producto o URL',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listas de deseo`,
-} as const
+} satisfies Partial<Strings>

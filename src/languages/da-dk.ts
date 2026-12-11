@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} er ikke blevet oversat til dansk endnu.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Slet alle ønskelister',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     '<b>Advarsel</b>: Dette vil <b>slette alt data</b>! Foretag venligst backup inden du fortsætter.',
@@ -176,4 +177,4 @@ export const strings = {
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Link eller titel er påkrævet',
   WISHLISTS_TITLE: 'Ønskelister',
-} as const
+} satisfies Partial<Strings>

@@ -1,6 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) =>
-    `${key} n'a pas encore été traduit en français (Canada).`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Effacer toutes les listes de souhaits',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Ceci supprimera toutes les listes de souhaits. <b>Cette action est irréversible!</b> Peut-être devriez-vous faire une sauvegarde de la base de données avant de continuer.',
@@ -174,18 +174,16 @@ export const strings = {
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL",
   WISHLIST_REFRESH_SUCCESS: 'Article rafraîchi avec succès',
   WISHLIST_REMOVE_GUARD: 'Utilisateur incorrect',
-  WISHLIST_REMOVE_MISSING: "Impossible de trouver l'article",
   WISHLIST_REMOVE_SUCCESS:
     'Article supprimé de la liste de souhaits avec succès',
   WISHLIST_SUGGEST: 'Suggérer un article',
   WISHLIST_TITLE: (name) =>
     `${_CC.config.siteTitle} - Liste de souhaits - ${name}`,
   WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
-  WISHLIST_UNPLEDGE_MISSING: "Impossible de trouver l'article",
   WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès",
   WISHLIST_UNPLEDGE: 'Se désengager',
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listes de souhaits`,
-} as const
+} satisfies Partial<Strings>

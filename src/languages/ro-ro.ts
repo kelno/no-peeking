@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} încă nu a fost tradus în Română.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Ștergeți toate listele cu dorințe',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Această acțiune va <b>șterge toate listele cu dorințe definitiv!</b> Se recomandă exportarea unei copii de rezervă înainte de a utiliza această opțiune.',
@@ -173,17 +174,15 @@ export const strings = {
   WISHLIST_REFRESH_NO_URL: 'Articolul nu are URL.',
   WISHLIST_REFRESH_SUCCESS: 'Date reîmprospătate cu succes!',
   WISHLIST_REMOVE_GUARD: 'Utilizatorul nu este corect',
-  WISHLIST_REMOVE_MISSING: 'Aricolul nu a putut fi găsit',
   WISHLIST_REMOVE_SUCCESS: 'Șters cu succes din lista cu dorințe',
   WISHLIST_SUGGEST: 'Sugerați articol',
   WISHLIST_TITLE: (name) =>
     `${_CC.config.siteTitle} - Lista cu Dorințe - ${name}`,
   WISHLIST_UNPLEDGE_GUARD: 'Nu ați rezervat acest produs', // should never happen unless someone makes their own http requests
-  WISHLIST_UNPLEDGE_MISSING: 'Nu s-a putut găsi produsul',
   WISHLIST_UNPLEDGE_SUCCESS: 'Ați anulat cu succes rezervarea cadoului!',
   WISHLIST_UNPLEDGE: 'Anulați rezervarea',
   WISHLIST_URL_LABEL: `URL-ul sau numele articolului (<a href="${_CC.config.base}supported-sites">Site-uri Suportate</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'URL-ul sau numele articolului trebuie completat',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Liste cu Dorințe`,
-} as const
+} satisfies Partial<Strings>

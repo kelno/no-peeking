@@ -1,4 +1,6 @@
-export const notTranslated = (englishString) =>
+import type { Strings } from './en-us.js'
+
+export const notTranslated = (englishString: string) =>
   `${englishString} (jeszcze nie przetłumaczone na język Polski)`
 
 export const strings = {
@@ -80,7 +82,6 @@ export const strings = {
     `Witaj ${name}! Proszę ustaw swoje hasło.`,
   CONFIRM_ACCOUNT_SUCCESS: `Witaj na ${_CC.config.siteTitle}!`,
   LOGIN_BUTTON: 'Zaloguj się',
-  LOGIN_GOOGLE_BUTTON: 'Zaloguj się z Google',
   LOGIN_PASSWORD: 'Hasło',
   LOGIN_USERNAME: 'Nazwa użytkownika',
   LOGIN_INCORRECT_USERNAME: 'Nieprawidłowa nazwa użytkownika',
@@ -127,8 +128,6 @@ export const strings = {
   PROFILE_RING_SIZE: 'Rozmiar Pierścionka',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Zmień hasło',
   PROFILE_SECURITY: 'Bezpieczeństwo',
-  PROFILE_SECURITY_LINK_GOOGLE: 'Link Google Account',
-  PROFILE_SECURITY_UNLINK_GOOGLE: 'Unlink Google Account',
   PROFILE_SHARED_INFORMATION: 'Udostępnione Informacje',
   PROFILE_SHIRT_SIZE: 'Rozmiar T-Shirt',
   PROFILE_SHOE_SIZE: 'Rozmiar Buta',
@@ -208,4 +207,4 @@ export const strings = {
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'URL lub Nazwa są wymagane',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listy Życzeń`,
-} as const
+} satisfies Partial<Strings>

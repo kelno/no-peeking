@@ -1,4 +1,6 @@
-export const notTranslated = (englishString) =>
+import type { Strings } from './en-us.js'
+
+export const notTranslated = (englishString: string) =>
   `${englishString} (pas encore traduit en français)`
 
 export const strings = {
@@ -363,4 +365,4 @@ export const strings = {
   WISHLISTS_TITLE: "Listes d'envies",
   YES: 'Oui',
   NO: 'Non',
-} as const
+} satisfies Partial<Strings>

@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} hasn't been translated to Dutch yet.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Leeg all verlanglijstjes',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Dit leegt <b>direct en permament alle verlanglijstjes!</b> Overweeg om een backup te maken van de database voordat je dit doet',
@@ -185,4 +186,4 @@ export const strings = {
     'https://www.bol.com/nl/nl/p/mens-erger-je-niet-dobbelautomaat-bordspel/1004004000017412/',
   WISHLIST_URL_REQUIRED: 'Item URL of naam is verplicht',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Verlanglijstjes`,
-} as const
+} satisfies Partial<Strings>

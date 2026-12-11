@@ -1,4 +1,6 @@
-export const notTranslated = (englishString) =>
+import type { Strings } from './en-us.js'
+
+export const notTranslated = (englishString: string) =>
   `${englishString} (ещё не переведено на русский язык)`
 
 export const strings = {
@@ -215,4 +217,4 @@ export const strings = {
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Требуется URL или название предмета',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Списки желаний`,
-} as const
+} satisfies Partial<Strings>

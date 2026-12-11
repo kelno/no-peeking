@@ -1,5 +1,6 @@
+import type { Strings } from './en-us.js'
+
 export const strings = {
-  _NOT_LOCALIZED: (key) => `${key} ještě nebylo přeloženo do češtiny.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Odstranit všechny seznamy',
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
     'Tohle obratem <b>odstraní všechny seznamy přání!</b> Zvažte vyvoření zálohy databáze, než budete pokračovat.',
@@ -168,15 +169,13 @@ export const strings = {
   WISHLIST_REFRESH_NO_URL: 'Položka nená žádný odkaz.',
   WISHLIST_REFRESH_SUCCESS: 'Data zaktualizována!',
   WISHLIST_REMOVE_GUARD: 'Nesprávný uživatel',
-  WISHLIST_REMOVE_MISSING: 'Položka nenalezena',
   WISHLIST_REMOVE_SUCCESS: 'Úspěšně odebráno ze seznamu',
   WISHLIST_TITLE: (name) => `${_CC.config.siteTitle} - Seznam přání - ${name}`,
   WISHLIST_UNPLEDGE_GUARD: 'You did not pledge for this', // should never happen unless someone makes their own http requests
-  WISHLIST_UNPLEDGE_MISSING: 'Položka nenalezena',
   WISHLIST_UNPLEDGE_SUCCESS: 'Rezervace zrušena!',
   WISHLIST_UNPLEDGE: 'Zrušit rezervaci',
   WISHLIST_URL_LABEL: `Jméno položky nebo odkaz na ni (odkazy na CZ obchody nefunkční) (<a href="${_CC.config.base}supported-sites">Podporované obchody</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Nevyplněna položka nebo odkaz na ni.',
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Seznamy přání`,
-} as const
+} satisfies Partial<Strings>

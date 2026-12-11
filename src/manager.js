@@ -25,9 +25,11 @@ const QUICK_EXIT_MS = 10 * 1000
 
 function spawnCC() {
   const started = Date.now()
-  cc = spawn('node', ['built/index.js'], { env: process.env })
+  const child = spawn('node', ['built/index.js'], { env: process.env })
+  cc = child
   cc.on('exit', (code) => {
-    if (Date.now() - started < QUICK_EXIT_MS) {
+    // The manager's own restart after an update isn't a failed start, however soon it comes
+    if (!child.stoppedByManager && Date.now() - started < QUICK_EXIT_MS) {
       console.error(`Christmas Community stopped while starting (code ${code})`)
       process.exit(code || 1)
     }
@@ -46,7 +48,10 @@ if (process.env.UPDATE_GPD === 'true') {
       } catch {
         // Failing to update is fine, probably means NPM down or something
       }
-      if (cc) cc.kill('sigint')
+      if (cc) {
+        cc.stoppedByManager = true
+        cc.kill('sigint')
+      }
       cc.once('exit', () => {
         console.log(`Updated ${PACKAGENAME}`)
       })

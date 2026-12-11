@@ -114,6 +114,18 @@ setTimeout(() => {
   })
 }, 0)
 
+// Fork: the phone-only button scrolls to the add form and makes it flash, so one sees where it landed
+document
+  .getElementById('addWishlistItemJump')
+  ?.addEventListener('click', (event) => {
+    const form = document.getElementById('addWishlistItem')
+    if (!form) return
+    event.preventDefault()
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    form.classList.remove('flash') // so a second press flashes again
+    setTimeout(() => form.classList.add('flash'), 300)
+  })
+
 function priceToFloat(input) {
   let cleanedInput = input.replace(/[^\d.,-]/g, '')
 

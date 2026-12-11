@@ -205,7 +205,7 @@ export const strings = {
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">Ce message n'est visible que par les administrateurs</span>`,
   WISHLIST_ADD: "Ajouter un article à la liste d'envies",
-  WISHLIST_ADD_NEW: 'Ajouter un article',
+  WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Ajouté par: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
   WISHLIST_ADDED_BY: 'Ajouté par',

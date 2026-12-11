@@ -17,10 +17,11 @@ block title
         .level-item
           span= lang('WISHLIST_TITLE', name)
       .level-right
-        .level-item 
-          a(href="#addWishlistItem").button.button.is-primary.is-rounded
+        //- Fork: only on phones, where the form is usually off-screen, and with a down arrow, since on a wide screen with the form in view it looked like the form's own button and did nothing
+        .level-item.is-hidden-tablet
+          a#addWishlistItemJump(href="#addWishlistItem").button.button.is-primary.is-rounded
             span.icon
-              i.fas.fa-plus
+              i.fas.fa-arrow-down
             span= lang('WISHLIST_ADD_NEW')
               
 
@@ -284,6 +285,20 @@ block content
                   .field.inline
                     .control.inline
                       input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_BOTTOM'))
+  //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
+  style.
+    @keyframes add-form-flash {
+      from { background-color: rgba(0, 209, 178, 0.35); }
+      to { background-color: transparent; }
+    }
+    #addWishlistItem {
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin: -0.75rem;
+    }
+    #addWishlistItem.flash {
+      animation: add-form-flash 1.2s ease-out;
+    }
   form(method='POST')#addWishlistItem
     .field
       label.label!=lang('WISHLIST_URL_LABEL')

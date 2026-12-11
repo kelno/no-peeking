@@ -2,7 +2,7 @@ const config = {
   dbPrefix: process.env.DB_PREFIX || 'dbs/',
   defaultFailureRedirect: process.env.DEFAULT_FAILURE_REDIRECT || '/login',
   port: Number(process.env.PORT) || 3000,
-  host: process.env.HOST || null, // Fork: see index.ts
+  host: process.env.HOST || null, // Fork: see server.ts
   dbExposePort: Number(process.env.DB_EXPOSE_PORT) || null,
   dbLogFile: process.env.DB_LOG_FILE || '/dev/null',
   proxyServer: process.env.PROXY_SERVER || undefined,

@@ -1,5 +1,3 @@
-import './env.js'
-import './CC.js'
 import './asyncRouteErrors.js'
 
 import { Strategy as LocalStrategy } from 'passport-local'

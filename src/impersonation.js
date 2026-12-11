@@ -1,5 +1,5 @@
 // Fork: an admin acting as someone (routes/impersonate). Who the admin really is rides in the login itself: the
-// session's passport `user` is `{ id, by }` instead of the username (index.ts, serializeUser), so any other login on
+// session's passport `user` is `{ id, by }` instead of the username (server.ts, serializeUser), so any other login on
 // the browser replaces it, logging out removes it, and it holds only while `by` is still an admin (deserializeUser).
 
 export function impersonatorOf(req) {

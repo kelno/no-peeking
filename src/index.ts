@@ -2,7 +2,6 @@ import './env.js'
 import './CC.js'
 import './asyncRouteErrors.js'
 
-import PouchSession from 'session-pouchdb-store'
 import { Strategy as LocalStrategy } from 'passport-local'
 import OpenIDConnectStrategy from 'passport-openidconnect'
 import session from 'express-session'
@@ -23,6 +22,7 @@ import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
 import { SESSION_DAY } from './structures/Settings.js'
+import { SessionStore, markAuthChange } from './sessionStore.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -222,12 +222,8 @@ const sessionCookie = {
 _CC.settings.onChange(() => {
   sessionCookie.maxAge = _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY
 })
-// Fork: session-pouchdb-store's set replaces the session's cookie with a plain copy, so express-session then wrote
-// the cookie of a new login without its options: no expiry (the login ended with the browser), no HttpOnly. The
-// store now gets a shallow copy of the session, and the live one keeps its cookie.
-const sessionStore = new PouchSession(new PouchDB('sessions'))
-const storeSet = sessionStore.set.bind(sessionStore)
-sessionStore.set = (sid, sess, callback) => storeSet(sid, { ...sess }, callback)
+// Fork: the store keeps a request that ends late from undoing a login or logout, or the cookie's options (sessionStore.js)
+const sessionStore = new SessionStore(new PouchDB('sessions'))
 app.use(
   session({
     secret: config.secret,
@@ -263,6 +259,19 @@ app.use((req, _res, next) => {
 })
 app.use(passport.initialize())
 app.use(passport.session())
+// Fork: each login and logout is marked in the session (sessionStore.js); passport's authenticate calls req.logIn too
+app.use((req, _res, next) => {
+  const { logIn, logOut } = req
+  req.login = req.logIn = function (...args) {
+    markAuthChange(this)
+    return logIn.apply(this, args)
+  }
+  req.logout = req.logOut = function (...args) {
+    markAuthChange(this)
+    return logOut.apply(this, args)
+  }
+  next()
+})
 
 app.use((await import('./middlewares/locals.js')).default)
 

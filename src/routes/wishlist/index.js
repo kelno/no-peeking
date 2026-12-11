@@ -39,7 +39,14 @@ export default function (db) {
   })
 
   async function redirectIfSingleUserMode(req, res, next) {
-    const dbUser = await db.get(req.params.user)
+    // Fork: upstream let a missing list's rejection go unhandled, which stopped the app
+    let dbUser
+    try {
+      dbUser = await db.get(req.params.user)
+    } catch {
+      req.flash('error', _CC.lang('WISHLIST_FETCH_FAIL'))
+      return res.redirect('/wishlist')
+    }
     if (_CC.config.wishlist.singleList) {
       if (!dbUser.admin) {
         const docs = await db.allDocs({ include_docs: true })

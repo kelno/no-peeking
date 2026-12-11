@@ -5,10 +5,15 @@
   "type": "module",
   "main": "built/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node built/manager.js",
-    "dev": "nodemon --watch src -e ts,js --exec 'npm run build && node built/index.js'",
-    "build": "tsc && node scripts/prune-built.js"
+    "build": "tsc && node scripts/prune-built.js",
+    "watch": "tsc --watch --preserveWatchOutput",
+    "dev": "node --watch-path=built built/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "check": "npm run typecheck && npm run lint && npm run format:check"
   },
   "author": "Wingysam <wingysam+git@gmail.com>",
   "license": "AGPL-3.0",
@@ -48,16 +53,18 @@
     "yes-no": "^0.0.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.19.0",
+    "@eslint/js": "^10.0.1",
     "@types/lodash": "^4.14.202",
     "@types/node": "^24.19.5",
     "@types/node-fetch": "^3.0.2",
     "@types/pouchdb": "^6.4.2",
-    "eslint": "^9.19.0",
-    "globals": "^15.14.0",
-    "nodemon": "^2.0.12",
-    "prettier": "^3.4.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.21.0"
+    "typescript-eslint": "^8.75.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -237,7 +237,7 @@ passport.serializeUser((user, callback) =>
 
 passport.deserializeUser((stored, callback) => {
   const acting = typeof stored === 'object' && stored !== null
-  Promise.all([
+  void Promise.all([
     db.get(acting ? stored.id : stored),
     acting ? db.get(stored.by) : null,
   ])

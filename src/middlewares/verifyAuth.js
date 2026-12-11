@@ -4,7 +4,7 @@ const COOKIE_NAME = 'christmas_community.guestpassword'
 export default function (options) {
   return (req, res, next) => {
     options = options || {}
-    let authed = false
+    let authed
     try {
       authed = req.isAuthenticated()
     } catch {

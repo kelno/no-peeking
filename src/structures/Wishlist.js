@@ -301,7 +301,7 @@ export class Wishlist {
       productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
       console.log('Product lookup failed:', JSON.stringify(`${url}`), `${err}`)
-      throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'))
+      throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'), { cause: err })
     }
     if (!productData) throw new Error(_CC.lang('WISHLIST_REFRESH_NO_DATA'))
 

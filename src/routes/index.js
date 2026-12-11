@@ -22,12 +22,15 @@ import ManifestJson from './manifest.json/index.js'
 import OIDC from './oidc/index.js'
 
 export default ({ db, config }) => {
+  // Fork: a failure is logged, where upstream's left an unhandled rejection, which stops the app
   ;(async () => {
     const { rows } = await db.allDocs({ include_docs: true })
     for (const row of rows) {
       await ensurePfp(db, config, row.id)
     }
-  })()
+  })().catch((error) =>
+    console.log('Default profile pictures not assigned:', `${error}`),
+  )
 
   const router = express.Router()
 

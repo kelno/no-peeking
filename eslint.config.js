@@ -1,27 +1,22 @@
+import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
-import pluginJs from '@eslint/js'
+import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
-  { ignores: ['src/static/libraries/**', 'src/static/js/vendor/**', 'built/**'] },
-  {
-    files: ['**/*.{js,mjs,cjs,ts}'],
-  },
+const SERVER_FILES = ['src/**/*.{js,ts}']
+const BROWSER_FILES = ['src/static/**/*.js']
 
-  {
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.node, _CC: true },
-    },
-  },
-  pluginJs.configs.recommended,
-  ...tseslint.configs.recommended,
+export default defineConfig(
+  globalIgnores([
+    'built/',
+    'src/static/libraries/',
+    'src/static/js/vendor/',
+    'chart/',
+  ]),
+  js.configs.recommended,
+  tseslint.configs.recommended,
   {
     rules: {
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/prefer-nullish-coalescing': 'off',
-      '@typescript-eslint/strict-boolean-expressions': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -35,6 +30,35 @@ export default [
           ignoreRestSiblings: true,
         },
       ],
+      // The name rules match emoji, and their escapes say which characters each class holds
+      'no-misleading-character-class': ['error', { allowEscape: true }],
     },
   },
-]
+  {
+    files: ['*.js', '*.cjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    // The server, which tsc compiles: rules that need the types too
+    files: SERVER_FILES,
+    ignores: BROWSER_FILES,
+    languageOptions: {
+      globals: { ...globals.node, _CC: 'readonly' },
+      parserOptions: { projectService: true },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+      // Express takes async routes and middlewares, and src/asyncRouteErrors.js passes their rejections on
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { arguments: false } },
+      ],
+    },
+  },
+  {
+    // The browser's scripts, served as they are
+    files: BROWSER_FILES,
+    languageOptions: { globals: globals.browser, sourceType: 'script' },
+  },
+)

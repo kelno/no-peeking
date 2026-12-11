@@ -1,4 +1,5 @@
 import fs from 'fs/promises'
+import { randomInt } from 'crypto'
 
 /**
  * Ensures a user has a profile picture. If not, assigns a random default.
@@ -19,6 +20,6 @@ export default async function ensurePfp(db, config, username) {
   )
   const pool = filteredPool.length ? filteredPool : unfilteredPool
 
-  user.pfp = { default: _CC._.sample(pool) }
+  user.pfp = { default: pool[randomInt(pool.length)] }
   await db.put(user)
 }

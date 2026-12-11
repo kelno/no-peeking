@@ -1,4 +1,4 @@
-import chalk from 'chalk'
+import { styleText } from 'node:util'
 const colors = {
   log: 'blue',
   success: 'green',
@@ -12,7 +12,7 @@ const Logger: { [p in keyof typeof colors]: (type, msg) => void } =
       return [
         method,
         function (type, msg) {
-          console.log(chalk.keyword(color)(`[ ${type.toUpperCase()} ] ${msg}`))
+          console.log(styleText(color, `[ ${type.toUpperCase()} ] ${msg}`))
         },
       ]
     }),

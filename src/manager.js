@@ -1,7 +1,9 @@
 // Fork: the manager reads UPDATE_GPD itself, so it loads .env as the app does (env.ts)
 import './env.js'
-import { exec } from 'child-process-promise'
-import { spawn } from 'child_process'
+import { exec as execCallback, spawn } from 'node:child_process'
+import { promisify } from 'node:util'
+
+const exec = promisify(execCallback)
 
 const PACKAGENAME = 'get-product-name'
 

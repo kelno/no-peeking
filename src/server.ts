@@ -7,7 +7,7 @@ import flash from 'connect-flash'
 import passport from 'passport'
 import express from 'express'
 import path from 'path'
-import mkdirp from 'mkdirp'
+import fs from 'fs/promises'
 import BodyParser from 'body-parser'
 import CookieParser from 'cookie-parser'
 import ExpressPouchDB from 'express-pouchdb'
@@ -29,9 +29,8 @@ const nanoidWithoutUnderscores = customAlphabet(
   'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLFGQZbfghjklqvwyzrict',
 )
 
-await mkdirp(config.dbPrefix)
 _CC.uploadDir = path.join(config.dbPrefix, 'uploads')
-await mkdirp(_CC.uploadDir)
+await fs.mkdir(_CC.uploadDir, { recursive: true })
 
 await doDbMigrations()
 

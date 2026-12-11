@@ -1,7 +1,6 @@
 import { nanoid } from 'nanoid'
 import path from 'path'
 import fs from 'fs'
-import mkdirp from 'mkdirp'
 
 const secretFilePath = path.join(
   process.env.SECRET_DIRNAME ? process.env.SECRET_DIRNAME : 'dbs',
@@ -14,7 +13,7 @@ try {
   secret = fs.readFileSync(secretFilePath).toString()
 } catch (_) {
   secret = nanoid(128)
-  await mkdirp(path.join(secretFilePath, '..'))
+  fs.mkdirSync(path.dirname(secretFilePath), { recursive: true })
   fs.writeFileSync(secretFilePath, secret)
 }
 

@@ -1,10 +1,8 @@
-import _ from 'lodash'
 import fs from 'fs/promises'
 import moment from '../node_modules/moment/min/moment-with-locales.js'
 import GetProductData from 'get-product-name'
 
 const CC = {
-  _,
   moment,
   GetProductData,
 } as any

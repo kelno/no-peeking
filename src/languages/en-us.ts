@@ -243,11 +243,13 @@ export const strings = {
   WISHLIST_URL_LABEL: `Item URL or Name (<a href="${_CC.config.base}supported-sites">Supported Sites</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Item URL or Name is required',
-  // Fork: words instead of "???/???" and "2/5"
-  WISHLISTS_COUNTS_SELF: (name, total) =>
-    `${name}: ${total} ${total === 1 ? 'item' : 'items'}`,
-  WISHLISTS_COUNTS: (name, pledged, total) =>
-    `${name}: ${pledged} of ${total} reserved`,
+  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
+  WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
+  // Fork: the home page's counts, one tag each
+  WISHLISTS_COUNT_EMPTY: 'no items yet',
+  WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
+  WISHLISTS_COUNT_PLEDGED: (n) => `${n} reserved`,
+  WISHLISTS_COUNT_UNPLEDGED: (n) => `${n} available`,
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Wishlists`,
   YES: 'Yes',
   NO: 'No',

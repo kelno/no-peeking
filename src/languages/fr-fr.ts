@@ -257,15 +257,13 @@ export const strings = {
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",
-  // Fork: words instead of "???/???" and "2/5"
-  WISHLISTS_COUNTS_SELF: (name, total) =>
-    total === 0
-      ? `${name} : pas encore d'envies`
-      : `${name} : ${total} ${total > 1 ? 'envies' : 'envie'}`,
-  WISHLISTS_COUNTS: (name, pledged, total) =>
-    total === 0
-      ? `${name} : pas encore d'envies`
-      : `${name} : ${pledged} ${pledged > 1 ? 'réservées' : 'réservée'} sur ${total} ${total > 1 ? 'envies' : 'envie'}`,
+  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
+  WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
+  // Fork: the home page's counts, one tag each
+  WISHLISTS_COUNT_EMPTY: "pas encore d'envies",
+  WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n > 1 ? 'envies' : 'envie'}`,
+  WISHLISTS_COUNT_PLEDGED: (n) => `${n} ${n > 1 ? 'réservées' : 'réservée'}`,
+  WISHLISTS_COUNT_UNPLEDGED: (n) => `${n} à prendre`,
   WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listes d'envies`,
   YES: 'Oui',
   NO: 'Non',

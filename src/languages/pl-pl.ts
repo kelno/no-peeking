@@ -158,7 +158,7 @@ export const strings = {
     'Czy ta strona istnieje lub jest popsuta? Otwórz zgłoszenie<a href="https://github.com/Wingysam/get-product-data/issues/new">tutaj</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community jest nieaktualne. Poprawki i nowe funkcjonalności mogą na ciebie czekać. Rozważ aktualizację! :)
+      No Peeking jest nieaktualne. Poprawki i nowe funkcjonalności mogą na ciebie czekać. Rozważ aktualizację! :)
     </span>
     <br>
     <span>(możesz wyłączyć to powiadomienie zmieniając zmienną środowiskową<code>UPDATE_CHECK=false</code>)</span>

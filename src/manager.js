@@ -34,7 +34,7 @@ function spawnCC() {
   cc.on('exit', (code) => {
     // The manager's own restart after an update isn't a failed start, however soon it comes
     if (!stoppedByManager.has(child) && Date.now() - started < QUICK_EXIT_MS) {
-      console.error(`Christmas Community stopped while starting (code ${code})`)
+      console.error(`No Peeking stopped while starting (code ${code})`)
       process.exit(code || 1)
     }
     spawnCC()

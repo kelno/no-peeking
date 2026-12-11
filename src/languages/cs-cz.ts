@@ -137,7 +137,7 @@ export const strings = {
     'Nefunguje obchod nebo úplně chybí? Založ nový ticket <a href="https://github.com/Wingysam/get-product-data/issues/new">ZDE</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Nepoužíváte poslední verzi Christmas Community. V nové verzi mohou být nové funkce nebo opravy chyb. Zvžte aktualizaci :)
+      Nepoužíváte poslední verzi No Peeking. V nové verzi mohou být nové funkce nebo opravy chyb. Zvžte aktualizaci :)
     </span>
     <br>
     <span>(Tuto notifikaci můžete vypnout změnou v konfiguračním souboru <code>UPDATE_CHECK=false</code>)</span>

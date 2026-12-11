@@ -137,7 +137,7 @@ export const strings = {
     'Ontbreekt er een website of is er een kapot? Open een issue <a href="https://github.com/Wingysam/get-product-data/issues/new">hier</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community is niet meer up to date. Misschien zijn er nieuwe functies of bugfixes. Overweeg om te updaten :)
+      No Peeking is niet meer up to date. Misschien zijn er nieuwe functies of bugfixes. Overweeg om te updaten :)
     </span>
     <br>
     <span>(je kan dit uitzetten met <code>UPDATE_CHECK=false</code>)</span>

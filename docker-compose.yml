@@ -1,15 +1,15 @@
 version: '2.1'
 
 services:
-  christmas-community:
-    image: christmas-community
+  no-peeking:
+    image: no-peeking
     build: .
     environment:
       NODE_ENV: production
     ports:
       - 80:80
     volumes:
-      - christmas-community-data:/data
+      - no-peeking-data:/data
 
 volumes:
-  christmas-community-data:
+  no-peeking-data:

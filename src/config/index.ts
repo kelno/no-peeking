@@ -6,8 +6,8 @@ const config = {
   proxyServer: process.env.PROXY_SERVER || undefined,
   secret: process.env.SECRET || (await import('./secret/index.js')).default,
   sessionMaxAge: Number(process.env.SESSION_MAX_AGE) || 1000 * 60 * 60 * 24 * 7,
-  siteTitle: process.env.SITE_TITLE || 'Christmas Community',
-  shortTitle: process.env.SHORT_TITLE || 'Christmas',
+  siteTitle: process.env.SITE_TITLE || 'No Peeking wishlists',
+  shortTitle: process.env.SHORT_TITLE || 'No Peeking',
   wishlist: (await import('./wishlist/index.js')).default,
   trustProxy:
     process.env.TRUST_PROXY === 'true'
@@ -19,7 +19,8 @@ const config = {
   language: process.env.LANGUAGE?.toLowerCase() || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,
   customCSS: process.env.CUSTOM_CSS || null,
-  // Fork: off unless asked, since it compares with upstream's version, which this fork follows by hand
+  // Fork: off unless asked. It compares the running version with No Peeking's main, and the fork keeps upstream's
+  // version number until it numbers its own releases, so for now it would never show anything.
   updateCheck: process.env.UPDATE_CHECK === 'true',
   oidcIssuer: process.env.OIDC_ISSUER || 'https://accounts.google.com',
   oidcAuthorizationURL:
@@ -65,7 +66,7 @@ try {
   // Abusing the URL constructor to prevent the following code from erroring if we have a non-URL.
   new URL(config.dbPrefix)
   console.error(
-    'Error: Christmas Community no longer supports external CouchDB instances. DB_PREFIX must be a local path.',
+    'Error: No Peeking does not support external CouchDB instances. DB_PREFIX must be a local path.',
   )
   process.exit(1)
 } catch {

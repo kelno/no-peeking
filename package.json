@@ -1,7 +1,7 @@
 {
-  "name": "christmas-community",
+  "name": "no-peeking",
   "version": "1.42.1",
-  "description": "Christmas lists for communities",
+  "description": "Wishlists where nobody sees what has been reserved for them",
   "type": "module",
   "main": "built/index.js",
   "scripts": {
@@ -19,7 +19,7 @@
   "license": "AGPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wingysam/Christmas-Community"
+    "url": "https://github.com/kelno/no-peeking"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

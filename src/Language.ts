@@ -10,7 +10,7 @@ const validLanguages = (await fs.readdir('built/languages')).map(
 
 if (!validLanguages.includes(config.language)) {
   console.error(
-    `Language ${config.language} is not supported. If you know this language and would like to translate Christmas Community, please ask for help doing so here: https://github.com/Wingysam/Christmas-Community/issues/new\nSupported languages: ${validLanguages.join(', ')}`,
+    `Language ${config.language} is not supported. If you know this language and would like to translate No Peeking, please ask for help doing so here: https://github.com/kelno/no-peeking/issues/new\nSupported languages: ${validLanguages.join(', ')}`,
   )
   process.exit(1)
 }

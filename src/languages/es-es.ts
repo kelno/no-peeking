@@ -139,7 +139,7 @@ export const strings = {
     '¿Hay un sitio ausente o roto? Abra una propuesta <a href="https://github.com/Wingysam/get-product-data/issues/new">aquí</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community es desactualizado. Puede haber nuevas functiones o correcciones. ¡Considera actualizar! :)
+      No Peeking es desactualizado. Puede haber nuevas functiones o correcciones. ¡Considera actualizar! :)
     </span>
     <br>
     <span>(puede apagar esto con <code>UPDATE_CHECK=false</code>)</span>

@@ -7,12 +7,7 @@ const SERVER_FILES = ['src/**/*.{js,ts}']
 const BROWSER_FILES = ['src/static/**/*.js']
 
 export default defineConfig(
-  globalIgnores([
-    'built/',
-    'src/static/libraries/',
-    'src/static/js/vendor/',
-    'chart/',
-  ]),
+  globalIgnores(['built/', 'src/static/libraries/', 'src/static/js/vendor/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

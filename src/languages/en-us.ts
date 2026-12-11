@@ -114,6 +114,10 @@ export const strings = {
   IMPERSONATING_BANNER: (name) =>
     `You're acting as ${name}: what you do here counts as done by ${name}.`,
   IMPERSONATE_STOP: 'Back to my account',
+  // Fork: the language picker (includes/languagePicker.pug)
+  LANGUAGE_APPLY: 'Change',
+  LANGUAGE_AUTOMATIC: 'Automatic (browser)',
+  LANGUAGE_LABEL: 'Language',
   LOGIN_BUTTON: 'Log In',
   LOGIN_OIDC_BUTTON: `Sign in with ${_CC.config.oidcProviderName}`,
   LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',

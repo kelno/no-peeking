@@ -243,6 +243,23 @@ a.box:hover {
 .wish-card:hover .wish-grip {
   color: var(--bulma-text);
 }
+/* Fork: the language picker at the bottom of each page */
+.language-picker {
+  padding: 1.5rem 1rem 2rem;
+  border-top: 1px solid var(--bulma-border);
+}
+.language-picker form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.language-picker label {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* Fork: the bar an admin acting as someone sees on every page */
 .impersonation-bar {
   position: sticky;

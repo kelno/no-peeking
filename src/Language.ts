@@ -62,10 +62,50 @@ export function pickLanguage(accepted: string[]) {
 
 const requestLanguage = new AsyncLocalStorage<string>()
 
+// Fork: a visitor may choose the language in the picker at the bottom of each page (routes/language), kept in a
+// cookie that comes before the browser's languages, for a browser set up wrong or someone who wants another language
+export const LANGUAGE_COOKIE = 'christmas_community.lang'
+
+export function isOfferedLanguage(code: string) {
+  return offeredLanguages.includes(code)
+}
+
+function chosenLanguage(req) {
+  const match = /(?:^|;\s*)christmas_community\.lang=([^;]*)/.exec(
+    req.headers.cookie ?? '',
+  )
+  if (!match) return null
+  const code = match[1].toLowerCase()
+  return isOfferedLanguage(code) ? code : null
+}
+
+// Each offered language, named in itself ("Français", "English"), with its region only when another offered
+// language shares its main one ("Français (Canada)")
+export const languageChoices = offeredLanguages.map((code) => {
+  const primary = code.split('-')[0]
+  const shared = offeredLanguages.some(
+    (other) => other !== code && other.split('-')[0] === primary,
+  )
+  let name = code
+  try {
+    name =
+      new Intl.DisplayNames([code], { type: 'language' }).of(
+        shared ? code : primary,
+      ) ?? code
+  } catch {
+    // An engine without that language's names keeps the code
+  }
+  return { code, name: name[0].toLocaleUpperCase(code) + name.slice(1) }
+})
+
 export function languageMiddleware(req, res, next) {
   res.vary('Accept-Language')
-  const code = pickLanguage(req.acceptsLanguages())
+  res.vary('Cookie')
+  const chosen = chosenLanguage(req)
+  const code = chosen ?? pickLanguage(req.acceptsLanguages())
   res.locals.language = code
+  res.locals.chosenLanguage = chosen
+  res.locals.languageChoices = languageChoices
   requestLanguage.run(code, next)
 }
 

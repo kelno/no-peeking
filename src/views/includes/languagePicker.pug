@@ -1,0 +1,14 @@
+//- Fork: each visitor may choose the site's language; by default the browser's decides (Language.ts, routes/language)
+footer.language-picker
+  form(method='POST', action=`${_CC.config.base}language`)
+    input(type='hidden', name='back', value=req.originalUrl)
+    label(for='languagePicker')
+      span.icon
+        i.fas.fa-globe(aria-hidden='true')
+      span= lang('LANGUAGE_LABEL')
+    .select.is-small
+      select#languagePicker(name='language')
+        option(value='', selected=!chosenLanguage)= lang('LANGUAGE_AUTOMATIC')
+        each choice in languageChoices
+          option(value=choice.code, lang=choice.code.split('-')[0], selected=chosenLanguage === choice.code)= choice.name
+    button.button.is-small(type='submit')= lang('LANGUAGE_APPLY')

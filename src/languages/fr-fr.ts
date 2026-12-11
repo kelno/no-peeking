@@ -16,10 +16,28 @@ export const strings = {
   ADMIN_SETTINGS_HEADER: 'Paramètres Administrateurs',
   // Fork: the site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Options du site',
-  ADMIN_SETTINGS_OPTIONS_SHARED_INFO:
+  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists:
+    'Les administrateurs gèrent toutes les listes',
+  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists_HELP:
+    "Modifier, supprimer et réordonner les cadeaux de n'importe quelle liste, et « Ajouter à sa liste » pour quelqu'un.",
+  ADMIN_SETTINGS_OPTIONS_showSharedInfo:
     'Afficher les tailles (chaussures, vêtements…)',
-  ADMIN_SETTINGS_OPTIONS_SHARED_INFO_HELP:
+  ADMIN_SETTINGS_OPTIONS_showSharedInfo_HELP:
     "Le tableau des tailles en haut de chaque liste, et ses champs dans le profil. Éteint, les tailles déjà remplies restent enregistrées mais ne s'affichent plus.",
+  ADMIN_SETTINGS_OPTIONS_markdownNotes: 'Mise en forme dans les notes',
+  ADMIN_SETTINGS_OPTIONS_markdownNotes_HELP:
+    'Gras, listes et liens dans les notes des cadeaux, avec la syntaxe Markdown : **gras**, - une liste, [texte](lien).',
+  ADMIN_SETTINGS_OPTIONS_homeMessage: "Message sur la page d'accueil",
+  ADMIN_SETTINGS_OPTIONS_homeMessage_HELP:
+    "Affiché au-dessus des listes, par exemple la date de la fête. Vide, rien ne s'affiche.",
+  ADMIN_SETTINGS_OPTIONS_loginMessage: 'Message sur la page de connexion',
+  ADMIN_SETTINGS_OPTIONS_loginMessage_HELP:
+    "Affiché au-dessus du formulaire, par exemple qui contacter en cas d'oubli du mot de passe. Vide, rien ne s'affiche.",
+  ADMIN_SETTINGS_OPTIONS_sessionMaxAgeDays: 'Durée de connexion (jours)',
+  ADMIN_SETTINGS_OPTIONS_sessionMaxAgeDays_HELP:
+    "Combien de temps on reste connecté avant de devoir retaper son mot de passe. Compte pour les connexions qui suivent l'enregistrement.",
+  ADMIN_SETTINGS_OPTIONS_DAYS_INVALID:
+    'La durée de connexion doit être un nombre de jours entre 1 et 365.',
   ADMIN_SETTINGS_OPTIONS_SAVE: 'Enregistrer les options',
   ADMIN_SETTINGS_OPTIONS_SAVED: 'Options enregistrées.',
   ADMIN_SETTINGS_USERS_ADD_BUTTON: 'Ajouter un Utilisateur',

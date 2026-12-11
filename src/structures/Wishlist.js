@@ -41,7 +41,7 @@ export class Wishlist {
   canBeManagedBy(user) {
     return (
       user._id === this.username ||
-      (user.admin === true && _CC.config.adminCanEditAllWishlists)
+      (user.admin === true && _CC.settings.get('adminCanEditAllWishlists'))
     )
   }
 

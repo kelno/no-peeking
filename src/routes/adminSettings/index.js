@@ -16,12 +16,11 @@ export default function ({ db, ensurePfp }) {
 
   router.get('/', verifyAuth(), (req, res) => {
     if (!req.user.admin) return res.redirect('/')
-    Promise.all([db.allDocs({ include_docs: true }), _CC.settings.get()])
-      .then(([docs, settings]) => {
+    db.allDocs({ include_docs: true })
+      .then((docs) => {
         res.render('adminSettings', {
           title: _CC.lang('ADMIN_SETTINGS_HEADER'),
           users: docs.rows,
-          settings,
         })
       })
       .catch((err) => {
@@ -33,8 +32,22 @@ export default function ({ db, ensurePfp }) {
   router.post('/options', verifyAuth(), async (req, res) => {
     if (!req.user.admin) return res.redirect('/')
     try {
-      await _CC.settings.set({
+      const text = (value) =>
+        String(value ?? '')
+          .replace(/\r\n/g, '\n')
+          .trim()
+          .slice(0, 2000)
+      const days = Number(req.body.sessionMaxAgeDays)
+      if (!Number.isInteger(days) || days < 1 || days > 365) {
+        throw new Error(_CC.lang('ADMIN_SETTINGS_OPTIONS_DAYS_INVALID'))
+      }
+      await _CC.settings.update({
+        adminCanEditAllWishlists: req.body.adminCanEditAllWishlists === 'on',
         showSharedInfo: req.body.showSharedInfo === 'on',
+        markdownNotes: req.body.markdownNotes === 'on',
+        homeMessage: text(req.body.homeMessage),
+        loginMessage: text(req.body.loginMessage),
+        sessionMaxAgeDays: days,
       })
       req.flash('success', _CC.lang('ADMIN_SETTINGS_OPTIONS_SAVED'))
     } catch (error) {

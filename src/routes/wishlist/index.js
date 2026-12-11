@@ -62,7 +62,7 @@ export default function (db) {
         const items = await wishlist.itemsVisibleToUser(req.user._id)
 
         const compiledNotes = {}
-        if (_CC.config.wishlist.note.markdown) {
+        if (_CC.settings.get('markdownNotes')) {
           for (const item of items) {
             compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note))
           }
@@ -75,7 +75,7 @@ export default function (db) {
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
           // Fork: the sizes panel only when the admin's option is on
-          sharedInfo: (await _CC.settings.get()).showSharedInfo
+          sharedInfo: _CC.settings.get('showSharedInfo')
             ? (wishlist.doc?.info ?? {})
             : {},
         })

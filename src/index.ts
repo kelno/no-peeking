@@ -21,6 +21,7 @@ import PouchDB from './PouchDB.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
+import { SESSION_DAY } from './structures/Settings.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -207,13 +208,20 @@ app.use((_req, res, next) => {
 app.set('query parser', 'simple')
 app.use(BodyParser.urlencoded({ extended: false }))
 app.use(CookieParser())
+// Fork: express-session gives each new session a copy of this object, so changing it changes how long logins made
+// afterwards last; the admin's option changes it (structures/Settings.js)
+const sessionCookie = {
+  maxAge: _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY,
+}
+_CC.settings.onChange(() => {
+  sessionCookie.maxAge = _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY
+})
 // Fork: session-pouchdb-store's set replaces the session's cookie with a plain copy, so express-session then wrote
 // the cookie of a new login without its options: no expiry (the login ended with the browser), no HttpOnly. The
 // store now gets a shallow copy of the session, and the live one keeps its cookie.
 const sessionStore = new PouchSession(new PouchDB('sessions'))
 const storeSet = sessionStore.set.bind(sessionStore)
-sessionStore.set = (sid, sess, callback) =>
-  storeSet(sid, { ...sess }, callback)
+sessionStore.set = (sid, sess, callback) => storeSet(sid, { ...sess }, callback)
 app.use(
   session({
     secret: config.secret,
@@ -221,9 +229,7 @@ app.use(
     // Fork: no stored session for visitors who never log in, which the store never deletes
     saveUninitialized: false,
     store: sessionStore,
-    cookie: {
-      maxAge: config.sessionMaxAge,
-    },
+    cookie: sessionCookie,
     name: 'christmas_community.connect.sid',
     genid: () => nanoidWithoutUnderscores(),
   }),

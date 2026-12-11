@@ -1,6 +1,10 @@
 extends layout.pug
 
+include includes/siteMessage.pug
+
 block content
+  //- Fork: the admin's message above the form, where it is seen (upstream put the environment's below)
+  +siteMessage('loginMessage')
   form(method='POST')
     .field
       label.label= lang('LOGIN_USERNAME')
@@ -23,5 +27,3 @@ block content
       a.button.is-primary(href="/auth/oidc")
         i.fas.fa-key
         |&nbsp;&nbsp;#{lang('LOGIN_OIDC_BUTTON')}
-  if _CC.config.customHtml.login
-    div!= _CC.config.customHtml.login

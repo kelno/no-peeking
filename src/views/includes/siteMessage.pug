@@ -1,0 +1,6 @@
+//- Fork: a plain-text message the admin writes in the admin settings (structures/Settings.js), in place of upstream's
+//- CUSTOM_HTML_WISHLISTS and CUSTOM_HTML_LOGIN
+mixin siteMessage(key)
+  - const message = _CC.settings.get(key)
+  if message
+    .notification.site-message= message

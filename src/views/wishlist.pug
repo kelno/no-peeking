@@ -67,7 +67,7 @@ block content
             else
               = item.name
           if item.note
-            if _CC.config.wishlist.note.markdown
+            if _CC.settings.get('markdownNotes')
               .wish-note.ugc!= compiledNotes[item.id]
             else
               p.wish-note.ugc= item.note
@@ -180,7 +180,7 @@ block print
         span.is-block Added by: #{item.addedBy}
         if item.note
           .box
-            if _CC.config.wishlist.note.markdown
+            if _CC.settings.get('markdownNotes')
               span.is-block.ugc!= compiledNotes[item.id]
             else
               span.is-block.ugc= item.note

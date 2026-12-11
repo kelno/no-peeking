@@ -16,9 +16,26 @@ export const strings = {
   ADMIN_SETTINGS_HEADER: 'Admin Settings',
   // Fork: the site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Site options',
-  ADMIN_SETTINGS_OPTIONS_SHARED_INFO: 'Show sizes (shoes, clothes…)',
-  ADMIN_SETTINGS_OPTIONS_SHARED_INFO_HELP:
+  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists: 'Admins manage every list',
+  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists_HELP:
+    'Edit, delete and reorder the items of any list, and "Add to their list" for someone.',
+  ADMIN_SETTINGS_OPTIONS_showSharedInfo: 'Show sizes (shoes, clothes…)',
+  ADMIN_SETTINGS_OPTIONS_showSharedInfo_HELP:
     'The sizes table at the top of each wishlist, and its fields on the profile page. When off, sizes already filled in stay saved but are not shown.',
+  ADMIN_SETTINGS_OPTIONS_markdownNotes: 'Formatting in notes',
+  ADMIN_SETTINGS_OPTIONS_markdownNotes_HELP:
+    'Bold, lists and links in item notes, with Markdown: **bold**, - a list, [text](link).',
+  ADMIN_SETTINGS_OPTIONS_homeMessage: 'Message on the home page',
+  ADMIN_SETTINGS_OPTIONS_homeMessage_HELP:
+    "Shown above the lists, for example the party's date. Empty shows nothing.",
+  ADMIN_SETTINGS_OPTIONS_loginMessage: 'Message on the login page',
+  ADMIN_SETTINGS_OPTIONS_loginMessage_HELP:
+    'Shown above the form, for example whom to ask about a forgotten password. Empty shows nothing.',
+  ADMIN_SETTINGS_OPTIONS_sessionMaxAgeDays: 'Login duration (days)',
+  ADMIN_SETTINGS_OPTIONS_sessionMaxAgeDays_HELP:
+    'How long one stays logged in before typing the password again. Applies to logins after saving.',
+  ADMIN_SETTINGS_OPTIONS_DAYS_INVALID:
+    'The login duration must be a number of days from 1 to 365.',
   ADMIN_SETTINGS_OPTIONS_SAVE: 'Save options',
   ADMIN_SETTINGS_OPTIONS_SAVED: 'Options saved.',
   ADMIN_SETTINGS_USERS_ADD_BUTTON: 'Add User',

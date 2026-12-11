@@ -367,3 +367,7 @@ a.box:hover {
 p a {
   text-decoration: underline;
 }
+/* The admin's messages on the home and login pages, as written */
+.site-message {
+  white-space: pre-line;
+}

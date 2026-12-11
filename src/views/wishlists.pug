@@ -1,5 +1,7 @@
 extends layout.pug
 
+include includes/siteMessage.pug
+
 //- Fork: each person is a card with their name and their counts as tags, which opens their list.
 //- Upstream listed the items' names in a dropdown, which couldn't be clicked and had no notes, and showed a bar
 //- that read like a goal to fill.
@@ -41,8 +43,7 @@ block content
       margin-bottom: 0;
     }
 
-  if _CC.config.customHtml.wishlists
-    div!= _CC.config.customHtml.wishlists
+  +siteMessage('homeMessage')
 
   ul.noStyle.noLeftMargin
     if req.user._id !== '_CCUNKNOWN'

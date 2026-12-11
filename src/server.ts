@@ -10,7 +10,6 @@ import path from 'path'
 import fs from 'fs/promises'
 import BodyParser from 'body-parser'
 import CookieParser from 'cookie-parser'
-import ExpressPouchDB from 'express-pouchdb'
 import { customAlphabet } from 'nanoid'
 
 import config from './config/index.js'
@@ -325,20 +324,3 @@ const listening = () =>
   logger.success('express', `Express server started on port ${config.port}!`)
 if (config.host) app.listen(config.port, config.host, listening)
 else app.listen(config.port, listening)
-;(() => {
-  if (!config.dbExposePort) return
-  const dbExposeApp = express()
-  dbExposeApp.use(
-    '/',
-    ExpressPouchDB(PouchDB, {
-      inMemoryConfig: true,
-      logPath: config.dbLogFile,
-    }),
-  )
-  dbExposeApp.listen(config.dbExposePort, () => {
-    logger.success(
-      'db expose',
-      `DB has been exposed on port ${config.dbExposePort}`,
-    )
-  })
-})()

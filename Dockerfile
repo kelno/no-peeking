@@ -17,7 +17,6 @@ FROM ${NODE_IMAGE}
 
 ENV PORT=80
 ENV DB_PREFIX=/data/dbs/
-ENV DB_LOG_FILE=/dev/null
 ENV SECRET_DIRNAME=/data
 # Error pages without stack traces
 ENV NODE_ENV=production

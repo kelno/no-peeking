@@ -9,8 +9,11 @@ import Login from './login/index.js'
 import Logout from './logout/index.js'
 import Impersonate from './impersonate/index.js'
 import Language from './language/index.js'
-import ResetPw from './resetpw/index.js'
-import ConfirmAccount from './confirm-account/index.js'
+import {
+  accountLinkRouter,
+  INVITE_LINK,
+  RESET_LINK,
+} from '../utils/accountLink.js'
 import Wishlist from './wishlist/index.js'
 import SupportedSites from './supported-sites/index.js'
 import Profile from './profile/index.js'
@@ -57,8 +60,8 @@ export default ({ db, config }) => {
   router.use('/logout', Logout())
   router.use('/impersonate', Impersonate())
   router.use('/language', Language())
-  router.use('/resetpw', ResetPw(db))
-  router.use('/confirm-account', ConfirmAccount(db))
+  router.use('/resetpw', accountLinkRouter(db, RESET_LINK))
+  router.use('/confirm-account', accountLinkRouter(db, INVITE_LINK))
 
   router.use('/wishlist', Wishlist(db))
   router.use('/supported-sites', SupportedSites())

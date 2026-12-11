@@ -119,8 +119,8 @@ export const strings = {
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
   // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
-  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName) =>
-    `This link is ${linkName}'s, but this browser is logged in as ${currentName}. To use ${linkName}'s account, log out, then log in with ${linkName}'s name and password.`,
+  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName, username) =>
+    `This link is ${linkName}'s, but this browser is logged in as ${currentName}. To use ${linkName}'s account, log out, then log in with the username "${username}" and its password.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
     'This link was already used: log in with your name and the password you chose.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)

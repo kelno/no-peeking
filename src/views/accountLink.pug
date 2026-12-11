@@ -1,0 +1,38 @@
+extends layout.pug
+
+//- Fork: the invite page (confirm-account) and the password-reset page (resetpw) in one, their texts chosen by the
+//- route (utils/accountLink.js)
+
+mixin icon(c, text)
+  .columns.is-vcentered.is-mobile
+    .column.is-narrow
+      span.icon.is-large
+        i.fa-3x(class=c, aria-hidden='true')
+    .column #{text}
+
+block title
+  h1= doc ? text.headerValid : text.headerInvalid
+
+block content
+  if doc && !expired
+    +icon('fas fa-smile-beam', greeting)
+    //- Fork: a label in the site's language, no example password, which read as one to type, and the name for
+    //- password managers
+    form(method='POST')
+      input(type='hidden', name='username', value=doc._id, autocomplete='username')
+      .field
+        label.label(for='newPassword')= text.label
+        .control.has-icons-left
+          input.input#newPassword(type='password', name='password', required, autocomplete='new-password')
+          span.icon.is-small.is-left
+            i.fas.fa-lock(aria-hidden='true')
+      .field
+        .control
+          input.button.is-primary(type='submit' value=text.button)
+  else if doc
+    +icon('fas fa-frown-open', text.expired)
+  else
+    +icon('fas fa-frown-open', text.invalid)
+    //- Fork: the likeliest reason is a link already used, so the way to the login is right there
+    if !req.isAuthenticated() || req.user._id === '_CCUNKNOWN'
+      a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')

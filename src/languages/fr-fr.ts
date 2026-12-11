@@ -132,8 +132,8 @@ export const strings = {
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,
   CONFIRM_ACCOUNT_SUCCESS: `Bienvenue à ${_CC.config.siteTitle}!`,
   // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
-  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName) =>
-    `Ce lien est celui de ${linkName}, mais ce navigateur est connecté au compte de ${currentName}. Pour utiliser le compte de ${linkName}, déconnectez-vous, puis connectez-vous avec son nom et son mot de passe.`,
+  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName, username) =>
+    `Ce lien est celui de ${linkName}, mais ce navigateur est connecté au compte de ${currentName}. Pour utiliser le compte de ${linkName}, déconnectez-vous, puis connectez-vous avec le nom d'utilisateur « ${username} » et son mot de passe.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
     'Ce lien a déjà servi : connectez-vous avec votre nom et le mot de passe que vous avez choisi.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)

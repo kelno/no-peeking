@@ -14,7 +14,7 @@ Two people both called "Mamie" need different usernames, such as MamieJo and Mam
 
 Later, everyone's page opens from the **Users** table on Admin Settings, with the pencil.
 
-**When someone says their link no longer works**, open their page. If it still shows a Confirmation Link, they never chose a password and the link ran out after 7 days: press **Generate New Link** and send the new one. Otherwise, they've joined and the link now leads to the login page, so they need their password.
+**When someone says their link no longer works**, open their page. If it still shows a Confirmation Link, they never chose a password: press **Generate New Link** and send the new one. Otherwise, they've joined and the link now leads to the login page, so they need their password.
 
 **Then make a second admin**, once someone you trust has joined: open their page and press **Promote**. The Users table's Admin column shows who is one. If an admin forgets their password, only another admin can send them a reset link.
 
@@ -27,7 +27,7 @@ Open their page, press **Create Password Reset Link**, and send them the link th
 For someone who won't use the site, such as a grandparent who tells you their wishes over the phone:
 
 1. If they have no account yet, add one as above, and don't send the link. Their list is on the home page at once.
-2. Open their list from the home page and press **Act as …** at the top. (**Log in as …** on their page does the same.)
+2. Open their list from the home page and press **Act as …** at the top.
 3. Add their wishes as on your own list. For the gifts they'll give, go to the others' lists and reserve there, or add one with **Reserve item** in the **Suggest a gift for …** box. You stay them from list to list until you go back. Their profile, in the menu, holds their display name and sizes.
 4. Press **Back to my account** in the bar at the top.
 

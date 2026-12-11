@@ -136,6 +136,7 @@ The site options, such as the login duration, are set by the admin on the site i
 | `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
 | `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community's version differs from this one. |
 | `UPDATE_GPD` | `"true"` lets the server update, every hour from npm, the library that reads shop pages, and restart itself. |
+| `TRUST_PROXY` | With the proxy on the host and Docker, the logs show Docker's address instead of visitors'. `172.16.0.0/12`, where Docker's networks usually are, fixes that. |
 
 </details>
 

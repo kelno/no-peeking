@@ -37,17 +37,13 @@ export default function ({ db, ensurePfp }) {
     }
   })
 
-  router.get('/', (_req, res) => {
-    db.allDocs({ include_docs: true })
-      .then((docs) => {
-        res.render('adminSettings', {
-          title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-          users: docs.rows,
-        })
-      })
-      .catch((err) => {
-        throw err
-      })
+  router.get('/', async (_req, res) => {
+    // Fork: awaited, so that a failed read reaches Express's error handling (upstream rethrew it unhandled)
+    const docs = await db.allDocs({ include_docs: true })
+    res.render('adminSettings', {
+      title: _CC.lang('ADMIN_SETTINGS_HEADER'),
+      users: docs.rows,
+    })
   })
 
   // Fork: the site's options (structures/Settings.js). An unchecked checkbox sends nothing, so absent means off.

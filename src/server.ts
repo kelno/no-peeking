@@ -1,7 +1,7 @@
 import { Strategy as LocalStrategy } from 'passport-local'
 import OpenIDConnectStrategy from 'passport-openidconnect'
 import session from 'express-session'
-import flash from 'connect-flash'
+import flash from './middlewares/flash.js'
 import passport from 'passport'
 import express from 'express'
 import path from 'path'
@@ -290,17 +290,7 @@ app.use((req, res, next) => {
   }
   next()
 })
-app.use(flash())
-// Fork: reading the messages when there are none no longer writes an empty set into the session, which every page
-// does, and which stored a session for every visitor
-app.use((req, _res, next) => {
-  const readOrQueue = req.flash
-  req.flash = function (...args) {
-    if (args.length < 2 && !this.session.flash) return args.length ? [] : {}
-    return readOrQueue.apply(this, args)
-  }
-  next()
-})
+app.use(flash)
 app.use(passport.initialize())
 app.use(passport.session())
 

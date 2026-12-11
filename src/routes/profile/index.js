@@ -9,6 +9,7 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   isMisleadingName,
 } from '../../structures/DisplayNames.js'
+import { errorText } from '../../utils/errorText.js'
 
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
@@ -50,7 +51,7 @@ export default function ({ db, ensurePfp }) {
       await wishlist.save()
       req.flash('success', _CC.lang('PROFILE_DISPLAY_NAME_SUCCESS'))
     } catch (error) {
-      req.flash('error', `${error.message ?? error}`)
+      req.flash('error', errorText(error))
     }
     res.redirect('/profile')
   })

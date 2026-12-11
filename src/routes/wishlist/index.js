@@ -6,6 +6,7 @@ import marked from 'marked'
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import { isActingOnOwnList } from '../../impersonation.js'
+import { errorText } from '../../utils/errorText.js'
 
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
@@ -97,7 +98,7 @@ export default function (db) {
             : {},
         })
       } catch (error) {
-        req.flash('error', error)
+        req.flash('error', errorText(error))
         return res.redirect('/wishlist')
       }
     },
@@ -143,7 +144,7 @@ export default function (db) {
             ),
       )
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
 
     res.redirect(`/wishlist/${req.params.user}`)
@@ -170,7 +171,7 @@ export default function (db) {
         _CC.lang('WISHLIST_PLEDGE_DONE', item.name || item.url || ''),
       )
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
 
     res.redirect(`/wishlist/${req.params.user}`)
@@ -190,7 +191,7 @@ export default function (db) {
 
       req.flash('success', _CC.lang('WISHLIST_UNPLEDGE_SUCCESS'))
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
 
     res.redirect(`/wishlist/${req.params.user}`)
@@ -205,7 +206,7 @@ export default function (db) {
         req.user._id,
       )
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
     res.redirect(`/wishlist/${req.params.user}`)
   })
@@ -216,7 +217,7 @@ export default function (db) {
       const own = await wishlistManager.get(req.user._id)
       await own.markRemovalSeen(req.params.user, req.params.itemId)
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
     res.redirect(`/wishlist/${req.params.user}`)
   })
@@ -236,7 +237,7 @@ export default function (db) {
 
       req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
 
     res.redirect(`/wishlist/${req.params.user}`)
@@ -268,7 +269,7 @@ export default function (db) {
 
         req.flash('success', _CC.lang('WISHLIST_MOVE_SUCCESS'))
       } catch (error) {
-        req.flash('error', `${error}`)
+        req.flash('error', errorText(error))
       }
 
       // Fork: back at the moved card, for the move buttons (wishlist.pug)
@@ -285,7 +286,7 @@ export default function (db) {
         title: _CC.lang('NOTE_TITLE', item.name || item.url || ''),
       })
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
       res.redirect(`/wishlist/${req.params.user}`)
     }
   })
@@ -305,7 +306,7 @@ export default function (db) {
       req.flash('success', _CC.lang('NOTE_SUCCESS'))
       res.redirect(`/wishlist/${req.params.user}`)
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
       res.redirect(`/wishlist/${req.params.user}/note/${req.params.id}`)
     }
   })
@@ -324,7 +325,7 @@ export default function (db) {
 
       req.flash('success', _CC.lang('WISHLIST_REFRESH_SUCCESS'))
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
 
     res.redirect(`/wishlist/${req.params.user}/note/${req.params.id}`)

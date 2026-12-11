@@ -3,6 +3,7 @@ import express from 'express'
 import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
 import { isMisleadingName } from '../../structures/DisplayNames.js'
+import { errorText } from '../../utils/errorText.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -73,7 +74,7 @@ export default function ({ db, ensurePfp }) {
       })
       req.flash('success', _CC.lang('ADMIN_SETTINGS_OPTIONS_SAVED'))
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('error', errorText(error))
     }
     res.redirect('/admin-settings')
   })
@@ -223,7 +224,7 @@ export default function ({ db, ensurePfp }) {
         throw error
       }
     } catch (error) {
-      req.flash('error', error.message)
+      req.flash('error', errorText(error))
       return res.redirect(`/admin-settings/edit/${oldName}`)
     }
   })
@@ -244,7 +245,7 @@ export default function ({ db, ensurePfp }) {
       // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
       req.login(actingAs(req, target), (err) => {
         if (err) {
-          req.flash('error', err.message)
+          req.flash('error', errorText(err))
           return res.redirect(`/admin-settings/edit/${target}`)
         }
         res.redirect(`/wishlist/${target}`)
@@ -375,9 +376,9 @@ export default function ({ db, ensurePfp }) {
           ? _CC.lang(
               'ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED',
               _CC.displayNames.get(req.params.userToRemove),
-              `${error}`.replace(/^Error: /, ''),
+              errorText(error),
             )
-          : `${error}`,
+          : errorText(error),
       )
     }
 

@@ -1,4 +1,5 @@
 import { checkPassword, hashPassword } from './passwords.js'
+import { errorText } from './errorText.js'
 
 // Fork: what an invite link (confirm-account) and a password-reset link (resetpw) share. The account document holds
 // the link's code in `token`, until `expiry`; once used, the code moves to `used`, and the time to `usedAt`.
@@ -57,7 +58,7 @@ export async function setPasswordFromLink(
     req.login({ _id: id }, (err) => {
       if (err) {
         console.log(err)
-        req.flash('error', err.message)
+        req.flash('error', errorText(err))
         return res.redirect('/')
       }
       req.flash('success', success)

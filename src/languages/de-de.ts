@@ -1,5 +1,3 @@
-export const momentLocale = 'de'
-
 export const strings = {
   _NOT_LOCALIZED: (key) => `${key} wurde noch nicht auf Deutsch übersetzt.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Alle Wunschlisten leeren',
@@ -56,7 +54,7 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Als ${name} anmelden`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Personifizieren',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `Der folgende Link läuft ${fromNow} ab`, // fromNow is localized by moment
+    `Der folgende Link läuft ${fromNow} ab`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
     `Der folgende Link ist ${fromNow} abgelaufen`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `${name} zum Admin machen`,

@@ -32,7 +32,6 @@
     "get-product-name": "1",
     "jsdom": "^31.2.0",
     "marked": "^18.4.1",
-    "moment": "^2.29.1",
     "nanoid": "^6.0.2",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",

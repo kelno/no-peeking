@@ -1,5 +1,3 @@
-export const momentLocale = 'nl'
-
 export const strings = {
   _NOT_LOCALIZED: (key) => `${key} hasn't been translated to Dutch yet.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Leeg all verlanglijstjes',
@@ -56,14 +54,14 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Log in als ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Imiteer',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `De onderstaande link vervalt over ${fromNow}`, // fromNow is localized by moment
+    `De onderstaande link vervalt ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
-    `De onderstaande link verviel ${fromNow} geleden`,
+    `De onderstaande link verviel ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Promoveer ${name}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE: (fromNow) =>
-    `Het vervalt over ${fromNow}`,
+    `Het vervalt ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_PAST: (fromNow) =>
-    `Het verviel ${fromNow} geleden`,
+    `Het verviel ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK:
     'Er is een reset wachtwoord link voor deze gebruiker',
   ADMIN_USER_EDIT_RESET_PASSWORD_HEADER: 'Reset wachtwoord',

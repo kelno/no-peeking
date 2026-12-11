@@ -1,5 +1,3 @@
-export const momentLocale = 'da'
-
 export const strings = {
   _NOT_LOCALIZED: (key) => `${key} er ikke blevet oversat til dansk endnu.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Slet alle ønskelister',
@@ -50,7 +48,7 @@ export const strings = {
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Generér nyt link',
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Log ind som ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Log ind som bruger',
-  ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) => `Linket udløbet ${fromNow}`, // fromNow is localized by moment
+  ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) => `Linket udløbet ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) => `Linket udløb ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Forfrem ${name}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE: (fromNow) =>

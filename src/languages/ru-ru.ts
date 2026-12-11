@@ -1,5 +1,3 @@
-export const momentLocale = 'ru' as const
-
 export const notTranslated = (englishString) =>
   `${englishString} (ещё не переведено на русский язык)`
 

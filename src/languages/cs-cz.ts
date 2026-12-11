@@ -1,5 +1,3 @@
-export const momentLocale = 'cs'
-
 export const strings = {
   _NOT_LOCALIZED: (key) => `${key} ještě nebylo přeloženo do češtiny.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Odstranit všechny seznamy',
@@ -54,7 +52,7 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Přihlásit se jako ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Přihlásit se jako',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `Platnost odkazu vyprší ${fromNow}`, // fromNow is localized by moment
+    `Platnost odkazu vyprší ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
     `Platnost odkazu vypršela ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Přidat oprávnění ${name}`,

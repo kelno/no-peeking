@@ -24,9 +24,9 @@ block content
                 span= lang('ADMIN_USER_EDIT_ACCOUNT_UNCONFIRMED')
                 br
                 if user.expiry > new Date().getTime()
-                  span= lang('ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE', _CC.localMoment(user.expiry).fromNow())
+                  span= lang('ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE', _CC.fromNow(user.expiry))
                 else
-                  span.has-text-weight-bold(style='color: red;')= lang('ADMIN_USER_EDIT_LINK_EXPIRY_PAST', _CC.localMoment(user.expiry).fromNow())
+                  span.has-text-weight-bold(style='color: red;')= lang('ADMIN_USER_EDIT_LINK_EXPIRY_PAST', _CC.fromNow(user.expiry))
           h3(style='margin-bottom: 0; margin-top: 0;')
             .level
               .level-left
@@ -80,9 +80,9 @@ block content
         - const resetLink = `${_CC.config.rootUrl}resetpw/${user.pwToken}`
         p= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK')
           if user.pwExpiry > new Date().getTime()
-            span= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE', _CC.localMoment(user.pwExpiry).fromNow())
+            span= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE', _CC.fromNow(user.pwExpiry))
           else
-            span.has-text-weight-bold.has-text-danger= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_PAST', _CC.localMoment(user.pwExpiry).fromNow())
+            span.has-text-weight-bold.has-text-danger= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_PAST', _CC.fromNow(user.pwExpiry))
         a(href=resetLink)= resetLink
         .columns
           .column.is-narrow

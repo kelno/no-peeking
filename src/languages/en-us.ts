@@ -1,5 +1,3 @@
-export const momentLocale = 'en' as const
-
 export const notTranslated = (englishString) =>
   `${englishString} (not yet translated into English)`
 
@@ -88,7 +86,7 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Act as ${name}`, // Fork: as WISHLIST_ACT_AS
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Act as',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `The following link expires ${fromNow}`, // fromNow is localized by moment
+    `The following link expires ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
     `The following link expired ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Promote ${name}`,

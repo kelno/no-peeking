@@ -1,5 +1,3 @@
-export const momentLocale = 'ro-RO'
-
 export const strings = {
   _NOT_LOCALIZED: (key) => `${key} încă nu a fost tradus în Română.`,
   ADMIN_CLEAR_WISHLISTS_BUTTON: 'Ștergeți toate listele cu dorințe',
@@ -58,14 +56,14 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Conectați-vă ca ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Mod utilizator',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `Link-ul următor expiră în ${fromNow}`, // fromNow is localized by moment
+    `Link-ul următor expiră ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
-    `Link-ul următor a expirat acum ${fromNow}`,
+    `Link-ul următor a expirat ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Promovați ${name}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE: (fromNow) =>
-    `Expiră în ${fromNow}`,
+    `Expiră ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_PAST: (fromNow) =>
-    `A expirat acum ${fromNow}`,
+    `A expirat ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK:
     'Există un link pentru resetarea parolei acestui utilizator.',
   ADMIN_USER_EDIT_RESET_PASSWORD_HEADER: 'Resetați parola',

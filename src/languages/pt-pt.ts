@@ -1,5 +1,3 @@
-export const momentLocale = 'pt' as const
-
 export const notTranslated = (englishString) =>
   `${englishString} (não foi possivel traduzir para Português)`
 
@@ -58,7 +56,7 @@ export const strings = {
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Log in como ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Simular utilizador',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `O seguinte link expira ${fromNow}`, // fromNow is localized by moment
+    `O seguinte link expira ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
     `O seguinte link expirou ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Dar permissões ${name}`,

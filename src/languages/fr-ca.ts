@@ -1,5 +1,3 @@
-export const momentLocale = 'fr-ca'
-
 export const strings = {
   _NOT_LOCALIZED: (key) =>
     `${key} n'a pas encore été traduit en français (Canada).`,
@@ -58,14 +56,14 @@ export const strings = {
     `Se connecter en tant que ${name}`,
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Se connecter en tant que',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
-    `Le lien suivant expire le ${fromNow}`, // fromNow is localized by moment
+    `Le lien suivant expire ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
-    `Le lien suivant a expiré le ${fromNow}`,
+    `Le lien suivant a expiré ${fromNow}`,
   ADMIN_USER_EDIT_PROMOTE: (name) => `Promouvoir ${name}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE: (fromNow) =>
-    `expire le ${fromNow}`,
+    `expire ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_PAST: (fromNow) =>
-    `a expiré le ${fromNow}`,
+    `a expiré ${fromNow}`,
   ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK:
     'Il y a un lien de réinitialisation de mot de passe pour cet utilisateur.',
   ADMIN_USER_EDIT_RESET_PASSWORD_HEADER: 'Réinitialiser le mot de passe',

@@ -1,9 +1,7 @@
 import fs from 'fs/promises'
-import moment from '../node_modules/moment/min/moment-with-locales.js'
 import GetProductData from 'get-product-name'
 
 const CC = {
-  moment,
   GetProductData,
 } as any
 
@@ -14,7 +12,7 @@ CC.packageJson = JSON.parse(await fs.readFile('package.json', 'utf-8'))
 CC.config = (await import('./config/index.js')).default
 const Language = await import('./Language.js')
 CC.lang = Language.default
-CC.localMoment = Language.localMoment
+CC.fromNow = Language.fromNow
 
 const PouchDB = (await import('./PouchDB.js')).default
 CC.usersDb = new PouchDB('users')

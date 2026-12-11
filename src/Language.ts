@@ -23,25 +23,13 @@ for (const code of validLanguages) {
   languages.set(code, await import(`./languages/${code}.js`))
 }
 
-const defaultLanguage = languages.get(config.language)
-if (
-  _CC.moment.locale(defaultLanguage.momentLocale) !==
-  defaultLanguage.momentLocale
-) {
-  console.error(
-    `${_CC.moment.locale()} Failed to load language ${config.language}, moment locale missing. Valid locales: ${_CC.moment.locales().join(', ')}`,
-  )
-  process.exit(1)
-}
-
 // A language is offered to visitors only when it has every string, since a missing one shows in English with a
 // "not yet translated" note; most of upstream's translations lack the fork's strings.
 const nativeKeys = Object.keys(nativeLanguage.strings)
 const offeredLanguages = [...languages.keys()].filter(
   (code) =>
     code === config.language ||
-    (_CC.moment.locales().includes(languages.get(code).momentLocale) &&
-      nativeKeys.every((key) => key in languages.get(code).strings)),
+    nativeKeys.every((key) => key in languages.get(code).strings),
 )
 
 // The browser's languages, most wanted first: the first one the site offers, exactly ("fr-fr") or by its main
@@ -105,13 +93,34 @@ export function languageMiddleware(req, res, next) {
   requestLanguage.run(code, next)
 }
 
-function currentLanguage() {
-  return languages.get(requestLanguage.getStore() ?? config.language)
+function currentCode() {
+  return requestLanguage.getStore() ?? config.language
 }
 
-// A date in the current request's language
-export function localMoment(date) {
-  return _CC.moment(date).locale(currentLanguage().momentLocale)
+function currentLanguage() {
+  return languages.get(currentCode())
+}
+
+const SECOND = 1000
+const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 365 * 24 * 60 * 60 * SECOND],
+  ['month', 30 * 24 * 60 * 60 * SECOND],
+  ['day', 24 * 60 * 60 * SECOND],
+  ['hour', 60 * 60 * SECOND],
+  ['minute', 60 * SECOND],
+  ['second', SECOND],
+]
+
+// Fork: how far a date is from now ("in 7 days", "2 hours ago"), in the request's language, in its largest whole unit.
+// Upstream used moment, which is no longer developed.
+export function fromNow(date) {
+  const ms = new Date(date).getTime() - Date.now()
+  const [unit, size] =
+    UNITS.find(([, size]) => Math.abs(ms) >= size) ?? UNITS.at(-1)
+  return new Intl.RelativeTimeFormat(currentCode()).format(
+    Math.round(ms / size),
+    unit,
+  )
 }
 
 export default function lang(key, ...args) {

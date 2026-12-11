@@ -6,25 +6,12 @@ You need a machine that stays on, with Docker and Docker Compose v2 (the `docker
 
 ## Quick start with Docker
 
-There is no published image of this fork, so you build it from this repository. Make a folder for the site, get the repository into it as `app`, and create `compose.yaml` next to it:
-
-```
-wishlist/
-├── app/            this repository
-├── compose.yaml
-└── data/           created on the first start
-```
-
-```sh
-git clone https://github.com/kelno/no-peeking.git app
-```
-
-Upstream's Christmas Community builds too, but without this fork's changes.
+Make a folder for the site, such as `wishlist`, with this `compose.yaml` in it. The site's data goes in a `data` folder next to it, created on the first start.
 
 ```yaml
 services:
   wishlist:
-    build: ./app
+    image: ghcr.io/kelno/no-peeking:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:80"
@@ -35,10 +22,10 @@ services:
       SITE_TITLE: Family Wishlists
 ```
 
-Then, in the `wishlist` folder, build and start it:
+Then, in that folder, start it:
 
 ```sh
-docker compose up --detach --build
+docker compose up --detach
 ```
 
 The site now answers on port 3000 of this machine, and only there.
@@ -118,7 +105,7 @@ Settings go in the `environment` part of `compose.yaml`. Write `"true"` and `"fa
 |---|---|
 | `ROOT_URL` | The site's full address. Invitation and password links are built from it, so set it, or the admin gets links without the domain. |
 | `SITE_TITLE` | The name in the top bar and the browser tab. "Christmas Community" by default. |
-| `LANGUAGE` | `en-us` (the default) or `fr-fr`; other codes in `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
+| `LANGUAGE` | `en-us` (the default) or `fr-fr`; the other codes in the repository's `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
 | `PFP` | `"false"` turns off profile pictures. |
 
 The site options, such as the login duration, are set by the admin on the site itself: see [Site options](admin-guide.md#site-options).
@@ -159,37 +146,43 @@ exit $status
 
 Then send `/backups` off the machine with whatever you already use, and delete old copies now and then.
 
-**To restore**, on the same or a new machine: set up `app` and `compose.yaml` as above, put the saved folder in place as `data`, and only then start the site. If it started first with an empty `data`, stop it and replace the folder.
+**To restore**, on the same or a new machine: set up `compose.yaml` as above, put the saved folder in place as `data`, and only then start the site. If it started first with an empty `data`, stop it and replace the folder.
 
 ## Updating
 
-Back up first, note the version you have, then get the new one and rebuild:
+Back up first, note the version you have, then get the new one:
 
 ```sh
-git -C app rev-parse HEAD
-git -C app pull
-docker compose up --detach --build
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/kelno/no-peeking:latest
+docker compose pull
+docker compose up --detach
 ```
 
-If the new version misbehaves, go back to the one you noted, with the backup you took before updating, since a new version may convert the data in a way the old one can't read. What changed since the backup is lost.
+If the new version misbehaves, go back to the one you noted, with the backup you took before updating, since a new version may convert the data in a way the old one can't read. What changed since the backup is lost. In `compose.yaml`, replace the `image` line's value with what the first command printed (`ghcr.io/kelno/no-peeking@sha256:…`), then:
 
 ```sh
 docker compose stop
 mv data data-broken
 cp --archive /backups/wishlist-<the backup's date> data
-git -C app checkout <the noted commit>
-docker compose up --detach --build
+docker compose up --detach
 ```
 
-Before the next update, run `git -C app switch -` to get back on the branch.
+To take updates again later, put `ghcr.io/kelno/no-peeking:latest` back.
+
+<details>
+<summary>Building the image yourself</summary>
+
+Get the repository into the site's folder as `app`, with `git clone https://github.com/kelno/no-peeking.git app`, and in `compose.yaml`, replace the `image` line with `build: ./app`. Start it with `docker compose up --detach --build`, and to update, run `git -C app pull` before that.
+
+</details>
 
 <details>
 <summary>Without Docker</summary>
 
-The site runs on Node.js 24. In the repository's folder, as the user that will run it:
+The site runs on Node.js 26 or later. Get the repository with `git clone https://github.com/kelno/no-peeking.git`, then in its folder, as the user that will run it:
 
 ```sh
-npm install
+npm ci
 npm run build
 npm start
 ```

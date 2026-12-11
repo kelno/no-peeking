@@ -24,4 +24,4 @@ It works on phones and computers, in English and French.
 
 ## Where it comes from
 
-This is a fork of [Christmas Community](https://github.com/Wingysam/Christmas-Community) by Wingysam, with a reworked look and several features of its own. It is free software under the [AGPL-3.0](../LICENSE), like the original.
+No Peeking started as a fork of [Christmas Community](https://github.com/Wingysam/Christmas-Community) by Wingysam and is now a project of its own. It is free software under the [AGPL-3.0](../LICENSE), like the original.

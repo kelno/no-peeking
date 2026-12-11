@@ -20,7 +20,8 @@ export default function (db) {
     if (!row) return res.redirect(`/resetpw/${req.params.code}`)
     const { doc } = row
 
-    if (doc.expiry < new Date().getTime())
+    // Fork: upstream compared `expiry`, a field reset links lack, so they never expired
+    if (doc.pwExpiry < new Date().getTime())
       return res.redirect(`/resetpw/${req.params.code}`)
 
     bcrypt.hash(req.body.password, null, null, async (err, passwordHash) => {

@@ -1,21 +1,17 @@
-import bcrypt from 'bcrypt-nodejs'
+import bcrypt from 'bcrypt'
 
-// Fork: bcrypt-nodejs answers through callbacks, where a throw (a failed save after it, a form field sent twice)
-// escaped Express and stopped the app. As promises, a route's failure reaches Express's error handling
-// (asyncRouteErrors.js). Fields are made strings, since a field sent twice arrives as a list.
+// Fork: bcrypt, native and maintained, in place of bcrypt-nodejs, unmaintained since 2013, whose pure JavaScript
+// froze the app for about 0.9 s per password on the Raspberry Pi; bcrypt hashes on another thread. Fields are made
+// strings, since a field sent twice arrives as a list.
 
-export function hashPassword(password) {
-  return new Promise((resolve, reject) =>
-    bcrypt.hash(String(password ?? ''), null, null, (err, hash) =>
-      err ? reject(err) : resolve(hash),
-    ),
-  )
+// bcrypt-nodejs's cost
+const ROUNDS = 10
+
+// Hashes are "$2a$", as bcrypt-nodejs made them, so an older version of the app can still check them
+export async function hashPassword(password) {
+  return bcrypt.hash(String(password ?? ''), await bcrypt.genSalt(ROUNDS, 'a'))
 }
 
 export function checkPassword(password, hash) {
-  return new Promise((resolve, reject) =>
-    bcrypt.compare(String(password ?? ''), hash, (err, correct) =>
-      err ? reject(err) : resolve(correct),
-    ),
-  )
+  return bcrypt.compare(String(password ?? ''), hash)
 }

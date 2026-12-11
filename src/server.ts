@@ -3,7 +3,6 @@ import './asyncRouteErrors.js'
 import { Strategy as LocalStrategy } from 'passport-local'
 import OpenIDConnectStrategy from 'passport-openidconnect'
 import session from 'express-session'
-import bcrypt from 'bcrypt-nodejs'
 import flash from 'connect-flash'
 import passport from 'passport'
 import express from 'express'
@@ -19,6 +18,7 @@ import PouchDB from './PouchDB.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
+import { checkPassword } from './utils/passwords.js'
 import { sessionMaxAgeMs } from './structures/Settings.js'
 import { SessionStore, markAuthChange } from './sessionStore.js'
 import { cleanName, nameKey } from './structures/DisplayNames.js'
@@ -89,14 +89,13 @@ passport.use(
             message: _CC.lang('LOGIN_NO_PASSWORD_YET'),
           })
         }
-        bcrypt.compare(password, doc.password, (err, correct) => {
-          if (err) return done(err)
-          if (!correct)
-            return done(null, false, {
-              message: _CC.lang('LOGIN_INCORRECT_PASSWORD'),
-            })
-          if (correct) return done(null, doc)
-        })
+        return checkPassword(password, doc.password).then((correct) =>
+          correct
+            ? done(null, doc)
+            : done(null, false, {
+                message: _CC.lang('LOGIN_INCORRECT_PASSWORD'),
+              }),
+        )
       })
       .catch((err) => {
         if (err.message === 'missing')

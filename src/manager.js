@@ -1,3 +1,5 @@
+// Fork: the manager reads UPDATE_GPD itself, so it loads .env as the app does (env.ts)
+import './env.js'
 import { exec } from 'child-process-promise'
 import { spawn } from 'child_process'
 

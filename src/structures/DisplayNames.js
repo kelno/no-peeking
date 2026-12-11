@@ -28,20 +28,51 @@ export class DisplayNames {
   }
 
   // Whether `name` would be mistaken for another account: someone else's username or display name, ignoring case,
-  // runs of spaces, and the forms Unicode counts as the same letters (full-width, ligatures)
+  // runs of spaces, the forms Unicode counts as the same letters (full-width, ligatures), accents, and letters drawn
+  // like others (lookKey)
   isTaken(name, username, usernames) {
-    const wanted = nameKey(name)
-    const others = usernames.filter((other) => other !== username)
-    return others.some(
-      (other) =>
-        nameKey(other) === wanted ||
-        (this.names.has(other) && nameKey(this.names.get(other)) === wanted),
-    )
+    const wanted = [nameKey(name), lookKey(name)]
+    const same = (other) =>
+      nameKey(other) === wanted[0] || lookKey(other) === wanted[1]
+    return usernames
+      .filter((other) => other !== username)
+      .some(
+        (other) =>
+          same(other) || (this.names.has(other) && same(this.names.get(other))),
+      )
   }
 }
 
 export function nameKey(name) {
   return name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+// Letters of other scripts drawn like Latin ones, in pairs of strings: each letter of the first reads as the letter
+// at the same place in the second
+const LOOKALIKE_PAIRS = [
+  ['АВЕКМНОРСТХУЅІЈ', 'ABEKMHOPCTXYSIJ'], // Cyrillic capitals
+  ['аеорсухѕіјһԁԛԝӏ', 'aeopcyxsijhdqwl'], // Cyrillic small letters
+  ['ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ', 'ABEZHIKMNOPTYX'], // Greek capitals
+  ['αιονρτυχ', 'aiovptux'], // Greek small letters
+  ['ıɑɡǀȷ', 'iaglj'], // Latin letters drawn like others: dotless i, a dental click drawn as an l
+]
+const LOOKALIKES = new Map(
+  LOOKALIKE_PAIRS.flatMap(([from, to]) =>
+    [...from].map((letter, i) => [letter, [...to][i]]),
+  ),
+)
+
+// What a name looks like, to compare it with others: accents and other marks dropped (so an "i" with a combining dot
+// above reads as "i"), and letters of other scripts read as the Latin letters they're drawn like (an all-Cyrillic
+// "Рарі" reads as "Papi")
+export function lookKey(name) {
+  const bare = name.normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '')
+  return [...bare]
+    .map((letter) => LOOKALIKES.get(letter) ?? letter)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
 }
 
 // One name, one writing system: Japanese mixes three, which count as one here. Letters of any other script count as
@@ -64,22 +95,27 @@ const SCRIPT_GROUPS = [
     new RegExp(
       group
         .split('|')
-        .map((script) => `\\p{Script=${script}}`)
+        .map((script) => `\\p{Script_Extensions=${script}}`)
         .join('|'),
       'u',
     ),
 )
 
-// An emoji with its variation selector, skin tone and joined parts, whose invisible characters are fine there
+// An emoji with its variation selector, skin tone and joined parts, whose invisible characters are fine there, and
+// keycaps ("1️⃣")
 const EMOJI =
-  /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*(\u200D\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*)*/gu
+  /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*(\u200D\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]*)*|[0-9#*]\uFE0F?\u20E3/gu
 
 // Whether a name could pass for another one: invisible, blank or control characters outside an emoji (a zero-width
 // space, a Hangul filler, a braille blank), or letters from more than one writing system (a Cyrillic "е" or a
 // Cherokee "Ꮇ" among Latin letters)
 export function isMisleadingName(name) {
+  // Unassigned characters first, since the emoji pattern counts some of them as emoji and drops them
+  if (/\p{Cn}/u.test(name)) return true
   const text = name.replace(EMOJI, '')
-  if (/[\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u.test(text)) return true
+  // A musical null notehead is drawn blank too
+  if (/[\p{C}\p{Default_Ignorable_Code_Point}\u2800\u{1D159}]/u.test(text))
+    return true
   const groups = new Set()
   for (const letter of text.match(/\p{L}/gu) ?? []) {
     groups.add(SCRIPT_GROUPS.findIndex((group) => group.test(letter)))

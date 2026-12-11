@@ -31,7 +31,7 @@ block content
     form(method='POST', action=`${_CC.config.base}admin-settings/edit/impersonate/${req.params.user}`, style='margin-bottom: 1rem;')
       button.button(type='submit')
         span.icon
-          i.fas.fa-user-edit
+          i.fas.fa-user-edit(aria-hidden='true')
         span= lang('WISHLIST_ACT_AS', displayName(req.params.user))
   //- Fork: where drag and drop posts the new order, under the base path and on the list shown
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
@@ -76,7 +76,7 @@ block content
         if canManage
           //- Only a hint that the card can be dragged: the whole card is the handle
           span.icon.wish-grip(aria-hidden='true')
-            i.fas.fa-grip-vertical
+            i.fas.fa-grip-vertical(aria-hidden='true')
         if item.image
           .wish-image
             img(src=item.image, alt='', loading='lazy')
@@ -113,7 +113,7 @@ block content
             if reserved
               span.tag.is-success
                 span.icon.is-small
-                  i.fas.fa-check
+                  i.fas.fa-check(aria-hidden='true')
                 if reservedByMe
                   span= lang('WISHLIST_PLEDGED_BY_YOU')
                 else if item.pledgedBy === '_CCUNKNOWN'
@@ -123,7 +123,7 @@ block content
             if item.price
               span.tag
                 span.icon.is-small
-                  i.fas.fa-tag
+                  i.fas.fa-tag(aria-hidden='true')
                 span.ugc= item.price
             if item.addedBy !== req.params.user
               span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', displayName(item.addedBy))
@@ -186,7 +186,7 @@ block content
             placeholder=lang('WISHLIST_URL_PLACEHOLDER')
           )
           span.icon.is-small.is-left
-            i.fas.fa-gift
+            i.fas.fa-gift(aria-hidden='true')
       .field
         label.label(for='addItemNote')= lang('WISHLIST_NOTE')
         .control
@@ -213,7 +213,7 @@ block print
           hr(style='margin-top: .5em; margin-bottom: .5em; background-color: black;')
         if item.price
           .tag
-            i.fas.fa-tag(style='margin-right: .5em;')
+            i.fas.fa-tag(style='margin-right: .5em;', aria-hidden='true')
             span= item.price
           span= ' '
         span.is-size-6.ugc= item.name

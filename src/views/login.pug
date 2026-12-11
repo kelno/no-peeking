@@ -12,13 +12,13 @@ block content
       .control.has-icons-left
         input.input#loginUsername(type='text', name='username', autocomplete='username', autocorrect='off', spellcheck='false', required, value=username, autofocus=!username)
         span.icon.is-small.is-left
-          i.fas.fa-user
+          i.fas.fa-user(aria-hidden='true')
     .field
       label.label(for='loginPassword')= lang('LOGIN_PASSWORD')
       .control.has-icons-left
         input.input#loginPassword(type='password', name='password', autocomplete='current-password', required, autofocus=Boolean(username))
         span.icon.is-small.is-left
-          i.fas.fa-lock
+          i.fas.fa-lock(aria-hidden='true')
     .field
       .control
         input.button.is-primary(type='submit' value=lang('LOGIN_BUTTON'))
@@ -26,5 +26,5 @@ block content
   p
     if oidcEnabled
       a.button.is-primary(href=`${_CC.config.base}auth/oidc`)
-        i.fas.fa-key
+        i.fas.fa-key(aria-hidden='true')
         |&nbsp;&nbsp;#{lang('LOGIN_OIDC_BUTTON')}

@@ -44,7 +44,7 @@ block content
               .control.has-icons-left
                 input.input#newUsername(type='text', name='newUsername', placeholder=user._id, value=user._id)
                 span.icon.is-small.is-left
-                  i.fas.fa-user
+                  i.fas.fa-user(aria-hidden='true')
             .field
               .control
                 input.button.is-primary(type='submit' value=lang('ADMIN_USER_EDIT_CHANGE_USERNAME'))

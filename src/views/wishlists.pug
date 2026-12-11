@@ -16,7 +16,14 @@ mixin wishlistCard(id, pfp)
         .tags
           block
       span.icon.has-text-grey
-        i.fas.fa-chevron-right
+        i.fas.fa-chevron-right(aria-hidden='true')
+
+//- An owner's own card counts only the gifts they added themself, not those others added in secret, so it reveals
+//- nothing
+mixin ownCard(id, pfp, wishlist)
+  - const total = wishlist.filter(item => item.addedBy === id).length
+  +wishlistCard(id, pfp)
+    span.tag= total === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', total)
 
 block content
   +siteMessage('homeMessage')
@@ -28,17 +35,14 @@ block content
 
   ul.noStyle.noLeftMargin(role='list')
     if req.user._id !== '_CCUNKNOWN'
-      //- One's own card counts the gifts one added oneself, not those others added in secret, so it reveals nothing
-      - const ownTotal = req.user.wishlist.filter(item => item.addedBy === req.user._id).length
-      +wishlistCard(req.user._id, req.user.pfp)
-        span.tag= ownTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', ownTotal)
+      +ownCard(req.user._id, req.user.pfp, req.user.wishlist)
     each user in users
-      //- Fork: an admin acting as someone sees their own real card as its owner would (routes/impersonate)
-      if impersonator === user.id && req.user._id !== user.id
-        - const realTotal = user.doc.wishlist.filter(item => item.addedBy === user.id).length
-        +wishlistCard(user.id, user.doc.pfp)
-          span.tag= realTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', realTotal)
-      else if req.user._id !== user.id
+      if user.id === req.user._id
+        //- One's own card is first, above
+      else if user.id === impersonator
+        //- Fork: an admin acting as someone sees their own real card as its owner would (routes/impersonate)
+        +ownCard(user.id, user.doc.pfp, user.doc.wishlist)
+      else
         - const counts = totals(user.doc.wishlist)
         +wishlistCard(user.id, user.doc.pfp)
           if user.doc.wishlist.length === 0

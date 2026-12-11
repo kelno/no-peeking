@@ -23,7 +23,7 @@ block content
         .control
           button.button#noteRefresh(type='submit', form='refreshform', disabled=!item.url)
             span.icon
-              i.fas.fa-magic
+              i.fas.fa-magic(aria-hidden='true')
             span= lang('NOTE_REFRESH_DATA')
       p.help#noteRefreshHelp(data-saved-help=lang('NOTE_REFRESH_HELP'), data-unsaved-help=lang('NOTE_REFRESH_SAVE_FIRST'))= item.url ? lang('NOTE_REFRESH_HELP') : lang('NOTE_REFRESH_SAVE_FIRST')
     .field

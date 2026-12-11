@@ -18,9 +18,9 @@ block content
           //- their own row, that someone had added one to their list
           td= user.doc.wishlist.filter(item => item.addedBy === user.id).length
           td
-            a(href=`${_CC.config.base}admin-settings/edit/${user.id}`)
+            a(href=`${_CC.config.base}admin-settings/edit/${user.id}`, title=lang('ADMIN_SETTINGS_USERS_EDIT'))
               span.is-size-7.icon.has-text-info
-                i.fas.fa-edit
+                i.fas.fa-edit(aria-hidden='true')
               span.is-sr-only
                 = lang('ADMIN_SETTINGS_USERS_EDIT')
     br
@@ -32,7 +32,7 @@ block content
       .control.has-icons-left
         input.input#newUserUsername(type='text', name='newUserUsername', placeholder=lang('ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER'))
         span.icon.is-small.is-left
-          i.fas.fa-user
+          i.fas.fa-user(aria-hidden='true')
     .field
       .control
         input.button.is-primary(type='submit' value=lang('ADMIN_SETTINGS_USERS_ADD_BUTTON'))

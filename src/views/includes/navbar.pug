@@ -21,7 +21,8 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation',style='b
       span(aria-hidden='true')
       span(aria-hidden='true')
   .navbar-menu#navBarMenu
-    .navbar-start
+    //- Fork: the user menu on the right, opening under the name, as on most sites (upstream: on the left)
+    .navbar-end
       if req.isAuthenticated()
         if req.user._id === '_CCUNKNOWN'
           .navbar-item
@@ -29,7 +30,7 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation',style='b
         else
           .navbar-item.has-dropdown.is-hoverable
             a.navbar-link= req.user._id
-            .navbar-dropdown
+            .navbar-dropdown.is-right
               +navBarLink(`${_CC.config.base}wishlist/${req.user._id}`, lang('NAVBAR_WISHLIST'))
               +navBarLink(`${_CC.config.base}profile`, lang('NAVBAR_PROFILE'))
               if req.user.admin

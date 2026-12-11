@@ -16,6 +16,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **No reserving on one's own list** (`src/routes/wishlist/index.js`, `WISHLIST_PLEDGE_OWN_GUARD`): no button leads there, but a hand-made request to reserve an item of one's own list told its owner whether someone had already reserved it. The route now refuses it.
 - **The list page's add button only on phones** (`src/views/wishlist.pug`, `src/static/js/wishlist.js`, `WISHLIST_ADD_NEW` in French): it only scrolls to the add form, so on a wide screen, with the form in view, it looked like the form's own button and did nothing. It now shows on phones only, with a down arrow, scrolls smoothly and makes the form flash.
 - **No refresh button on the list page** (`src/views/wishlist.pug`): it only reloaded the page, as the browser does, and the owner found it clutter.
+- **The user menu on the right** (`src/views/includes/navbar.pug`): the name and its menu sit at the top bar's right end and open under the name, as on most sites; upstream put them on the left, next to the title.
 - **Password-reset links expire** (`src/routes/resetpw/index.js`): upstream compared `doc.expiry`, a field only invite links have, so a reset link stayed valid until used. It now compares `doc.pwExpiry`, which the admin page sets and shows.
 
 ## Not differences

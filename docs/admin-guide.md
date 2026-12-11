@@ -1,18 +1,20 @@
 # Admin guide
 
-The admin has a list like everyone else, and also looks after the site. Most of it happens on **Admin Settings**, in the menu at the top right.
-
-**First, make a second admin**, once someone you trust has joined: open their page from the **Users** table (the pencil) and press **Promote**. If one of you forgets their password, the other can send them a reset link; with a single admin, nobody can.
+The admin looks after the site, on **Admin Settings** in the menu at the top right, and has a list like everyone else.
 
 ## Inviting someone
 
 1. On **Admin Settings**, under **Add user**, type the username they'll log in with, such as their first name, and press **Add User**.
-2. Their page opens with a **Confirmation Link**. Copy it: right-click it, or press and hold on a phone, and copy the link's address, since the page may cut it off.
-3. Send them the link and their username. For example: "Here's our family wishlist site: <link>. Open it, choose a password, and log in next time with the username Sophie."
+2. Their page opens with a **Confirmation Link**. Copy it: right-click it, or press and hold on a touch screen, and copy the link's address, since the page may cut it off.
+3. Send them the link, their username and the site's address. For example: "Here's our family wishlist site: <link>. Open it, choose a password, and bookmark the page. Next time, log in at <site's address> with the username Sophie."
 
 ![A new account and its invitation link](images/admin-new-user.png)
 
-The link works once, within 7 days. If it ran out, open their page and press **Generate New Link**. A page with no Confirmation Link box belongs to someone who has joined.
+Capitals don't matter in usernames. Two people both called "Mamie" need different usernames, such as MamieJo and MamieLou; each can then set "Mamie" as the name the others see.
+
+The link works once, within 7 days. If it ran out before they used it, open their page from the **Users** table (the pencil) and press **Generate New Link**. Their page shows the Confirmation Link until they've joined.
+
+**Then make a second admin**, once someone you trust has joined: open their page and press **Promote**. The Users table's Admin column shows who is one. If an admin forgets their password, another admin can send them a reset link; with a single admin, nobody can.
 
 ## When someone forgot their password
 
@@ -23,23 +25,23 @@ Open their page from the **Users** table, press **Create Password Reset Link**, 
 For someone who won't use the site, such as a grandparent who tells you their wishes over the phone:
 
 1. If they have no account yet, add one as above, and don't send the link.
-2. Open their list from the home page and press **Act as …** at the top. (**Log in as …** on their page in Admin Settings does the same.)
-3. Add their wishes as on your own list, and reserve the gifts they'll give to others. Their profile, in the menu, takes their display name and sizes.
+2. Open their list from the home page and press **Act as …** at the top.
+3. Add their wishes as on your own list. To give their presents, reserve gifts on the others' lists, or add one with **Reserve item** in the **Suggest a gift for …** box. Their profile, in the menu, holds their display name and sizes.
 4. Press **Back to my account** in the bar at the top.
 
 ![Acting as someone](images/acting-as.png)
 
-Everything you do while acting counts as theirs: gifts you reserve show "Reserved by" with their name. If you reserved one by mistake, act as them again, cancel it, and press **Back to my account**.
+Gifts you reserve while acting are reserved in their name. If you reserved one by mistake, act as them again and cancel it.
 
-While acting, you see their list as they do, without its reservations, and your own list still hides yours.
+Acting as someone never shows you what's reserved on your own list.
 
 ## Site options
 
-On **Admin Settings**, under **Site options**, each with a line of help. The ones worth a look:
+On **Admin Settings**, under **Site options**:
 
 - **Message on the home page**, for the party's date or a budget.
-- **Message on the login page**, for whom to ask about a forgotten password.
-- **Login duration**, in days, for everyone. A long one (up to 365) saves people who rarely visit from typing their password each time. It applies from each person's next login.
+- **Message on the login page**, for whom to ask about a forgotten password. Anyone with the site's address can read it.
+- **Login duration**, in days, 7 at first. A long one (up to 365) saves people who rarely visit from typing their password each time. It applies from each person's next login.
 
 Press **Save options** when you're done.
 
@@ -48,6 +50,6 @@ Press **Save options** when you're done.
 On a person's page, from the **Users** table:
 
 - **Change Username** changes what they log in with and the address of their list. To change only the name others see, set a display name on their profile instead, acting as them if needed.
-- **Remove user** deletes their account and their list. The gift ideas they added to others' lists go too, and the gifts they reserved become free again. To remove an admin, **Demote** them first.
+- **Remove user** deletes their account and their list, and the gift ideas they added to others' lists. Gifts they had reserved become free again, and whoever had reserved one of their ideas sees a note about it. To remove an admin, **Demote** them first.
 
 **Clear Wishlists**, under Data Destruction, empties every list at once, reservations and ideas included, for a fresh start next year. Accounts, passwords and profiles stay. There is no undo: if someone looks after the server, ask them for a backup first.

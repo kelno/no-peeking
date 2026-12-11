@@ -48,6 +48,8 @@ block content
       - const reserved = !ownList && item.pledgedBy
       - const reservedByMe = reserved && item.pledgedBy === req.user._id
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
+      //- Fork: only web addresses become links, since any member can store any text as an item's address
+      - const link = /^https?:\/\//i.test(item.url || '') ? item.url : null
       //- data-group keeps a drag within the owner's own items or within the others', as the page shows them
       li.wish-card(id=item.id, data-group=(item.addedBy === req.params.user ? 'own' : 'other'), class=reserved ? 'is-reserved' : '')
         if canManage
@@ -59,8 +61,8 @@ block content
             img(src=item.image, alt='', loading='lazy')
         .wish-body
           p.wish-name.ugc
-            if item.url
-              a(href=item.url, rel='noopener noreferrer', target='_blank')
+            if link
+              a(href=link, rel='noopener noreferrer', target='_blank')
                 = item.name ? item.name : item.url
                 span.icon.is-small.wish-link-icon
                   i.fas.fa-external-link-alt
@@ -91,8 +93,8 @@ block content
               span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
         .wish-actions
           //- Fork: a linked name looked like plain bold text, so the link also gets a button
-          if item.url
-            a.button(href=item.url, rel='noopener noreferrer', target='_blank')
+          if link
+            a.button(href=link, rel='noopener noreferrer', target='_blank')
               span.icon
                 i.fas.fa-external-link-alt
               span= lang('WISHLIST_VISIT_SITE')

@@ -6,13 +6,13 @@ The admin looks after the site, on **Admin Settings** in the menu at the top rig
 
 1. On **Admin Settings**, under **Add user**, type the username they'll log in with, such as their first name, and press **Add User**.
 2. Their page opens with a **Confirmation Link**. Copy it: right-click it, or press and hold on a touch screen, and copy the link's address, since the page may cut it off.
-3. Send them the link, their username and the site's address. For example: "Here's our family wishlist site: <link>. Open it, choose a password, and bookmark the page. Next time, log in at <site's address> with the username Sophie."
+3. Send them the link and their username. For example: "Here's our family wishlist site: <link>. Open it and choose a password. Keep this message: the link takes you back to the site, where you log in with the username Sophie."
 
 ![A new account and its invitation link](images/admin-new-user.png)
 
 Capitals don't matter in usernames. Two people both called "Mamie" need different usernames, such as MamieJo and MamieLou; each can then set "Mamie" as the name the others see.
 
-The link works once, within 7 days. If it ran out before they used it, open their page from the **Users** table (the pencil) and press **Generate New Link**. Their page shows the Confirmation Link until they've joined.
+They have 7 days to choose their password with the link; after that, it only leads to the login page. If it ran out before they used it, open their page from the **Users** table (the pencil) and press **Generate New Link**. Their page shows the Confirmation Link until they've joined.
 
 **Then make a second admin**, once someone you trust has joined: open their page and press **Promote**. The Users table's Admin column shows who is one. If an admin forgets their password, another admin can send them a reset link; with a single admin, nobody can.
 

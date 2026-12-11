@@ -2,9 +2,7 @@
 
 ## Getting in
 
-The first time, open the link the admin sent you and choose a password. Then bookmark the page you land on, or add it to your home screen, because that link only works once. If you lose the site, ask the admin for its address.
-
-Next time, log in with your username, the one in the admin's message, and your password.
+The first time, open the link the admin sent you and choose a password. Later, the same link takes you to the login page: log in with your username, the one in the admin's message, and your password. Bookmarking the site saves looking for the message.
 
 The menu at the top right (☰ on a small screen) has your list, your profile and logging out.
 

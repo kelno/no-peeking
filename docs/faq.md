@@ -8,8 +8,8 @@ Ask your admin for a reset link. If you're an admin, ask another admin.
 **It says "Incorrect username".**
 Use the username from the admin's message. Your display name, the one others see, doesn't work here.
 
-**My invitation link says it isn't valid, or expired.**
-A link works once, within 7 days. If you already chose your password with it, log in at the site's address instead. Otherwise, ask your admin for a new link.
+**My invitation link says it expired.**
+You have 7 days to choose your password with it. Ask your admin for a new link.
 
 **Why do I have to log in again?**
 Logins last a number of days that your admin chooses, 7 unless they changed it.

@@ -94,6 +94,12 @@ block content
             if item.addedBy !== req.params.user
               span.tag.is-light= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
         .wish-actions
+          //- Fork: a linked name looked like plain bold text, so the link also gets a button
+          if item.url
+            a.button.is-light(href=item.url, rel='noopener noreferrer', target='_blank')
+              span.icon
+                i.fas.fa-external-link-alt
+              span= lang('WISHLIST_VISIT_SITE')
           if !ownList && !item.pledgedBy
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
               button.button.is-primary(type='submit')= lang('WISHLIST_PLEDGE')

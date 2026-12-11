@@ -234,6 +234,7 @@ export const strings = {
   WISHLIST_DRAG_HINT_TOUCH:
     "Maintenez une carte puis glissez-la pour changer l'ordre.",
   WISHLIST_PLEDGED_BY_YOU: 'Réservé par vous',
+  WISHLIST_VISIT_SITE: 'Voir le site',
   WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Ajouté à la liste de ${user}.`,
   WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // Fork: on the cards, items others added

@@ -219,6 +219,7 @@ export const strings = {
   WISHLIST_DRAG_HINT: 'Drag a card to change the order.',
   WISHLIST_DRAG_HINT_TOUCH: 'Hold a card, then drag it to change the order.',
   WISHLIST_PLEDGED_BY_YOU: 'Pledged by you',
+  WISHLIST_VISIT_SITE: 'Visit site',
   WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Added to ${user}'s wishlist.`,
   WISHLIST_ADD_NEW: 'Add item',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Added by: ${addedBy}`,

@@ -34,7 +34,7 @@ block content
                   form(method='POST', action=`${_CC.config.base}admin-settings/edit/refresh-signup-token/${user._id}`)
                     input.button.is-rounded(type='submit', value=lang('ADMIN_USER_EDIT_GENERATE_NEW_LINK'))
                 .level-item
-                  a(href=signupLink, style='font-family: monospaced; word-break: break-all;')= signupLink
+                  a(href=signupLink, style='font-family: monospace; word-break: break-all;')= signupLink
       .columns
         .column.is-narrow
           h2= lang('ADMIN_USER_EDIT_CHANGE_NAME')

@@ -60,7 +60,7 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} n'est plus un administrateur.`,
   ADMIN_SETTINGS_USERS_EDIT_IMPERSONATE_SUCCESS: (name) =>
-    `Vous êtes maintenant ${name}.`,
+    `Vous agissez maintenant en tant que ${name}.`, // Fork: as WISHLIST_ACT_AS
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED:
     "Aucun nom d'utilisateur fourni",
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:

@@ -56,7 +56,7 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} is no longer an admin.`,
   ADMIN_SETTINGS_USERS_EDIT_IMPERSONATE_SUCCESS: (name) =>
-    `You are now ${name}.`,
+    `You're now acting as ${name}.`, // Fork: as WISHLIST_ACT_AS
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'No username provided',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN: 'user is already admin',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'User not found.',
@@ -85,8 +85,8 @@ export const strings = {
   ADMIN_USER_EDIT_DEMOTE: (name) => `Demote ${name}`,
   ADMIN_USER_EDIT_EDITING_USER: (name) => `Editing user "${name}"`,
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Generate New Link',
-  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Log in as ${name}`,
-  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Impersonate',
+  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Act as ${name}`, // Fork: as WISHLIST_ACT_AS
+  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Act as',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
     `The following link expires ${fromNow}`, // fromNow is localized by moment
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>

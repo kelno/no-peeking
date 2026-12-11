@@ -55,7 +55,7 @@ export default ({ db, config }) => {
 
   router.use('/login', Login({ config }))
   router.use('/logout', Logout())
-  router.use('/impersonate', Impersonate(db))
+  router.use('/impersonate', Impersonate())
   router.use('/language', Language())
   router.use('/resetpw', ResetPw(db))
   router.use('/confirm-account', ConfirmAccount(db))

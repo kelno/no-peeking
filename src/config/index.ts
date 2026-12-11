@@ -43,7 +43,6 @@ const config = {
   rootUrl: appendSlash(process.env.ROOT_URL ?? process.env.ROOT_PATH ?? '/'),
   base: '', // automatically set below
   oidcAutoCreateUser: process.env.OIDC_AUTO_CREATE_USER || false,
-  // Fork, after upstream PR #192: admins edit, delete and reorder the items of every list
 }
 
 if (config.guestPassword) config.wishlist.public = false

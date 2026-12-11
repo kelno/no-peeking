@@ -1,7 +1,7 @@
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
-import { endImpersonation, startImpersonation } from '../../impersonation.js'
+import { actingAs } from '../../impersonation.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -197,12 +197,9 @@ export default function ({ db, ensurePfp }) {
         return res.redirect('/admin-settings')
       }
       if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
-      // Fork: the session keeps who the admin really is, so the bar on every page can take them back
-      // (impersonation.js); acting as another admin and then as someone else still goes back to the first
-      startImpersonation(req, target)
-      req.login({ _id: target }, (err) => {
+      // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
+      req.login(actingAs(req, target), (err) => {
         if (err) {
-          endImpersonation(req)
           req.flash('error', err.message)
           return res.redirect(`/admin-settings/edit/${target}`)
         }

@@ -172,7 +172,7 @@ if (config.oidcEnabled) {
           return done(null)
         } else {
           try {
-            const doc = await db.get(req.session.passport.user)
+            const doc = await db.get(req.user._id)
             doc.oauthConnections ??= {}
             doc.oauthConnections.oidc = oidcId
             await db.put(doc)
@@ -188,12 +188,24 @@ if (config.oidcEnabled) {
   )
 }
 
-passport.serializeUser((user, callback) => callback(null, user._id))
+// Fork: an admin acting as someone is logged in as them with who they really are, `{ id, by }` (impersonation.js)
+passport.serializeUser((user, callback) =>
+  callback(
+    null,
+    user.impersonatedBy ? { id: user._id, by: user.impersonatedBy } : user._id,
+  ),
+)
 
-passport.deserializeUser((user, callback) => {
-  db.get(user)
+passport.deserializeUser((stored, callback) => {
+  const acting = typeof stored === 'object' && stored !== null
+  Promise.all([
+    db.get(acting ? stored.id : stored),
+    acting ? db.get(stored.by) : null,
+  ])
+    // Fork: acting as someone lasts only while the real account is still an admin
+    .then(([dbUser, by]) => (!acting || by.admin ? dbUser : null))
+    .catch(() => null)
     .then((dbUser) => callback(null, dbUser))
-    .catch(() => callback(null, null))
 })
 
 // https://stackoverflow.com/a/54426950

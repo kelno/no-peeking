@@ -42,7 +42,7 @@ export default function ({ db }) {
 
   router.get('/unlink', async (req, res) => {
     try {
-      const doc = await db.get(req.session.passport.user)
+      const doc = await db.get(req.user._id)
       delete doc.oauthConnections.oidc
       await db.put(doc)
       req.flash('success', _CC.lang('LOGIN_SSO_UNLINK_SUCCESS'))

@@ -1,6 +1,7 @@
 # The image is built for each platform without emulation: the first stage runs on the build machine's own platform and
 # its output is the same JavaScript for every platform, since leveldown and bcrypt, the native modules, ship prebuilt
 # binaries for each. The last stage only copies, so it needs no emulation to build for another platform.
+# The same Node as CI's NODE_VERSION (.github/workflows/ci.yml), which passes it in
 ARG NODE_IMAGE=node:26.15.0-alpine
 
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build

@@ -1,9 +1,9 @@
 name: CI
 
-# Every push is checked, and its image built for amd64 and arm64, published to ghcr.io/kelno/no-peeking under the
-# commit's full hash, and started on both platforms. Once both start, main's image is also tagged latest, and a v* tag
-# adds its version. The owner's deploy pulls an image by its hash, after its run passed. Pull requests are checked and
-# built only.
+# Every push is checked, and its image built for amd64 and arm64 and pushed by digest only, untagged. The image is then
+# started on a machine of each platform the way the owner's deploy runs it. Only once both pass is it tagged with the
+# commit's full hash (`sha-<hash>`), `latest` on main and its version for a v* tag, and the run's summary gives its
+# digest, which the owner's deploy pins. Pull requests are checked and built only.
 on:
   push:
     branches: ['**']
@@ -14,17 +14,23 @@ on:
 permissions:
   contents: read
 
+# One run at a time per branch or tag, so that an older run finishing late can't move a tag back
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # The image's Node, also the checks' (the Dockerfile's NODE_IMAGE default is the same version, for local builds)
+  NODE_VERSION: 26.15.0
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
@@ -35,32 +41,38 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
-          tags: type=sha,format=long
-      - uses: docker/build-push-action@v7
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           # No emulation: the Dockerfile builds on the runner's platform and the last stage only copies
           platforms: linux/amd64,linux/arm64
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          build-args: NODE_IMAGE=node:${{ env.NODE_VERSION }}-alpine
+          # Untagged: a tag is only given once the image has started on both platforms (tag, below)
+          outputs: ${{ github.event_name != 'pull_request' && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # The published image itself, on a machine of each platform, since the arm64 one was put together on amd64
+  # The image just built, by its digest, on a machine of each platform, since the arm64 one was put together on amd64.
+  # It runs as the owner's deploy runs it (kelno-infra's christmas_community task): not as root, on a mounted /data,
+  # under a path, without the start script and its manager, and checked by the same health command. It then makes the
+  # admin and logs in, which hashes a password with bcrypt and writes the databases.
   smoke:
     needs: image
     if: github.event_name != 'pull_request'
@@ -68,42 +80,81 @@ jobs:
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
+    env:
+      DIGEST: ${{ needs.image.outputs.digest }}
+      BASE: http://127.0.0.1:1885/noel/
     steps:
-      - name: Start it on fresh data and open the setup page
+      - name: Start it as the deploy does
         run: |
-          docker run --detach --name smoke --publish 8080:80 "$IMAGE:sha-$GITHUB_SHA"
+          mkdir data
+          docker run --detach --name smoke --init --user "$(id -u):$(id -g)" \
+            --volume "$PWD/data:/data" --publish 127.0.0.1:1885:1885 \
+            --env PORT=1885 --env ROOT_URL=https://wishes.example/noel/ --env TRUST_PROXY=true \
+            --env NODE_ENV=production --env PFP=false --env UPDATE_CHECK=false --env UPDATE_GPD=false \
+            --env NODE_OPTIONS=--max-old-space-size=256 \
+            "$IMAGE@$DIGEST" node built/index.js
+      - name: Wait for the deploy's health command to pass
+        run: |
           for attempt in $(seq 30); do
-            if curl --fail --silent --show-error --location --output page.html http://127.0.0.1:8080/; then break; fi
+            if docker exec smoke wget -q -O /dev/null http://127.0.0.1:1885/noel/login; then exit 0; fi
             sleep 2
           done
-          docker logs smoke
-          grep --quiet 'name="adminPassword"' page.html
+          exit 1
+      - name: Make the admin, log in and open the home page
+        run: |
+          curl --fail --silent --show-error "${BASE}setup" | grep --quiet 'name="adminPassword"'
+          curl --fail --silent --show-error --output /dev/null --data 'adminUsername=smoke&adminPassword=smoke-password' "${BASE}setup"
+          curl --fail --silent --show-error --output /dev/null --cookie-jar cookies --data 'username=smoke&password=smoke-password' "${BASE}login"
+          # Logged in, the home page sends on to the person's list rather than to the login
+          location=$(curl --silent --output /dev/null --cookie cookies --write-out '%{redirect_url}' "$BASE")
+          echo "home page sends to: $location"
+          case "$location" in */noel/wishlist*) ;; *) exit 1 ;; esac
+          ls -l data data/dbs
+      - name: The app's log
+        if: always()
+        run: docker logs smoke
 
   tag:
-    needs: smoke
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: [image, smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    env:
+      DIGEST: ${{ needs.image.outputs.digest }}
     steps:
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
+          # latest only from main, never added by a version tag
+          flavor: latest=false
           tags: |
+            type=sha,format=long
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
-      - name: Tag the image that started
+      - name: Tag the image that passed, and check each tag names that very image
         run: |
           for tag in $TAGS; do
-            docker buildx imagetools create --tag "$tag" "$IMAGE:sha-$GITHUB_SHA"
+            docker buildx imagetools create --tag "$tag" "$IMAGE@$DIGEST"
+            tagged="sha256:$(docker buildx imagetools inspect --raw "$tag" | sha256sum | cut -d ' ' -f 1)"
+            if [ "$tagged" != "$DIGEST" ]; then
+              echo "$tag names $tagged, not $DIGEST"
+              exit 1
+            fi
           done
+          {
+            echo "Image of $GITHUB_SHA, started on amd64 and arm64:"
+            echo
+            echo "    $IMAGE@$DIGEST"
+            echo
+            echo "Tags: $TAGS"
+          } >> "$GITHUB_STEP_SUMMARY"
         env:
           TAGS: ${{ steps.meta.outputs.tags }}

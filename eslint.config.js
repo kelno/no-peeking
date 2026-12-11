@@ -49,7 +49,7 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/await-thenable': 'error',
-      // Express takes async routes and middlewares, and src/asyncRouteErrors.js passes their rejections on
+      // Express 5 takes async routes and middlewares, and passes their rejections to its error handling
       '@typescript-eslint/no-misused-promises': [
         'error',
         { checksVoidReturn: { arguments: false } },

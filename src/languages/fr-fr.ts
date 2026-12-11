@@ -42,6 +42,8 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_USERNAME: "Nom d'utilisateur",
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY:
     "Le nom d'utilisateur ne peut pas être vide.",
+  ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
+    "Un nom d'utilisateur ne peut pas commencer par « _ ».", // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     "Échec de la suppression : l'utilisateur est un administrateur.",
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>
@@ -234,7 +236,7 @@ export const strings = {
   PROFILE_PFP_UPLOAD_NO_FILE: 'Aucun fichier sélectionné',
   PROFILE_PFP_UPLOAD_FILE_TYPE:
     'Seulement les formats .png, .jpg, and .jpeg sont autorisés',
-  PROFILE_PFP_UPLOAD_FILE_SIZE: `L'image excède la taille maximum autorisée de ${_CC.config.maxUploadPfpSize} MB`,
+  PROFILE_PFP_UPLOAD_FILE_SIZE: `L'image excède la taille maximum autorisée de ${_CC.config.pfpUploadMaxSize} MB`,
   PROFILE_PFP_UPLOAD_SUCCESS: 'Photo de profil mise à jour',
   PROFILE_PFP_UPLOAD_ERROR: 'Echec du téléversement de la photo de profil',
   RESET_PASSWORD_BUTTON: 'Réinitialiser le mot de passe',

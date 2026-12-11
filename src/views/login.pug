@@ -25,6 +25,6 @@ block content
   br
   p
     if oidcEnabled
-      a.button.is-primary(href="/auth/oidc")
+      a.button.is-primary(href=`${_CC.config.base}auth/oidc`)
         i.fas.fa-key
         |&nbsp;&nbsp;#{lang('LOGIN_OIDC_BUTTON')}

@@ -40,6 +40,8 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER: 'john',
   ADMIN_SETTINGS_USERS_ADD_USERNAME: 'Username',
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY: 'Username cannot be empty.',
+  ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
+    'A username can\'t start with "_".', // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     'Failed to remove: user is admin.',
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>
@@ -218,7 +220,7 @@ export const strings = {
   PROFILE_PFP_UPLOAD_NO_FILE: 'No file selected',
   PROFILE_PFP_UPLOAD_FILE_TYPE:
     'Only .png, .jpg, and .jpeg formats are allowed',
-  PROFILE_PFP_UPLOAD_FILE_SIZE: `Image exceeds maximum allowed size of ${_CC.config.maxUploadPfpSize} MB`,
+  PROFILE_PFP_UPLOAD_FILE_SIZE: `Image exceeds maximum allowed size of ${_CC.config.pfpUploadMaxSize} MB`,
   PROFILE_PFP_UPLOAD_SUCCESS: 'Profile picture uploaded',
   PROFILE_PFP_UPLOAD_ERROR: 'Failed to upload profile picture',
   RESET_PASSWORD_BUTTON: 'Reset Password',

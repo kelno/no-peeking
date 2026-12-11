@@ -18,6 +18,10 @@ export default function ({ db, ensurePfp }) {
 
   // Fork: a new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
   async function usernameError(name, ownUsername) {
+    // PouchDB keeps names starting with "_" for itself, and refused them with its own raw error
+    if (name.startsWith('_')) {
+      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE')
+    }
     if (isMisleadingName(name)) {
       return _CC.lang('PROFILE_DISPLAY_NAME_MISLEADING')
     }

@@ -1,3 +1,5 @@
+# Builds No Peeking from this checkout and runs it, for development. To run a published image, use the compose file
+# in docs/self-hosting.md.
 version: '2.1'
 
 services:

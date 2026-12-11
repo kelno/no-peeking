@@ -19,10 +19,6 @@ const totals = (wishlist) => {
   return { unpledged, pledged }
 }
 
-// Fork, after upstream PR #192: who may edit, delete and reorder a list's items, beyond those who added them
-const canManage = (user, listOwner) =>
-  user._id === listOwner || (user.admin && _CC.config.adminCanEditAllWishlists)
-
 export default function (db) {
   const router = express.Router()
 
@@ -77,6 +73,7 @@ export default function (db) {
           name: wishlist.username,
           items,
           compiledNotes,
+          canManage: wishlist.canBeManagedBy(req.user),
           sharedInfo: wishlist.doc?.info ?? {},
         })
       } catch (error) {
@@ -157,7 +154,7 @@ export default function (db) {
       const item = await wishlist.get(req.params.itemId)
 
       const addedByUser = item.addedBy === req.user._id
-      if (!canManage(req.user, wishlist.username) && !addedByUser) {
+      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
@@ -176,11 +173,11 @@ export default function (db) {
     verifyAuth(),
     async (req, res) => {
       try {
-        if (!canManage(req.user, req.params.user)) {
+        const wishlist = await wishlistManager.get(req.params.user)
+
+        if (!wishlist.canBeManagedBy(req.user)) {
           throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
         }
-
-        const wishlist = await wishlistManager.get(req.params.user)
 
         if (req.params.direction === 'top') {
           await wishlist.moveTop(req.params.itemId)
@@ -220,7 +217,7 @@ export default function (db) {
       const item = await wishlist.get(req.params.id)
 
       const addedByUser = req.user._id === item.addedBy
-      if (!canManage(req.user, req.params.user) && !addedByUser) {
+      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
         throw new Error(_CC.lang('NOTE_GUARD'))
       }
 
@@ -240,7 +237,7 @@ export default function (db) {
       const item = await wishlist.get(req.params.id)
 
       const addedByUser = req.user._id === item.addedBy
-      if (!canManage(req.user, req.params.user) && !addedByUser) {
+      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
         throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
       }
 

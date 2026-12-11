@@ -37,6 +37,14 @@ export class Wishlist {
     return item
   }
 
+  // Fork, after upstream PR #192: who may edit, delete and reorder this list's items, beyond those who added them
+  canBeManagedBy(user) {
+    return (
+      user._id === this.username ||
+      (user.admin === true && _CC.config.adminCanEditAllWishlists)
+    )
+  }
+
   async itemsVisibleToUser(username) {
     const addedBySelfAtTop = async (items) => {
       return [
@@ -112,9 +120,13 @@ export class Wishlist {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
 
+    // Fork: skip the items of the other group, since itemsVisibleToUser shows the owner's own items first and
+    // the others after them; upstream skipped every item the owner didn't add, which only suits the owner's view
+    const isOwners = (item) => item.addedBy === this.username
+    const movedIsOwners = isOwners(this.items[index])
     while (
       this.items[index + places] &&
-      this.items[index + places].addedBy !== this.username
+      isOwners(this.items[index + places]) !== movedIsOwners
     ) {
       if (places < 0) {
         places--

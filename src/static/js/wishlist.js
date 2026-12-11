@@ -44,7 +44,8 @@ function listen(element, upOrDown) {
       const animationDuration = '0.45s'
 
       const res = fetch(
-        `/api/wishlist/${document.querySelector('[type="data/user_id"]').textContent}/${tr.id}/move/${upOrDown}`,
+        // Fork: under the base path, and on the list shown rather than the viewer's own
+        `${document.querySelector('[type="data/move_api"]').textContent}${tr.id}/move/${upOrDown}`,
         {
           method: 'post',
           credentials: 'include',

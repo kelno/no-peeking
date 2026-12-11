@@ -19,6 +19,7 @@ export default async function ensurePfp(db, config, username) {
     (file) => !rows.find((row) => row.doc.pfp?.default === file),
   )
   const pool = filteredPool.length ? filteredPool : unfilteredPool
+  if (!pool.length) return
 
   user.pfp = { default: pool[randomInt(pool.length)] }
   await db.put(user)

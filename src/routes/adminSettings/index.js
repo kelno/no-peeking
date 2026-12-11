@@ -5,6 +5,7 @@ import { actingAs } from '../../impersonation.js'
 import { cleanName } from '../../structures/DisplayNames.js'
 import { errorText } from '../../utils/errorText.js'
 import { changeEveryUser, TRIES } from '../../utils/changeEveryUser.js'
+import { logIn } from '../../utils/logins.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -208,13 +209,13 @@ export default function ({ db, ensurePfp }) {
     const target = req.params.username
     if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
     // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
-    req.login(actingAs(req, target), (err) => {
-      if (err) {
-        req.flash('error', errorText(err))
-        return res.redirect(`/admin-settings/edit/${target}`)
-      }
-      res.redirect(`/wishlist/${target}`)
-    })
+    try {
+      await logIn(req, actingAs(req, target))
+    } catch (err) {
+      req.flash('error', errorText(err))
+      return res.redirect(`/admin-settings/edit/${target}`)
+    }
+    res.redirect(`/wishlist/${target}`)
   })
 
   router.post('/edit/promote/:username', async (req, res) => {

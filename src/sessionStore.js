@@ -6,7 +6,7 @@
 //
 // passport gives a session a new id at each login and logout and destroys the old one. A request that started before
 // and ends after would save the old session again, bringing back a login that ended, so a session id destroyed by
-// this process is never written again.
+// this process is never served or written again, and a save that was already under way removes what it wrote.
 import session from 'express-session'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -31,6 +31,7 @@ export class SessionStore extends session.Store {
   }
 
   get(sid, callback = logError) {
+    if (this.#destroyed.has(sid)) return callback(null, null)
     this.#read(sid).then(
       (doc) => callback(null, doc && !isExpired(doc) ? sessionOf(doc) : null),
       callback,
@@ -70,6 +71,7 @@ export class SessionStore extends session.Store {
   // The whole session, over whatever is stored: another request's save of the same session in the meantime gives way
   async #write(sid, data) {
     for (let tries = 1; ; tries++) {
+      if (this.#destroyed.has(sid)) return
       const stored = await this.#read(sid)
       try {
         await this.#db.put({
@@ -77,21 +79,27 @@ export class SessionStore extends session.Store {
           _id: sid,
           ...(stored ? { _rev: stored._rev } : {}),
         })
-        return
+        break
       } catch (error) {
         if (error.status !== 409 || tries >= SAVE_TRIES) throw error
       }
     }
+    // Destroyed while this save was under way, which the destroy's own removal may have missed
+    if (this.#destroyed.has(sid)) await this.#remove(sid)
   }
 
   async #remove(sid) {
-    const stored = await this.#read(sid)
-    if (!stored) return
-    try {
-      await this.#db.remove(stored)
-    } catch (error) {
-      // Saved or removed meanwhile: the id is refused from now on anyway
-      if (error.status !== 409 && error.status !== 404) throw error
+    for (let tries = 1; ; tries++) {
+      const stored = await this.#read(sid)
+      if (!stored) return
+      try {
+        await this.#db.remove(stored)
+        return
+      } catch (error) {
+        if (error.status === 404) return
+        // Saved meanwhile: remove what that save wrote
+        if (error.status !== 409 || tries >= SAVE_TRIES) throw error
+      }
     }
   }
 
@@ -123,9 +131,11 @@ function sessionOf(doc) {
   return data
 }
 
+// Every login's cookie has an expiry. A session without one is from before the fork stored them (a login that was to
+// end with the browser), and counts as expired rather than lasting for good.
 function expiryOf(data) {
   const expires = data.cookie?.expires
-  return expires ? new Date(expires).getTime() : Infinity
+  return expires ? new Date(expires).getTime() : 0
 }
 
 function isExpired(doc) {

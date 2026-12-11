@@ -1,4 +1,5 @@
 import express from 'express'
+import { logIn as logInAs } from './logins.js'
 
 import { checkPassword, hashPassword } from './passwords.js'
 import { errorText } from './errorText.js'
@@ -129,16 +130,17 @@ async function setPasswordFromLink(db, req, res, { fields, page, success }) {
   // The page says the link is invalid, or a used one leads to the login
   const back = () => res.redirect(`${page}/${code}`)
   const password = String(req.body.password ?? '')
-  const logIn = (id) =>
-    req.login({ _id: id }, (err) => {
-      if (err) {
-        console.log(err)
-        req.flash('error', errorText(err))
-        return res.redirect('/')
-      }
-      req.flash('success', success)
-      res.redirect('/')
-    })
+  const logIn = async (id) => {
+    try {
+      await logInAs(req, { _id: id })
+    } catch (err) {
+      console.log(err)
+      req.flash('error', errorText(err))
+      return res.redirect('/')
+    }
+    req.flash('success', success)
+    res.redirect('/')
+  }
 
   const { rows } = await db.allDocs({ include_docs: true })
   let doc = rows.find((row) => row.doc[fields.token] === code)?.doc

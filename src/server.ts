@@ -267,7 +267,10 @@ _CC.settings.onChange(() => {
   sessionCookie.maxAge = sessionMaxAgeMs(_CC.settings)
 })
 // Fork: the fork's own store, which also ends a login for good at logout (sessionStore.js)
-const sessionStore = new SessionStore(new PouchDB('sessions'))
+// Compacted, so that a session's earlier and removed revisions leave the disk, not only the store's view
+const sessionStore = new SessionStore(
+  new PouchDB('sessions', { auto_compaction: true }),
+)
 app.use(
   session({
     secret: config.secret,

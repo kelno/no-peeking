@@ -1,5 +1,6 @@
 import passport from 'passport'
 import express from 'express'
+import { logIn } from '../../utils/logins.js'
 
 export default function ({ config }) {
   const router = express.Router()
@@ -20,7 +21,7 @@ export default function ({ config }) {
     '/',
     // Fork: on failure, the strategy's own message, in the site's language, and the login page keeps the name typed.
     // Passport calls this from the strategy's own callbacks, outside the route, where a throw would stop the app, so
-    // one goes to Express instead.
+    // one goes to Express instead, the login's included (utils/logins.js).
     (req, res, next) => {
       passport.authenticate(
         'local',
@@ -35,7 +36,9 @@ export default function ({ config }) {
               if (username) req.flash('loginUsername', username)
               return res.redirect('/login')
             }
-            req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
+            logIn(req, user)
+              .then(() => res.redirect('/'))
+              .catch((err) => next(err))
           } catch (err) {
             next(err)
           }

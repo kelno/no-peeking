@@ -1,6 +1,6 @@
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import fileUpload from 'express-fileupload'
-import bcrypt from 'bcrypt-nodejs'
+import { checkPassword, hashPassword } from '../../utils/passwords.js'
 import express from 'express'
 import path from 'path'
 import fs from 'fs'
@@ -90,7 +90,7 @@ export default function ({ db, ensurePfp }) {
     })
   })
 
-  router.post('/password', verifyAuth(), (req, res) => {
+  router.post('/password', verifyAuth(), async (req, res) => {
     if (!req.body.oldPassword) {
       req.flash('error', _CC.lang('PROFILE_PASSWORD_REQUIRED_OLD'))
       return res.redirect('/profile/password')
@@ -99,32 +99,17 @@ export default function ({ db, ensurePfp }) {
       req.flash('error', _CC.lang('PROFILE_PASSWORD_REQUIRED_NEW'))
       return res.redirect('/profile/password')
     }
-    bcrypt.compare(req.body.oldPassword, req.user.password, (err, correct) => {
-      if (err) throw err
-      if (correct) {
-        bcrypt.hash(req.body.newPassword, null, null, (err, hash) => {
-          if (err) throw err
-          db.get(req.user._id)
-            .then((doc) => {
-              doc.password = hash
-              db.put(doc)
-                .then(() => {
-                  req.flash('success', _CC.lang('PROFILE_PASSWORD_SUCCESS'))
-                  res.redirect('/profile/password')
-                })
-                .catch((err) => {
-                  throw err
-                })
-            })
-            .catch((err) => {
-              throw err
-            })
-        })
-      } else {
-        req.flash('error', _CC.lang('PROFILE_PASSWORD_OLD_MISMATCH'))
-        res.redirect('/profile/password')
-      }
-    })
+    // Fork: through promises, since a throw in bcrypt's callbacks (a field sent twice, a conflicting save) stopped the app
+    if (!(await checkPassword(req.body.oldPassword, req.user.password))) {
+      req.flash('error', _CC.lang('PROFILE_PASSWORD_OLD_MISMATCH'))
+      return res.redirect('/profile/password')
+    }
+    const hash = await hashPassword(req.body.newPassword)
+    const doc = await db.get(req.user._id)
+    doc.password = hash
+    await db.put(doc)
+    req.flash('success', _CC.lang('PROFILE_PASSWORD_SUCCESS'))
+    res.redirect('/profile/password')
   })
 
   router.post('/upload-pfp', fileUpload(), verifyAuth(), async (req, res) => {

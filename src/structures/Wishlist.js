@@ -131,6 +131,8 @@ export class Wishlist {
   // told on that list (wishlist.pug) until they say they've seen it. The note is kept in the reserver's own document,
   // so nothing about it reaches the list's owner. Owner's choice: "Pour les deletions, oui, ce serait bien de prévenir."
   async #tellReserverOfRemoval(item) {
+    // A guest's reservation: nobody to tell
+    if (item.pledgedBy === '_CCUNKNOWN') return
     // The gift as the reserver last saw it: the version kept for them if it changed since (#keepVersionForReserver)
     const seen = item.beforeChange ?? item
     const note = {
@@ -148,7 +150,7 @@ export class Wishlist {
         await reserver.save()
         return
       } catch (error) {
-        // A guest's reservation, or a reserver whose account is gone: nobody to tell
+        // A reserver whose account is gone: nobody to tell
         if (attempt === 3) {
           console.log(
             'Could not tell the reserver of a removed gift:',
@@ -319,10 +321,12 @@ export class Wishlist {
 // What the gift is, as opposed to its price or picture
 const CHANGE_KEYS = ['name', 'url', 'note']
 
+// Fork: only a web address counts as the gift's link. Anything else that parses as a URL ("mailto:…", "note:"),
+// stored as the link with no name, showed as a card with an empty heading, since the list links only web addresses.
 function parseURL(string) {
   try {
     const url = new URL(string)
-    if (url) return url
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url
   } catch {
     // Not a valid URL
   }

@@ -1,4 +1,4 @@
-# Christmas Community, family edition
+# No Peeking
 
 > This project is vibe-coded: its changes and these docs were written by Claude, an AI.
 

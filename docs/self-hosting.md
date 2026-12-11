@@ -104,7 +104,7 @@ Settings go in the `environment` part of `compose.yaml`. Write `"true"` and `"fa
 | Setting | What it does |
 |---|---|
 | `ROOT_URL` | The site's full address. Invitation and password links are built from it, so set it, or the admin gets links without the domain. |
-| `SITE_TITLE` | The name in the top bar and the browser tab. "Christmas Community" by default. |
+| `SITE_TITLE` | The name in the top bar and the browser tab. "No Peeking wishlists" by default. |
 | `LANGUAGE` | `en-us` (the default) or `fr-fr`; the other codes in the repository's `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
 | `PFP` | `"false"` turns off profile pictures. |
 
@@ -115,13 +115,13 @@ The site options, such as the login duration, are set by the admin on the site i
 
 | Setting | What it does |
 |---|---|
-| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
+| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "No Peeking" by default. |
 | `SINGLE_LIST` | `"true"` sends everyone to one admin's list, for a wedding or birthday registry. With several admins, it's the one whose username comes first alphabetically. |
 | `LISTS_PUBLIC` | `"true"` lets anyone with the address read the lists without logging in; reserving still needs an account. **But** without logging in, everyone sees who reserved what and the ideas others added, so a list's owner can see their own surprises by logging out. |
 | `GUEST_PASSWORD` | Lets visitors without an account read the lists, reserve gifts and add ideas, by adding `?pw=` and this password to the address of any page; their browser remembers it for a year. **But** anyone with the password, family included, sees who reserved what and the ideas others added, on their own list too. All guests count as one person, "a guest", so any guest can cancel another guest's reservation. Changing the password shuts the old one out. It turns `LISTS_PUBLIC` off. The password ends up in addresses and logs, so don't reuse a real one. |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Adds a "Sign in with Google" button. Register `ROOT_URL` followed by `auth/oidc/redirect` and by `auth/oidc/link/redirect` as redirect addresses with Google. For another provider, also set `OIDC_PROVIDER_NAME`, `OIDC_ISSUER`, `OIDC_AUTHORIZATION_URL`, `OIDC_TOKEN_URL` and `OIDC_USERINFO_URL`. People link their account from their profile. |
 | `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
-| `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community's version differs from this one. |
+| `UPDATE_CHECK` | `"true"` shows admins a notice when the version on No Peeking's GitHub main branch differs from this one. |
 | `UPDATE_GPD` | `"true"` lets the server update, every hour from npm, the library that reads shop pages, and restart itself. |
 | `TRUST_PROXY` | With the proxy on the host and Docker, the logs show Docker's address instead of visitors'. `172.16.0.0/12`, where Docker's networks usually are, fixes that. |
 

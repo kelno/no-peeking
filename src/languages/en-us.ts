@@ -303,7 +303,10 @@ export const strings = {
   WISHLIST_PLEDGE: 'Reserve',
   WISHLIST_PLEDGED: (pledgedBy) => `Reserved by ${pledgedBy}`,
   WISHLIST_PLEDGED_GUEST: 'Reserved by a guest',
-  WISHLIST_PLEDGED_ITEM_FOR_USER: (user) => `Reserved an item for ${user}.`,
+  WISHLIST_PLEDGED_ITEM_FOR_USER: (user) =>
+    `Added a gift for ${user}, reserved by you.`,
+  WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
+    `Suggested a gift for ${user}: anyone can reserve it.`, // Fork
   WISHLIST_PRICE: 'Price',
   WISHLIST_REFRESH_GUARD: 'Invalid user',
   WISHLIST_REFRESH_NO_URL: 'Item has no URL.',

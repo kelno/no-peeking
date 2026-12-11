@@ -324,7 +324,10 @@ export const strings = {
   // Fork: "réservé", the word the home page uses
   WISHLIST_PLEDGED: (pledgedBy) => `Réservé par ${pledgedBy}`,
   WISHLIST_PLEDGED_GUEST: 'Réservé par un invité',
-  WISHLIST_PLEDGED_ITEM_FOR_USER: (user) => `Article proposé pour ${user}.`,
+  WISHLIST_PLEDGED_ITEM_FOR_USER: (user) =>
+    `Cadeau ajouté pour ${user}, réservé par vous.`, // Fork: said « proposé » for a reservation too
+  WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
+    `Cadeau proposé pour ${user} : les autres peuvent le réserver.`, // Fork
   WISHLIST_PRICE: 'Prix',
   WISHLIST_REFRESH_GUARD: 'Utilisateur invalide',
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",

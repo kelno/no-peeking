@@ -122,7 +122,10 @@ export default function (db) {
         req.user._id === req.params.user
           ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
           : _CC.lang(
-              'WISHLIST_PLEDGED_ITEM_FOR_USER',
+              // Fork: a suggestion was announced as reserved
+              req.body.suggest
+                ? 'WISHLIST_SUGGESTED_ITEM_FOR_USER'
+                : 'WISHLIST_PLEDGED_ITEM_FOR_USER',
               _CC.displayNames.get(req.params.user),
             ),
       )

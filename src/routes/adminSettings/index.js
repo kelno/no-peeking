@@ -178,9 +178,24 @@ export default function ({ db, ensurePfp }) {
       } catch (error) {
         // Fork: undone, since the references already changed would otherwise name an account nobody has, and the old
         // account is still there
+        try {
+          await changeEveryUser(db, renameReferences(newName, oldName))
+          await db.remove(await db.get(newName))
+        } catch (undoError) {
+          // Both accounts are left, the references mostly naming the new one: removing the old one finishes the rename
+          console.log('Rename stopped partway, not undone:', error, undoError)
+          req.flash(
+            'error',
+            _CC.lang(
+              'ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED',
+              oldName,
+              newName,
+              errorText(undoError),
+            ),
+          )
+          return res.redirect('/admin-settings')
+        }
         console.log('Rename undone:', error)
-        await changeEveryUser(db, renameReferences(newName, oldName))
-        await db.remove(await db.get(newName))
         throw error
       }
       await _CC.wishlistManager.clearCache()

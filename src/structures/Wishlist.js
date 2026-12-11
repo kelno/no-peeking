@@ -21,21 +21,14 @@ export class Wishlist {
     this.items = this.doc.wishlist
   }
 
-  // Fork: one save at a time, each with the revision the one before left. Requests changing the same list share this
-  // object, so two saves at once (two people reserving in the same instant) sent the same revision, and the second
-  // conflicted and said "too quickly".
-  #saving = Promise.resolve()
-
-  save() {
-    const saving = this.#saving.then(() => this.#put())
-    this.#saving = saving.catch(() => {})
-    return saving
-  }
-
-  async #put() {
+  async save() {
+    // Fork: the new revision goes on the document saved. Opening the list reads it again and replaces this.doc, and
+    // a read that started before this save gave the old content this save's revision, so the next save wrote it back
+    // over this one: a reservation was told it worked, then undone.
+    const doc = this.doc
     try {
-      const { rev } = await _CC.usersDb.put(this.doc)
-      this.doc._rev = rev
+      const { rev } = await _CC.usersDb.put(doc)
+      doc._rev = rev
     } catch {
       await this.fetch()
       throw new Error(_CC.lang('WISHLIST_CONFLICT'))

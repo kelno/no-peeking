@@ -49,6 +49,8 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     "Échec de la suppression : l'utilisateur est un administrateur.",
   // Fork: a removal stopped by an error (routes/adminSettings)
+  ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED: (oldName, newName, error) =>
+    `Le renommage de ${oldName} en ${newName} s'est arrêté en route et n'a pas pu être annulé (${error}). Les deux comptes existent maintenant. Supprimez ${oldName} pour terminer le renommage, pas ${newName}, qui a sa liste.`, // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name, error) =>
     `La suppression de ${name} s'est arrêtée en route (${error}). Une partie de ses cadeaux et réservations sont déjà retirés. Supprimez ${name} encore une fois pour la terminer.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>

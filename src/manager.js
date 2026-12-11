@@ -24,7 +24,8 @@ function spawnCC() {
   cc.stderr.pipe(process.stderr)
 }
 
-if (process.env.UPDATE_GPD !== 'false') {
+// Fork: off unless asked, since it installs and runs a new version of a dependency by itself
+if (process.env.UPDATE_GPD === 'true') {
   async function update() {
     if (await isOutdated()) {
       try {

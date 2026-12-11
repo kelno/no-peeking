@@ -300,9 +300,11 @@ app.use(
   (await import('./routes/index.js')).default({ db, config }),
 )
 
-app.listen(config.port, () => {
+// Fork: HOST picks the interface to listen on; without it, every interface, as upstream
+const listening = () =>
   logger.success('express', `Express server started on port ${config.port}!`)
-})
+if (config.host) app.listen(config.port, config.host, listening)
+else app.listen(config.port, listening)
 ;(() => {
   if (!config.dbExposePort) return
   const dbExposeApp = express()

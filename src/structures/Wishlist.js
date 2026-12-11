@@ -108,34 +108,50 @@ export class Wishlist {
     return { nonFatalErrors }
   }
 
-  // `remover` is who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval)
+  // `remover` is who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval). That isn't
+  // awaited here, so the owner's removal answers as fast whether the gift was reserved or not; `telling` is for
+  // callers that must wait for it, such as removing an account.
   async remove(id, remover) {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
     const [item] = this.items.splice(index, 1)
     await this.save()
-    if (item.pledgedBy && item.pledgedBy !== remover) {
-      await this.#tellReserverOfRemoval(item)
-    }
+    const telling =
+      item.pledgedBy && item.pledgedBy !== remover
+        ? this.#tellReserverOfRemoval(item)
+        : Promise.resolve()
+    return { telling }
   }
 
   // Fork: a reserved gift removed by someone else would just vanish for its reserver, who might still buy it. They're
   // told on that list (wishlist.pug) until they say they've seen it. The note is kept in the reserver's own document,
   // so nothing about it reaches the list's owner. Owner's choice: "Pour les deletions, oui, ce serait bien de prévenir."
   async #tellReserverOfRemoval(item) {
-    try {
-      const reserver = await _CC.wishlistManager.get(item.pledgedBy)
-      await reserver.fetch()
-      reserver.doc.removedReservations ??= []
-      reserver.doc.removedReservations.push({
-        id: item.id,
-        list: this.username,
-        name: item.name || `${item.url ?? ''}`,
-      })
-      await reserver.save()
-    } catch (error) {
-      // A guest's reservation, or a reserver whose account is gone: nobody to tell
-      console.log('Could not tell the reserver of a removed gift:', `${error}`)
+    // The gift as the reserver last saw it: the version kept for them if it changed since (#keepVersionForReserver)
+    const seen = item.beforeChange ?? item
+    const note = {
+      id: item.id,
+      list: this.username,
+      name: seen.name || `${seen.url ?? ''}`,
+    }
+    // A few tries, since the reserver's own document may be saved at the same moment
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const reserver = await _CC.wishlistManager.get(item.pledgedBy)
+        await reserver.fetch()
+        reserver.doc.removedReservations ??= []
+        reserver.doc.removedReservations.push(note)
+        await reserver.save()
+        return
+      } catch (error) {
+        // A guest's reservation, or a reserver whose account is gone: nobody to tell
+        if (attempt === 3) {
+          console.log(
+            'Could not tell the reserver of a removed gift:',
+            `${error}`,
+          )
+        }
+      }
     }
   }
 

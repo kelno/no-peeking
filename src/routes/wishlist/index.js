@@ -218,6 +218,7 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
+      // Not waiting for the reserver's note, so the answer takes as long whether the gift was reserved or not
       await wishlist.remove(item.id, req.user._id)
 
       req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))

@@ -197,6 +197,10 @@ export default function ({ db, ensurePfp }) {
             if (item.pledgedBy === oldName) item.pledgedBy = newName
             if (item.addedBy === oldName) item.addedBy = newName
           }
+          // Fork: notes about gifts removed from the renamed list follow it (Wishlist.remove)
+          for (const note of user.removedReservations ?? []) {
+            if (note.list === oldName) note.list = newName
+          }
           usersBulk.push(user)
         }
 
@@ -317,20 +321,35 @@ export default function ({ db, ensurePfp }) {
         )
         return res.redirect('/admin-settings')
       }
-      await db.remove(userToRemove)
-
       const { rows } = await db.allDocs()
       for (const row of rows) {
+        if (row.id === userToRemove._id) continue
         const wishlist = await _CC.wishlistManager.get(row.id)
+        // Fork: fresh, since a direct save of that account (sizes, password, a link) since the cached copy made the
+        // save below conflict and stop the walk halfway
+        await wishlist.fetch()
         // Fork: over a copy, since remove() splices the list, which skipped the item after each removed one
         for (const item of [...wishlist.items]) {
           if (item.addedBy === userToRemove._id) {
-            await wishlist.remove(item.id, userToRemove._id)
+            const { telling } = await wishlist.remove(item.id, userToRemove._id)
+            await telling
+            // The reserver's note may have saved this same document, when it's theirs
+            await wishlist.fetch()
           } else if (item.pledgedBy === userToRemove._id) {
             await wishlist.unpledge(item.id)
           }
         }
+        // Fork: notes about gifts removed from the removed account's list could never be shown or dismissed
+        const notes = wishlist.doc.removedReservations
+        if (notes?.some((note) => note.list === userToRemove._id)) {
+          wishlist.doc.removedReservations = notes.filter(
+            (note) => note.list !== userToRemove._id,
+          )
+          await wishlist.save()
+        }
       }
+      // Fork: the account goes last, so that a walk stopped by an error can be run again
+      await db.remove(await db.get(userToRemove._id))
 
       req.flash(
         'success',
@@ -358,6 +377,8 @@ export default function ({ db, ensurePfp }) {
     const { rows: users } = await db.allDocs({ include_docs: true })
     for (const { doc: user } of users) {
       user.wishlist = []
+      // Fork: and the season's notes about removed gifts (Wishlist.remove), which would show next season
+      delete user.removedReservations
       usersBulk.push(user)
     }
     await db.bulkDocs(usersBulk)

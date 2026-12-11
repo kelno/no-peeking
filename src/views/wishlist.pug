@@ -36,7 +36,8 @@ block content
   //- Fork: where drag and drop posts the new order, under the base path and on the list shown
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
   //- Fork: gifts this viewer had reserved here and someone else removed (Wishlist.remove); only they see these
-  each removed in (req.user.removedReservations || []).filter(note => note.list === req.params.user)
+  //- Not while an admin acts as the reserver on the admin's own list, where it would tell the admin who reserved what
+  each removed in (hideReservations ? [] : (req.user.removedReservations || [])).filter(note => note.list === req.params.user)
     .notification.is-warning.is-light.wish-changed
       p.ugc
         strong= lang('WISHLIST_REMOVED_RESERVED', removed.name)

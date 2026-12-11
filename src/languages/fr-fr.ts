@@ -251,6 +251,7 @@ export const strings = {
   WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès !",
   WISHLIST_UNPLEDGE: 'Se désengager',
+  WISHLIST_UNPLEDGE_ITEM: 'Annuler la réservation',
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",

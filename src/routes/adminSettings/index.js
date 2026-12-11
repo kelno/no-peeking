@@ -73,7 +73,9 @@ export default function ({ db, ensurePfp }) {
   router.post('/add', verifyAuth(), async (req, res) => {
     if (!req.user.admin) return res.redirect('/')
 
-    const username = req.body.newUserUsername.trim()
+    const username = String(req.body.newUserUsername ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
     if (!username) {
       return db
         .allDocs({ include_docs: true })
@@ -107,7 +109,7 @@ export default function ({ db, ensurePfp }) {
     })
 
     await ensurePfp(username)
-    res.redirect(`/admin-settings/edit/${req.body.newUserUsername.trim()}`)
+    res.redirect(`/admin-settings/edit/${username}`)
   })
 
   router.get('/edit/:userToEdit', verifyAuth(), async (req, res) => {
@@ -153,8 +155,9 @@ export default function ({ db, ensurePfp }) {
   )
 
   router.post('/edit/rename/:userToRename', verifyAuth(), async (req, res) => {
-    if (!req.user.admin && req.user._id !== req.params.userToRename)
-      return res.redirect('/')
+    // Fork: admins only. Upstream let anyone rename themself by a hand-made post, which no page offers, and which
+    // changes their login and their list's address; the name others see is the display name (profile).
+    if (!req.user.admin) return res.redirect('/')
     if (!req.body.newUsername) {
       req.flash(
         'error',
@@ -168,7 +171,8 @@ export default function ({ db, ensurePfp }) {
     }
 
     const oldName = req.params.userToRename
-    const newName = req.body.newUsername
+    // Fork: spaces as the display name has them, so " Papi" isn't a second Papi
+    const newName = String(req.body.newUsername).replace(/\s+/g, ' ').trim()
 
     const nameError = await usernameError(newName, oldName)
     if (nameError) {

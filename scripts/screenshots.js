@@ -38,11 +38,7 @@ const server = spawn('node', ['built/index.js'], {
     UPDATE_CHECK: 'false',
     ROOT_URL: 'https://wishlist.example.org/family/', // what the invitation link shows; the browser still uses B
   },
-  stdio: [
-    'ignore',
-    fs.openSync(path.join(OUT, 'server.log'), 'w'),
-    'pipe',
-  ],
+  stdio: ['ignore', fs.openSync(path.join(OUT, 'server.log'), 'w'), 'pipe'],
 })
 server.stderr.on('data', (d) => process.stderr.write(d))
 

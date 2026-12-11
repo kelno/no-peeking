@@ -21,6 +21,7 @@ It works on phones and computers, in English and French.
 - **[Admin guide](admin-guide.md)**, for the person who looks after it.
 - **[Questions and answers](faq.md)**, when you're stuck.
 - **[Installing it](self-hosting.md)**, for whoever puts it on a server.
+- **[How it works](design.md)**, for developers.
 
 ## Where it comes from
 

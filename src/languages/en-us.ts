@@ -198,6 +198,8 @@ export const strings = {
   PROFILE_DISPLAY_NAME_SUCCESS: 'Name saved',
   PROFILE_DISPLAY_NAME_TAKEN: (name) =>
     `"${name}" is already someone else's name.`,
+  PROFILE_DISPLAY_NAME_MISLEADING:
+    "This name has invisible characters, or mixes alphabets, so it could pass for someone else's.",
   PROFILE_DISPLAY_NAME_TOO_LONG: (max) =>
     `A name has at most ${max} characters.`,
   PROFILE_SECURITY: 'Security',

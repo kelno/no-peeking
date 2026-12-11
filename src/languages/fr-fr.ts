@@ -214,6 +214,8 @@ export const strings = {
   PROFILE_DISPLAY_NAME_SUCCESS: 'Nom enregistré',
   PROFILE_DISPLAY_NAME_TAKEN: (name) =>
     `« ${name} » est déjà le nom de quelqu'un d'autre.`,
+  PROFILE_DISPLAY_NAME_MISLEADING:
+    "Ce nom contient des caractères invisibles, ou mélange des alphabets, et pourrait passer pour celui de quelqu'un d'autre.",
   PROFILE_DISPLAY_NAME_TOO_LONG: (max) =>
     `Le nom fait au plus ${max} caractères.`,
   PROFILE_SECURITY: 'Sécurité',

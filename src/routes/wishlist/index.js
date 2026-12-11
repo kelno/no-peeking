@@ -121,7 +121,10 @@ export default function (db) {
         'success',
         req.user._id === req.params.user
           ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
-          : _CC.lang('WISHLIST_PLEDGED_ITEM_FOR_USER', req.params.user),
+          : _CC.lang(
+              'WISHLIST_PLEDGED_ITEM_FOR_USER',
+              _CC.displayNames.get(req.params.user),
+            ),
       )
     } catch (error) {
       req.flash('error', `${error}`)

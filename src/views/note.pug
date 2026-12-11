@@ -7,7 +7,7 @@ block content
   a(href='..')
     span.icon
       i.fas.fa-arrow-left(aria-hidden='true')
-    span= lang('NOTE_BACK', req.params.user)
+    span= lang('NOTE_BACK', displayName(req.params.user))
   form(id='refreshform', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/refresh/${req.params.id}`)
   form.box(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/note/${req.params.id}`, style='max-width: 40rem; margin-top: 1rem;')
     .field

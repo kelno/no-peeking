@@ -5,7 +5,10 @@ import express from 'express'
 import path from 'path'
 import fs from 'fs'
 
-import { DISPLAY_NAME_MAX_LENGTH } from '../../structures/DisplayNames.js'
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  isMisleadingName,
+} from '../../structures/DisplayNames.js'
 
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
@@ -13,7 +16,7 @@ export default function ({ db, ensurePfp }) {
   router.get('/', verifyAuth(), async (req, res) => {
     await ensurePfp(req.user._id)
     res.render('profile', {
-      title: _CC.lang('PROFILE_TITLE', req.user._id),
+      title: _CC.lang('PROFILE_TITLE', _CC.displayNames.get(req.user._id)),
       // Fork: the sizes fields only when the admin's option is on
       showSharedInfo: _CC.settings.get('showSharedInfo'),
       DISPLAY_NAME_MAX_LENGTH,
@@ -30,6 +33,9 @@ export default function ({ db, ensurePfp }) {
         throw new Error(
           _CC.lang('PROFILE_DISPLAY_NAME_TOO_LONG', DISPLAY_NAME_MAX_LENGTH),
         )
+      }
+      if (isMisleadingName(name)) {
+        throw new Error(_CC.lang('PROFILE_DISPLAY_NAME_MISLEADING'))
       }
       const { rows } = await db.allDocs()
       const usernames = rows.map((row) => row.id)
@@ -77,7 +83,10 @@ export default function ({ db, ensurePfp }) {
   router.get('/password', verifyAuth(), async (req, res) => {
     await ensurePfp(req.user._id)
     res.render('profile-password', {
-      title: _CC.lang('PROFILE_PASSWORD_TITLE', req.user._id),
+      title: _CC.lang(
+        'PROFILE_PASSWORD_TITLE',
+        _CC.displayNames.get(req.user._id),
+      ),
     })
   })
 

@@ -2,6 +2,7 @@ import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
+import { isMisleadingName } from '../../structures/DisplayNames.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -14,6 +15,19 @@ const SECRET_TOKEN_LIFETIME =
 
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
+
+  // Fork: a new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
+  async function usernameError(name, ownUsername) {
+    if (isMisleadingName(name)) {
+      return _CC.lang('PROFILE_DISPLAY_NAME_MISLEADING')
+    }
+    const { rows } = await db.allDocs()
+    const usernames = rows.map((row) => row.id)
+    if (_CC.displayNames.isTaken(name, ownUsername, usernames)) {
+      return _CC.lang('PROFILE_DISPLAY_NAME_TAKEN', name)
+    }
+    return null
+  }
 
   router.get('/', verifyAuth(), (req, res) => {
     if (!req.user.admin) return res.redirect('/')
@@ -75,6 +89,12 @@ export default function ({ db, ensurePfp }) {
         .catch((err) => {
           throw err
         })
+    }
+
+    const nameError = await usernameError(username, null)
+    if (nameError) {
+      req.flash('error', nameError)
+      return res.redirect('/admin-settings')
     }
 
     await db.put({
@@ -149,6 +169,12 @@ export default function ({ db, ensurePfp }) {
 
     const oldName = req.params.userToRename
     const newName = req.body.newUsername
+
+    const nameError = await usernameError(newName, oldName)
+    if (nameError) {
+      req.flash('error', nameError)
+      return res.redirect(`/admin-settings/edit/${oldName}`)
+    }
 
     const userDoc = await db.get(oldName)
     userDoc._id = newName

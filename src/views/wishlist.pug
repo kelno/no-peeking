@@ -209,7 +209,7 @@ block content
   script(src=`${_CC.config.base}js/wishlist.js`)
 
 block print
-  h1 #{displayName(req.params.user)}'s Wishlist
+  h1= lang('WISHLIST_TITLE', displayName(req.params.user))
   .print-gifts
     each item, index in items.filter(item => item.addedBy === req.params.user)
       .print-gift(style='page-break-inside: avoid;')
@@ -223,7 +223,6 @@ block print
         span.is-size-6.ugc= item.name
         span= ' '
         span.ugc.has-text-grey= item.url
-        span.is-block Added by: #{item.addedBy}
         if item.note
           .box
             if _CC.settings.get('markdownNotes')

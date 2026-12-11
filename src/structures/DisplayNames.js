@@ -40,7 +40,7 @@ export class DisplayNames {
   }
 }
 
-function nameKey(name) {
+export function nameKey(name) {
   return name.normalize('NFKC').toLowerCase()
 }
 

@@ -23,6 +23,7 @@ import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
 import { SESSION_DAY } from './structures/Settings.js'
 import { SessionStore, markAuthChange } from './sessionStore.js'
+import { nameKey } from './structures/DisplayNames.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
 const nanoidWithoutUnderscores = customAlphabet(
@@ -58,11 +59,26 @@ app.use(`${config.base}uploads`, express.static(_CC.uploadDir))
 
 const db = _CC.usersDb
 
+// Fork: a name typed with other capitals ("mamie" for "Mamie") finds its account, since phones capitalise by
+// themselves. New accounts can't differ from another only by case (structures/DisplayNames.js); if older ones do,
+// their exact name is needed. The owner: "Oui, oui, oui. Je me demandais si c'était comme ça et clairement oui."
+async function findAccount(username: string) {
+  try {
+    return await db.get(username)
+  } catch (err: any) {
+    if (err.message !== 'missing') throw err
+    const { rows } = await db.allDocs()
+    const matches = rows.filter((row) => nameKey(row.id) === nameKey(username))
+    if (matches.length !== 1) throw err
+    return await db.get(matches[0].id)
+  }
+}
+
 passport.use(
   'local',
   new LocalStrategy((username, password, done) => {
     username = username.trim()
-    db.get(username)
+    findAccount(username)
       .then((doc: any) => {
         // Fork: an account whose invite wasn't used yet has no password, and bcrypt failed on it without a word
         if (!doc.password) {

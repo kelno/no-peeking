@@ -7,7 +7,7 @@ mixin navBarLink(href, title)
     a.navbar-item(href=href)= title
 
 //- Fork: the bar's shadow comes from css/main.css, so it follows dark mode
-nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation')
+nav.navbar.is-fixed-top(aria-label=lang('NAVBAR_LABEL'))
   .navbar-brand
     if _CC.config.base === req.path
       a.is-active.navbar-item(href=_CC.config.base)
@@ -17,8 +17,8 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation')
       a.navbar-item(href=_CC.config.base)
         img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
         span #{config.siteTitle}
-    //- Fork: Bulma 1.0's burger draws four spans
-    a.navbar-burger#navBarBurger(role='button', aria-label='menu', aria-expanded='false')
+    //- Fork: Bulma 1.0's burger draws four spans; a real button, so the keyboard reaches it (nav.js)
+    button.navbar-burger#navBarBurger(type='button', aria-label=lang('NAVBAR_MENU'), aria-expanded='false', aria-controls='navBarMenu')
       span(aria-hidden='true')
       span(aria-hidden='true')
       span(aria-hidden='true')
@@ -31,9 +31,10 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation')
           .navbar-item
             a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')
         else
-          .navbar-item.has-dropdown.is-hoverable
-            a.navbar-link= displayName(req.user._id)
-            .navbar-dropdown.is-right
+          //- Fork: the name is a button that opens the menu on a click or a key too, not only on hover (nav.js)
+          .navbar-item.has-dropdown.is-hoverable#userMenuItem
+            button.navbar-link#userMenuButton(type='button', aria-expanded='false', aria-controls='userMenu')= displayName(req.user._id)
+            .navbar-dropdown.is-right#userMenu
               +navBarLink(`${_CC.config.base}wishlist/${req.user._id}`, lang('NAVBAR_WISHLIST'))
               +navBarLink(`${_CC.config.base}profile`, lang('NAVBAR_PROFILE'))
               if req.user.admin

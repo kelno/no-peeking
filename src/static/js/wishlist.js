@@ -6,11 +6,16 @@
 // The cards are dragged whole to reorder them (SortableJS, src/static/js/vendor). On a touch screen a short hold
 // starts the drag, so that swiping still scrolls. A drag stays within its group (the owner's own items, or those
 // others added), as the server orders them, and the page posts that group's new order.
+// Fork: no animation or smooth scrolling for those who ask their device for less motion
+const reduceMotion = window.matchMedia(
+  '(prefers-reduced-motion: reduce)',
+).matches
+
 const wishList = document.querySelector('.wish-list.is-sortable')
 const orderApi = document.querySelector('[type="data/order_api"]')?.textContent
 if (wishList && orderApi) {
   Sortable.create(wishList, {
-    animation: 150,
+    animation: reduceMotion ? 0 : 150,
     delay: 300,
     delayOnTouchOnly: true,
     // Links and buttons inside a card keep working
@@ -41,14 +46,19 @@ if (wishList && orderApi) {
   })
 }
 
-// The phone-only button scrolls to the add form and makes it flash, so one sees where it landed
+// The phone-only button scrolls to the add form and makes it flash, so one sees where it landed, and puts the
+// keyboard and screen readers in its first field
 document
   .getElementById('addWishlistItemJump')
   ?.addEventListener('click', (event) => {
     const form = document.getElementById('addWishlistItem')
     if (!form) return
     event.preventDefault()
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    form.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    form.querySelector('input, textarea')?.focus({ preventScroll: true })
     form.classList.remove('flash') // so a second press flashes again
     setTimeout(() => form.classList.add('flash'), 300)
   })

@@ -131,6 +131,15 @@ export const strings = {
   LANGUAGE_APPLY: 'Changer',
   LANGUAGE_AUTOMATIC: 'Automatique (navigateur)',
   LANGUAGE_LABEL: 'Langue',
+  // Fork: accessibility review
+  NAVBAR_LABEL: 'Navigation principale',
+  NAVBAR_MENU: 'Menu',
+  NEW_TAB: 'nouvel onglet',
+  NOTE_TITLE: (name) => `Modifier « ${name} »`,
+  PROFILE_SAVE: 'Enregistrer',
+  WISHLIST_DELETE_CONFIRM: (name) => `Supprimer « ${name} » ?`,
+  ADMIN_USER_EDIT_DELETE_CONFIRM: (name) =>
+    `Supprimer le compte « ${name} » et sa liste ?`,
   LOGIN_BUTTON: 'Connexion',
   LOGIN_OIDC_BUTTON: `Se connecter avec ${_CC.config.oidcProviderName}`,
   LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',
@@ -149,10 +158,10 @@ export const strings = {
   // Fork: the one string French lacked, so that French counts as complete (Language.ts)
   LOGIN_SSO_CREATED_USER: (username) =>
     `Bienvenue, ${username} ! Votre compte a été créé et votre session est ouverte.`,
-  LOGOUT_BUTTON: 'Deconnexion',
+  LOGOUT_BUTTON: 'Déconnexion', // Fork: with its accent
   NAVBAR_ADMIN: 'Administration', // Fork: as ADMIN_SETTINGS_HEADER
   NAVBAR_LOGIN: 'Connexion',
-  NAVBAR_LOGOUT: 'Deconnexion',
+  NAVBAR_LOGOUT: 'Déconnexion', // Fork: with its accent
   NAVBAR_PROFILE: 'Profil',
   NAVBAR_WISHLIST: "Ma liste d'envies",
   NOTE_BACK: (name) => `Retour à la liste d'envie de ${name}`,
@@ -256,7 +265,7 @@ export const strings = {
     <br>
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">Ce message n'est visible que par les administrateurs</span>`,
-  WISHLIST_ADD: "Ajouter un article à la liste d'envies",
+  WISHLIST_ADD: 'Ajouter', // Fork: short, so it fits a phone with large text
   // Fork: the add form's section, and the button an admin uses on a list they manage
   WISHLIST_ADD_SECTION_OWN: 'Ajouter une envie',
   WISHLIST_ADD_SECTION_OTHER: (user) => `Proposer un cadeau pour ${user}`,
@@ -299,7 +308,7 @@ export const strings = {
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_TOP: 'Déplacer tout en haut',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
-  WISHLIST_MOVE_UP: 'Déplacer en haut',
+  WISHLIST_MOVE_UP: 'Monter', // Fork: one place up, as WISHLIST_MOVE_DOWN (upstream read as "to the top")
   WISHLIST_NAME: 'Nom',
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
@@ -308,6 +317,7 @@ export const strings = {
     'Vous ne pouvez pas réserver un article de votre propre liste',
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
   WISHLIST_PLEDGE_SUCCESS: "L'article a été promis avec succès!",
+  WISHLIST_PLEDGE_DONE: (name) => `Vous avez réservé « ${name} ».`, // Fork: reserving said nothing
   WISHLIST_PLEDGE: "Je l'offre",
   // Fork: "réservé", the word the home page uses
   WISHLIST_PLEDGED: (pledgedBy) => `Réservé par ${pledgedBy}`,

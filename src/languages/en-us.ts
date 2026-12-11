@@ -118,6 +118,16 @@ export const strings = {
   LANGUAGE_APPLY: 'Change',
   LANGUAGE_AUTOMATIC: 'Automatic (browser)',
   LANGUAGE_LABEL: 'Language',
+  // Fork: accessibility review
+  NAVBAR_LABEL: 'Main navigation',
+  NAVBAR_MENU: 'Menu',
+  NEW_TAB: 'new tab',
+  NOTE_TITLE: (name) => `Edit "${name}"`,
+  PROFILE_SAVE: 'Save',
+  WISHLIST_DELETE_CONFIRM: (name) => `Delete "${name}"?`,
+  ADMIN_USER_EDIT_DELETE_CONFIRM: (name) =>
+    `Delete the account "${name}" and its list?`,
+  WISHLIST_PLEDGE_DONE: (name) => `You reserved "${name}".`,
   LOGIN_BUTTON: 'Log In',
   LOGIN_OIDC_BUTTON: `Sign in with ${_CC.config.oidcProviderName}`,
   LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',

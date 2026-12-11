@@ -6,16 +6,17 @@ block content
   //- Fork: the admin's message above the form, where it is seen (upstream put the environment's below)
   +siteMessage('loginMessage')
   form(method='POST')
+    //- Fork: labels tied to their fields, and the name kept after a failed login (routes/login)
     .field
-      label.label= lang('LOGIN_USERNAME')
+      label.label(for='loginUsername')= lang('LOGIN_USERNAME')
       .control.has-icons-left
-        input.input(type='text', name='username', placeholder=lang('LOGIN_USERNAME_PLACEHOLDER'))
+        input.input#loginUsername(type='text', name='username', autocomplete='username', value=req.query.username || '', autofocus=!req.query.username)
         span.icon.is-small.is-left
           i.fas.fa-user
     .field
-      label.label= lang('LOGIN_PASSWORD')
+      label.label(for='loginPassword')= lang('LOGIN_PASSWORD')
       .control.has-icons-left
-        input.input(type='password', name='password', placeholder=lang('LOGIN_PASSWORD_PLACEHOLDER'))
+        input.input#loginPassword(type='password', name='password', autocomplete='current-password', autofocus=Boolean(req.query.username))
         span.icon.is-small.is-left
           i.fas.fa-lock
     .field

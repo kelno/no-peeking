@@ -26,9 +26,9 @@ block content
   form(action=`${_CC.config.base}admin-settings/add`, method='POST')
     .field
       p.has-text-danger#error-label= add_user_error
-      label.label= lang('ADMIN_SETTINGS_USERS_ADD_USERNAME')
+      label.label(for='newUserUsername')= lang('ADMIN_SETTINGS_USERS_ADD_USERNAME')
       .control.has-icons-left
-        input.input(type='text', name='newUserUsername', placeholder=lang('ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER'))
+        input.input#newUserUsername(type='text', name='newUserUsername', placeholder=lang('ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER'))
         span.icon.is-small.is-left
           i.fas.fa-user
     .field

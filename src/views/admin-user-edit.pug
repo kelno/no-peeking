@@ -1,10 +1,14 @@
 extends layout.pug
 
 block title
-  h1(style="margin-bottom: 0;")
-    a(href='..') &lt;
-    | #{config.siteTitle}
-  p= lang('ADMIN_USER_EDIT_EDITING_USER', user._id)
+  //- Fork: a back link that says where it goes, and a heading that says whose page it is (upstream: "<" and the
+  //- site's name)
+  p
+    a(href='..')
+      span.icon
+        i.fas.fa-arrow-left(aria-hidden='true')
+      span= lang('ADMIN_SETTINGS_HEADER')
+  h1(style="margin-bottom: 0;")= lang('ADMIN_USER_EDIT_EDITING_USER', user._id)
 
 block content
   .columns
@@ -36,9 +40,9 @@ block content
           h2= lang('ADMIN_USER_EDIT_CHANGE_NAME')
           form(action=`${_CC.config.base}admin-settings/edit/rename/${user._id}`, method='POST')
             .field
-              label.label= lang('ADMIN_USER_EDIT_USERNAME')
+              label.label(for='newUsername')= lang('ADMIN_USER_EDIT_USERNAME')
               .control.has-icons-left
-                input.input(type='text', name='newUsername', placeholder=user._id, value=user._id)
+                input.input#newUsername(type='text', name='newUsername', placeholder=user._id, value=user._id)
                 span.icon.is-small.is-left
                   i.fas.fa-user
             .field
@@ -98,7 +102,7 @@ block content
                 input.button.is-danger(type='submit' value=lang('ADMIN_USER_EDIT_RESET_PASSWORD_LINK_CREATE'))
     .column.is-narrow
       h2= lang('ADMIN_USER_EDIT_DELETE_HEADER')
-      form(method='POST', action=`${_CC.config.base}admin-settings/edit/remove/${user._id}`)
+      form(method='POST', action=`${_CC.config.base}admin-settings/edit/remove/${user._id}`, data-confirm=lang('ADMIN_USER_EDIT_DELETE_CONFIRM', user._id))
         .field
           .control
             if user.admin

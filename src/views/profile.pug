@@ -2,14 +2,14 @@ extends layout.pug
 
 mixin sharedInfoProp(key, label)
   .column
-    label.label= lang(label)
+    label.label(for=`info-${key}`)= lang(label)
     .field.has-addons
       .control
-        input.input(name=key, value=req.user.info && req.user.info[key] || '')
+        input.input(id=`info-${key}`, name=key, value=req.user.info && req.user.info[key] || '')
       .control
-        button.button.is-primary(type='submit')
+        button.button.is-primary(type='submit', aria-label=`${lang('PROFILE_SAVE')} – ${lang(label)}`)
           span.icon
-            i.fas.fa-save
+            i.fas.fa-save(aria-hidden='true')
 
 block content
   if config.pfp
@@ -21,7 +21,7 @@ block content
             .columns
               .column.is-narrow(style='width: 10em;')
                 .image.is-square(style='display: inline-block; width: 100%;')
-                  img.is-rounded(src=_CC.getUrlForPfp(req.user.pfp), style='object-fit: cover;')
+                  img.is-rounded(src=_CC.getUrlForPfp(req.user.pfp), alt='', style='object-fit: cover;')
               .column.is-narrow
               .column
                 span.is-size-3= req.user._id

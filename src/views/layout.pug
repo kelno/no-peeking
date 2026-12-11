@@ -43,7 +43,8 @@ html(lang=(language || _CC.config.language).split('-')[0])
             span= lang('IMPERSONATING_BANNER', displayName(req.user._id))
             form(method='POST', action=`${_CC.config.base}impersonate/stop`)
               button.button.is-small(type='submit')= lang('IMPERSONATE_STOP')
-        section.section
+        //- Fork: the page's content as its main landmark
+        main#main.section
           div.container.is-marginless.fullwidth
             block title
               if title

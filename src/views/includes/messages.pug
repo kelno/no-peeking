@@ -1,9 +1,11 @@
 - successes = req.flash('success');
 - errors = req.flash('error');
 
+//- Fork: boxes with dark text, which screen readers announce (role), rather than faint coloured text; blue for
+//- success, since green means "reserved"
 if successes
   each success in successes
-    p.has-text-success= (success.toString().startsWith('[object ') ? JSON.stringify(success) : success.toString())
+    .notification.is-info.is-light.flash-message(role='status')= (success.toString().startsWith('[object ') ? JSON.stringify(success) : success.toString())
 if errors
   each error in errors
-    p.has-text-danger= (error.toString().startsWith('[object ') ? JSON.stringify(error) : error.toString())
+    .notification.is-danger.is-light.flash-message(role='alert')= (error.toString().startsWith('[object ') ? JSON.stringify(error) : error.toString())

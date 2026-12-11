@@ -21,12 +21,22 @@ export default function ({ config }) {
       endImpersonation(req)
       next()
     },
-    passport.authenticate('local', {
-      successRedirect: '/',
-      failureRedirect: '/login',
-      // Fork: the strategy's own message, in the site's language
-      failureFlash: true,
-    }),
+    // Fork: on failure, the strategy's own message, in the site's language, and the login page keeps the name typed
+    (req, res, next) => {
+      passport.authenticate('local', (err, user, info) => {
+        if (err) return next(err)
+        if (!user) {
+          if (info?.message) req.flash('error', info.message)
+          const username = String(req.body.username ?? '').slice(0, 100)
+          return res.redirect(
+            username
+              ? `/login?username=${encodeURIComponent(username)}`
+              : '/login',
+          )
+        }
+        req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
+      })(req, res, next)
+    },
   )
   return router
 }

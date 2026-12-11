@@ -7,20 +7,17 @@ mixin sharedInfoProp(key, label)
       td= sharedInfo[key]
 
 block title
-  h1
-    .level
-      //- Fork: no refresh button, which only reloaded the page, as the browser does
-      .level-left
-        .level-item
-          span= lang('WISHLIST_TITLE', name)
-      .level-right
-        //- Fork: only on phones, where the form is usually off-screen, and with a down arrow, since on a wide screen with the form in view it looked like the form's own button and did nothing
-        .level-item.is-hidden-tablet
-          a#addWishlistItemJump(href="#addWishlistItem").button.button.is-primary.is-rounded
-            span.icon
-              i.fas.fa-arrow-down
-            span= lang('WISHLIST_ADD_NEW')
-              
+  //- Fork: no refresh button, which only reloaded the page, as the browser does
+  h1= lang('WISHLIST_TITLE', name)
+  //- Fork: only on phones, where the form is usually off-screen, and with a down arrow, since on a wide screen with
+  //- the form in view it looked like the form's own button and did nothing. Outside the heading, so it isn't read
+  //- as part of it.
+  div.is-hidden-tablet(style='margin-top: -0.5rem; margin-bottom: 1rem;')
+    a#addWishlistItemJump(href="#addWishlistItem").button.is-primary.is-rounded
+      span.icon
+        i.fas.fa-arrow-down(aria-hidden='true')
+      span= lang('WISHLIST_ADD_NEW')
+
 
 block content
   //- Fork: canManage comes from the route (Wishlist.canBeManagedBy): one's own list
@@ -52,8 +49,13 @@ block content
   //- page tells whether an item is reserved.
   if items.length === 0
     p.has-text-grey= lang('WISHLIST_EMPTY')
-  ul.wish-list(class=canManage ? 'is-sortable' : '')
+  //- Fork: role=list, since Safari drops a list's meaning once its bullets are hidden
+  ul.wish-list(class=canManage ? 'is-sortable' : '', role='list')
     each item in items
+      //- Fork: what the card's buttons name for screen readers, since each card has the same buttons
+      - const itemLabel = item.name || item.url || ''
+      - const sameGroup = items.filter(other => (other.addedBy === req.params.user) === (item.addedBy === req.params.user))
+      - const place = sameGroup.indexOf(item)
       - const reserved = !secretList && item.pledgedBy
       - const reservedByMe = reserved && item.pledgedBy === req.user._id
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
@@ -69,12 +71,14 @@ block content
           .wish-image
             img(src=item.image, alt='', loading='lazy')
         .wish-body
-          p.wish-name.ugc
+          //- Fork: a heading, so screen readers can jump from gift to gift
+          h2.wish-name.ugc
             if link
               a(href=link, rel='noopener noreferrer', target='_blank')
                 = item.name ? item.name : item.url
                 span.icon.is-small.wish-link-icon
-                  i.fas.fa-external-link-alt
+                  i.fas.fa-external-link-alt(aria-hidden='true')
+                span.is-sr-only= ` (${lang('NEW_TAB')})`
             else
               = item.name
           if item.note
@@ -115,25 +119,44 @@ block content
               span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', displayName(item.addedBy))
         .wish-actions
           //- Fork: a linked name looked like plain bold text, so the link also gets a button
+          //- Fork: each button names its gift for screen readers (a hidden span, or the label of an icon button)
           if link
             a.button(href=link, rel='noopener noreferrer', target='_blank')
               span.icon
-                i.fas.fa-external-link-alt
+                i.fas.fa-external-link-alt(aria-hidden='true')
               span= lang('WISHLIST_VISIT_SITE')
+              span.is-sr-only= ` – ${itemLabel} (${lang('NEW_TAB')})`
           if !secretList && !item.pledgedBy
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
-              button.button.is-primary(type='submit')= lang('WISHLIST_PLEDGE')
+              button.button.is-primary(type='submit')
+                = lang('WISHLIST_PLEDGE')
+                span.is-sr-only= ` – ${itemLabel}`
           else if reservedByMe
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
-              button.button(type='submit')= lang('WISHLIST_UNPLEDGE')
+              button.button(type='submit')
+                = lang('WISHLIST_UNPLEDGE')
+                span.is-sr-only= ` – ${itemLabel}`
+          //- Fork: buttons that move a gift, for the keyboard and screen readers, which can't drag
+          if canManage
+            if place > 0
+              form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/up/${item.id}`)
+                button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_UP'), aria-label=`${lang('WISHLIST_MOVE_UP')} – ${itemLabel}`)
+                  span.icon
+                    i.fas.fa-arrow-up(aria-hidden='true')
+            if place < sameGroup.length - 1
+              form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/down/${item.id}`)
+                button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_DOWN'), aria-label=`${lang('WISHLIST_MOVE_DOWN')} – ${itemLabel}`)
+                  span.icon
+                    i.fas.fa-arrow-down(aria-hidden='true')
           if mayEdit
-            a.button.wish-icon-button(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=lang('WISHLIST_EDIT_ITEM'))
+            a.button.wish-icon-button(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=`${lang('WISHLIST_EDIT_ITEM')} – ${itemLabel}`)
               span.icon
-                i.far.fa-edit
-            form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`)
-              button.button.wish-icon-button(type='submit', title=lang('WISHLIST_DELETE'), aria-label=lang('WISHLIST_DELETE'))
+                i.far.fa-edit(aria-hidden='true')
+            //- Fork: asks first (data-confirm, nav.js), since one tap deleted the gift for good
+            form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`, data-confirm=lang('WISHLIST_DELETE_CONFIRM', itemLabel))
+              button.button.wish-icon-button(type='submit', title=lang('WISHLIST_DELETE'), aria-label=`${lang('WISHLIST_DELETE')} – ${itemLabel}`)
                 span.icon
-                  i.fas.fa-trash
+                  i.fas.fa-trash(aria-hidden='true')
   //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
   style.
     @keyframes add-form-flash {
@@ -142,6 +165,11 @@ block content
     }
     #addWishlistItem.flash {
       animation: add-form-flash 1.2s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #addWishlistItem.flash {
+        animation: none;
+      }
     }
     #addWishlistItem {
       margin-top: 2rem;
@@ -154,9 +182,9 @@ block content
       h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
       p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', displayName(req.params.user))
     .field
-      label.label!=lang('WISHLIST_URL_LABEL')
+      label.label(for='addItemUrlOrName')!=lang('WISHLIST_URL_LABEL')
       .control.has-icons-left
-        input.input(
+        input.input#addItemUrlOrName(
           type='text',
           name='itemUrlOrName',
           placeholder=lang('WISHLIST_URL_PLACEHOLDER')
@@ -164,18 +192,19 @@ block content
         span.icon.is-small.is-left
           i.fas.fa-gift
     .field
-      label.label= lang('WISHLIST_NOTE')
+      label.label(for='addItemNote')= lang('WISHLIST_NOTE')
       .control
-        textarea.textarea(
+        textarea.textarea#addItemNote(
           name='note',
           placeholder=lang('WISHLIST_OPTIONAL')
         )
     .field.is-grouped.is-grouped-multiline
+      //- Fork: buttons rather than inputs, so a long label wraps on a phone with large text
       .control
-        input.button(type='submit' value=(req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')))
+        button.button.wish-wrap(type='submit')= req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')
       if req.user._id !== req.params.user
         .control
-          input.inline.button(type='submit', value=lang('WISHLIST_SUGGEST'), name='suggest')
+          button.button.wish-wrap(type='submit', name='suggest', value='1')= lang('WISHLIST_SUGGEST')
   script(src=`${_CC.config.base}js/vendor/Sortable.min.js`)
   script(src=`${_CC.config.base}js/wishlist.js`)
 

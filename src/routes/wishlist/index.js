@@ -145,6 +145,11 @@ export default function (db) {
       }
 
       await wishlist.pledge(item.id, req.user._id)
+      // Fork: reserving showed no message, only a card turning green after the page reloaded
+      req.flash(
+        'success',
+        _CC.lang('WISHLIST_PLEDGE_DONE', item.name || item.url || ''),
+      )
     } catch (error) {
       req.flash('error', `${error}`)
     }
@@ -235,7 +240,8 @@ export default function (db) {
         req.flash('error', `${error}`)
       }
 
-      res.redirect(`/wishlist/${req.params.user}`)
+      // Fork: back at the moved card, for the move buttons (wishlist.pug)
+      res.redirect(`/wishlist/${req.params.user}#${req.params.itemId}`)
     },
   )
 
@@ -243,7 +249,10 @@ export default function (db) {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id, req.user)
-      res.render('note', { item })
+      res.render('note', {
+        item,
+        title: _CC.lang('NOTE_TITLE', item.name || item.url || ''),
+      })
     } catch (error) {
       req.flash('error', `${error}`)
       res.redirect(`/wishlist/${req.params.user}`)

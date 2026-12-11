@@ -4,7 +4,7 @@ import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
 import { cleanName } from '../../structures/DisplayNames.js'
 import { errorText } from '../../utils/errorText.js'
-import { changeEveryUser } from '../../utils/changeEveryUser.js'
+import { changeEveryUser, TRIES } from '../../utils/changeEveryUser.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -28,7 +28,7 @@ export default function ({ db, ensurePfp }) {
   // message, where upstream answered a 404 page for some routes and PouchDB's raw error for others.
   router.param('username', async (req, res, next, username) => {
     try {
-      req.account = await db.get(username)
+      req.managedAccount = await db.get(username)
       next()
     } catch (error) {
       if (error.status !== 404) return next(error)
@@ -116,13 +116,13 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.get('/edit/:username', async (req, res) => {
-    const doc = req.account
+    const doc = req.managedAccount
     delete doc.password
     res.render('admin-user-edit', { user: doc })
   })
 
   router.post('/edit/refresh-signup-token/:username', async (req, res) => {
-    const doc = req.account
+    const doc = req.managedAccount
     doc.signupToken = nanoid(SECRET_TOKEN_LENGTH)
     doc.expiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
     await db.put(doc)
@@ -130,7 +130,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/resetpw/:username', async (req, res) => {
-    const doc = req.account
+    const doc = req.managedAccount
     doc.pwToken = nanoid(SECRET_TOKEN_LENGTH)
     doc.pwExpiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
     await db.put(doc)
@@ -138,7 +138,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/cancelresetpw/:username', async (req, res) => {
-    const doc = req.account
+    const doc = req.managedAccount
     delete doc.pwToken
     delete doc.pwExpiry
     await db.put(doc)
@@ -169,33 +169,24 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${oldName}`)
     }
 
-    const userDoc = req.account
-    userDoc._id = newName
-    delete userDoc._rev
     try {
-      await db.put(userDoc)
+      const { _rev, ...copy } = req.managedAccount
+      await db.put({ ...copy, _id: newName })
       try {
-        await changeEveryUser(db, (user) => {
-          for (const item of user.wishlist) {
-            if (item.pledgedBy === oldName) item.pledgedBy = newName
-            if (item.addedBy === oldName) item.addedBy = newName
-          }
-          // Fork: notes about gifts removed from the renamed list follow it (Wishlist.remove)
-          for (const note of user.removedReservations ?? []) {
-            if (note.list === oldName) note.list = newName
-          }
-        })
-        await db.remove(await db.get(oldName))
-
-        await _CC.wishlistManager.clearCache()
-
-        req.flash('success', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER'))
-        return res.redirect(`/wishlist/${newName}`)
+        await changeEveryUser(db, renameReferences(oldName, newName))
+        await moveAccount(oldName, newName)
       } catch (error) {
-        console.log(error, error.stack)
+        // Fork: undone, since the references already changed would otherwise name an account nobody has, and the old
+        // account is still there
+        console.log('Rename undone:', error)
+        await changeEveryUser(db, renameReferences(newName, oldName))
         await db.remove(await db.get(newName))
         throw error
       }
+      await _CC.wishlistManager.clearCache()
+
+      req.flash('success', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER'))
+      return res.redirect(`/wishlist/${newName}`)
     } catch (error) {
       req.flash('error', errorText(error))
       return res.redirect(`/admin-settings/edit/${oldName}`)
@@ -216,7 +207,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/promote/:username', async (req, res) => {
-    const user = req.account
+    const user = req.managedAccount
     if (user.admin) {
       req.flash(
         'error',
@@ -244,7 +235,7 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${req.params.username}`)
     }
 
-    const user = req.account
+    const user = req.managedAccount
     if (!user.admin) {
       req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DEMOTE_NOT_ADMIN'))
       return res.redirect(`/admin-settings/edit/${req.params.username}`)
@@ -264,9 +255,11 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/remove/:username', async (req, res) => {
+    // Read now, since the names follow the database and drop the account once it's removed
+    const shownName = _CC.displayNames.get(req.params.username)
     let walking = false
     try {
-      const userToRemove = req.account
+      const userToRemove = req.managedAccount
       if (userToRemove.admin) {
         req.flash(
           'error',
@@ -307,10 +300,7 @@ export default function ({ db, ensurePfp }) {
 
       req.flash(
         'success',
-        _CC.lang(
-          'ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS',
-          _CC.displayNames.get(req.params.username),
-        ),
+        _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS', shownName),
       )
     } catch (error) {
       // Fork: a walk stopped halfway has already cancelled some of the account's gifts and reservations, so say so,
@@ -320,7 +310,7 @@ export default function ({ db, ensurePfp }) {
         walking
           ? _CC.lang(
               'ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED',
-              _CC.displayNames.get(req.params.username),
+              shownName,
               errorText(error),
             )
           : errorText(error),
@@ -347,5 +337,37 @@ export default function ({ db, ensurePfp }) {
     res.redirect('/admin-settings')
   })
 
+  // Fork: the old account's latest content goes under the new name, then the old document is removed by the revision
+  // just copied, so a wish or reservation saved to it during the rename is copied again rather than lost
+  async function moveAccount(oldName, newName) {
+    for (let tries = 1; ; tries++) {
+      const old = await db.get(oldName)
+      const { _id, _rev, ...content } = structuredClone(old)
+      renameReferences(oldName, newName)(content)
+      const { _rev: newRev } = await db.get(newName)
+      await db.put({ ...content, _id: newName, _rev: newRev })
+      try {
+        await db.remove(old)
+        return
+      } catch (error) {
+        if (error.status !== 409 || tries >= TRIES) throw error
+      }
+    }
+  }
+
   return router
+}
+
+// Every reference to an account's name in a user document: who reserved and who added each item, and the notes about
+// gifts removed from that account's list (Wishlist.remove)
+function renameReferences(from, to) {
+  return (user) => {
+    for (const item of user.wishlist ?? []) {
+      if (item.pledgedBy === from) item.pledgedBy = to
+      if (item.addedBy === from) item.addedBy = to
+    }
+    for (const note of user.removedReservations ?? []) {
+      if (note.list === from) note.list = to
+    }
+  }
 }

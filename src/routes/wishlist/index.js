@@ -102,6 +102,18 @@ export default function (db) {
     },
   )
 
+  // Fork: while an admin acts as someone, the admin's own list shows as its owner sees it, with no add form and no
+  // reserve buttons (routes/impersonate). A tab left open from before could still post here, reserving a gift on the
+  // admin's own list in the other person's name, which the admin couldn't see once back in their account.
+  router.post(
+    ['/:user', '/:user/pledge/:itemId', '/:user/unpledge/:itemId'],
+    (req, res, next) => {
+      if (impersonatorOf(req) !== req.params.user) return next()
+      req.flash('error', _CC.lang('WISHLIST_OWN_LIST_WHILE_ACTING'))
+      res.redirect(`/wishlist/${req.params.user}`)
+    },
+  )
+
   router.post('/:user', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)

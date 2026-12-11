@@ -330,6 +330,8 @@ export const strings = {
   WISHLIST_PLEDGE_DUPLICATE: 'Article déjà promis pour',
   WISHLIST_PLEDGE_OWN_GUARD:
     'Vous ne pouvez pas réserver un article de votre propre liste',
+  WISHLIST_OWN_LIST_WHILE_ACTING:
+    "Vous agissez en tant que quelqu'un d'autre. Revenez à votre compte pour changer votre propre liste.", // Fork
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
   WISHLIST_PLEDGE_SUCCESS: "L'article a été promis avec succès!",
   WISHLIST_PLEDGE_DONE: (name) => `Vous avez réservé « ${name} ».`, // Fork: reserving said nothing

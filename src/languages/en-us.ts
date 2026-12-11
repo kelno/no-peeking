@@ -311,6 +311,8 @@ export const strings = {
   WISHLIST_OPTIONAL: 'Optional',
   WISHLIST_PLEDGE_DUPLICATE: 'Item already reserved',
   WISHLIST_PLEDGE_OWN_GUARD: 'You cannot reserve an item on your own wishlist',
+  WISHLIST_OWN_LIST_WHILE_ACTING:
+    "You're acting as someone else. Go back to your account to change your own wishlist.", // Fork
   WISHLIST_PLEDGE_ITEM: 'Reserve item',
   WISHLIST_PLEDGE_SUCCESS: 'Item reserved!',
   WISHLIST_PLEDGE: 'Reserve',

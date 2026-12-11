@@ -126,7 +126,9 @@ export default function ({ db, ensurePfp }) {
       }
 
       const profilePicture = req.files.profilePicture
-      const allowedExtensions = /png|jpg|jpeg/
+      // Fork: the whole extension and type, where upstream took any containing "png" or "jpg" ("b.jpghtml")
+      const allowedExtensions = /^\.(png|jpe?g)$/
+      const allowedTypes = /^image\/(png|jpeg)$/
       const extName = path.extname(profilePicture.name).toLowerCase()
       const oldPfp = req.user.pfp
 
@@ -135,7 +137,7 @@ export default function ({ db, ensurePfp }) {
         !allowedExtensions.test(
           path.extname(profilePicture.name).toLowerCase(),
         ) ||
-        !allowedExtensions.test(profilePicture.mimetype)
+        !allowedTypes.test(profilePicture.mimetype)
       ) {
         req.flash('error', _CC.lang('PROFILE_PFP_UPLOAD_FILE_TYPE'))
         return res.redirect('/profile')

@@ -16,7 +16,7 @@ wishlist/
 ```
 
 ```sh
-git clone <this fork's address> app
+git clone https://github.com/kelno/no-peeking.git app
 ```
 
 Upstream's Christmas Community builds too, but without this fork's changes.

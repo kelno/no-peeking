@@ -10,7 +10,7 @@ The admin looks after the site, on **Admin Settings** in the menu at the top rig
 
 ![A new account and its invitation link](images/admin-new-user.png)
 
-Two people both called "Mamie" need different usernames, such as MamieJo and MamieLou; each can then set "Mamie" as the name the others see.
+Two people can't share a name, neither to log in nor as the name the others see. Give two grandmothers usernames such as GrandmaJo and GrandmaLou.
 
 Later, everyone's page opens from the **Users** table on Admin Settings, with the pencil.
 

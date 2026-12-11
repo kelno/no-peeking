@@ -25,6 +25,8 @@ block title
               
 
 block content
+  //- Fork, after upstream PR #192: one's own list, or any list for an admin when ADMIN_CAN_EDIT_ALL_WISHLISTS is on
+  - const canManage = req.params.user === req.user._id || (req.user.admin && _CC.config.adminCanEditAllWishlists)
   script(type='data/user_id')= req.user._id
   table.table(style='width: fit-content;')
     tbody
@@ -98,7 +100,7 @@ block content
               //-   a. Is suggested by us. Display "pledge/unpledge" and edit + delete
               //-   b. Is not suggested by us. Display "pledge/unpledge"
               //- 3. This is our list. we will only see items added by us. Display all action buttons (move + edit + delete)
-              if (req.params.user !== req.user._id) && item.pledgedBy && (item.pledgedBy !== req.user._id)
+              if !canManage && item.pledgedBy && (item.pledgedBy !== req.user._id)
                 //- Not our list and item is pledged for by somebody else.
                 td(style='text-align: center;')
                   if item.pledgedBy === '_CCUNKNOWN'
@@ -109,8 +111,8 @@ block content
                 td
                   div(style='display: grid; grid-template-columns: repeat(2, auto); width: 100%;')
                     div(style='display: flex; justify-content: flex-start;')
-                      if req.params.user === req.user._id
-                        //- Our list
+                      if canManage
+                        //- Our list, or an admin managing any list
                         //- Move to top
                         form.topForm.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/top/${item.id}`)
                           .field.inline
@@ -155,8 +157,8 @@ block content
                               )
                                 span.icon
                                   i.fas.fa-angle-double-down
-                      if item.addedBy === req.user._id
-                        //- We added this. Show edit/delete
+                      if canManage || item.addedBy === req.user._id
+                        //- Our list, an admin, or we added this. Show edit/delete
                         //- Edit
                         form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`)
                           .field.inline
@@ -164,7 +166,6 @@ block content
                                 button.button.is-text(
                                   type='submit',
                                   style='text-decoration: none;'
-                                  disabled=item.addedBy !== req.user._id
                                 )
                                   span.icon
                                     i.far.fa-edit
@@ -178,7 +179,6 @@ block content
                               button.button.is-text(
                                 type='submit',
                                 style='text-decoration: none;',
-                                disabled=item.addedBy !== req.user._id
                               )
                                 span.icon
                                   i.fas.fa-trash
@@ -196,6 +196,12 @@ block content
                           .field.inline
                             .control.inline
                               input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
+                      else
+                        //- An admin managing someone's list, on an item someone else pledged for
+                        if item.pledgedBy === '_CCUNKNOWN'
+                          span.ugc(style='justify-self: end;')=lang('WISHLIST_PLEDGED_GUEST')
+                        else
+                          span.ugc(style='justify-self: end;')=lang('WISHLIST_PLEDGED', item.pledgedBy)
   else
     each item, index in items
       if req.user._id === item.addedBy || req.params.user !== req.user._id
@@ -253,27 +259,27 @@ block content
                 .field.inline
                   .control.inline
                     input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE_ITEM'))
-            if req.user._id === req.params.user
+            if canManage || req.user._id === item.addedBy
               form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`)
                 .field.inline
                   .control.inline
                     input.inline.button.is-warning(type='submit' value=lang('WISHLIST_DELETE'))
-            if req.user._id === req.params.user || req.user._id === item.addedBy
+            if canManage || req.user._id === item.addedBy
               form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`)
                 .field.inline
                   .control.inline
                     input.inline.button(type='submit', value=lang('WISHLIST_EDIT_ITEM'))
-              if index !== 0 && req.user._id === req.params.user
+              if index !== 0 && canManage
                 form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/up/${item.id}`)
                   .field.inline
                     .control.inline
                       input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_UP'))
-              if index !== items.length - 1 && req.user._id === req.params.user
+              if index !== items.length - 1 && canManage
                 form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/down/${item.id}`)
                   .field.inline
                     .control.inline
                       input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_DOWN'))
-              if index !== items.length - 1 && req.user._id === req.params.user
+              if index !== items.length - 1 && canManage
                 form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/bottom/${item.id}`)
                   .field.inline
                     .control.inline

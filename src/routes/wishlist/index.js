@@ -19,6 +19,10 @@ const totals = (wishlist) => {
   return { unpledged, pledged }
 }
 
+// Fork, after upstream PR #192: who may edit, delete and reorder a list's items, beyond those who added them
+const canManage = (user, listOwner) =>
+  user._id === listOwner || (user.admin && _CC.config.adminCanEditAllWishlists)
+
 export default function (db) {
   const router = express.Router()
 
@@ -152,9 +156,8 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.itemId)
 
-      const isOwnWishlist = req.user._id === wishlist.username
       const addedByUser = item.addedBy === req.user._id
-      if (!isOwnWishlist && !addedByUser) {
+      if (!canManage(req.user, wishlist.username) && !addedByUser) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
@@ -173,7 +176,7 @@ export default function (db) {
     verifyAuth(),
     async (req, res) => {
       try {
-        if (req.user._id !== req.params.user) {
+        if (!canManage(req.user, req.params.user)) {
           throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
         }
 
@@ -216,9 +219,8 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id)
 
-      const isOwnWishlist = req.user._id === req.params.user
       const addedByUser = req.user._id === item.addedBy
-      if (!isOwnWishlist && !addedByUser) {
+      if (!canManage(req.user, req.params.user) && !addedByUser) {
         throw new Error(_CC.lang('NOTE_GUARD'))
       }
 
@@ -237,9 +239,8 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id)
 
-      const isOwnWishlist = req.user._id === req.params.user
       const addedByUser = req.user._id === item.addedBy
-      if (!isOwnWishlist && !addedByUser) {
+      if (!canManage(req.user, req.params.user) && !addedByUser) {
         throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
       }
 

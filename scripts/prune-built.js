@@ -1,6 +1,7 @@
-// Fork: removes the compiled files whose source is gone, since tsc never deletes old output. A deleted module's file
-// stayed in built/, older than every source, and the owner's deploy refuses a built/ older than its sources. The
-// browser's scripts in src/static are served as they are, so their old copies in built/static go too.
+// Fork: removes the compiled files whose source is gone, since tsc never deletes old output: Language.ts offers every
+// file in built/languages, so a deleted language would still be offered, and a deleted module would still be run by
+// whatever imports it by mistake. The browser's scripts in src/static are served as they are, so their old copies in
+// built/static go too.
 import fs from 'node:fs'
 import path from 'node:path'
 

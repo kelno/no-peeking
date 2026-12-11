@@ -25,7 +25,8 @@ const config = {
     login: process.env.CUSTOM_HTML_LOGIN,
   },
   customCSS: process.env.CUSTOM_CSS || null,
-  updateCheck: process.env.UPDATE_CHECK !== 'false',
+  // Fork: off unless asked, since it compares with upstream's version, which this fork follows by hand
+  updateCheck: process.env.UPDATE_CHECK === 'true',
   oidcIssuer: process.env.OIDC_ISSUER || 'https://accounts.google.com',
   oidcAuthorizationURL:
     process.env.OIDC_AUTHORIZATION_URL ||

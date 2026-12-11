@@ -8,3 +8,8 @@ services:
       NODE_ENV: production
     ports:
       - 80:80
+    volumes:
+      - christmas-community-data:/data
+
+volumes:
+  christmas-community-data:

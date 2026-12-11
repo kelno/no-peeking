@@ -200,7 +200,7 @@ The owner's site runs under a path such as `/noel/`, so everything is built from
 
 ## Environment variables
 
-The README's "Configuration" section lists the variables; for those below, this list holds where the two differ. "First value" means the variable is read only the first time the app runs with that option, and from then on the admin settings page sets it (see "Site options"), so a later change to the environment does nothing.
+The install page's [settings](self-hosting.md#settings) list the variables; for those below, this list holds where the two differ. "First value" means the variable is read only the first time the app runs with that option, and from then on the admin settings page sets it (see "Site options"), so a later change to the environment does nothing.
 
 - `SESSION_MAX_AGE`: first value of the login duration, in milliseconds, rounded to whole days, at least one.
 - `MARKDOWN`: first value of the "formatting in notes" option.

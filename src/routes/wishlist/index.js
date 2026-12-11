@@ -116,7 +116,7 @@ export default function (db) {
     res.redirect(`/wishlist/${req.params.user}`)
   }
   router.post('/:user', refuseOwnListWhileActing)
-  router.all('/:user/*', refuseOwnListWhileActing)
+  router.all('/:user/*rest', refuseOwnListWhileActing)
 
   router.post('/:user', verifyAuth(), async (req, res) => {
     try {

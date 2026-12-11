@@ -1,5 +1,3 @@
-import './asyncRouteErrors.js'
-
 import { Strategy as LocalStrategy } from 'passport-local'
 import OpenIDConnectStrategy from 'passport-openidconnect'
 import session from 'express-session'
@@ -8,7 +6,6 @@ import passport from 'passport'
 import express from 'express'
 import path from 'path'
 import fs from 'fs/promises'
-import BodyParser from 'body-parser'
 import CookieParser from 'cookie-parser'
 import { customAlphabet } from 'nanoid'
 
@@ -253,10 +250,12 @@ app.use((_req, res, next) => {
   next()
 })
 
-// Fork: the qs parser that express and body-parser bundle here can be hung by a crafted query (CVE-2022-24999), and no
-// form or link of the app uses nested fields
-app.set('query parser', 'simple')
-app.use(BodyParser.urlencoded({ extended: false }))
+app.use(express.urlencoded())
+// Fork: Express 5 leaves req.body undefined for a post without a body, and the routes read its fields
+app.use((req, _res, next) => {
+  req.body ??= {}
+  next()
+})
 // Fork: express-session gives each new session a copy of this object, so changing it changes how long logins made
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {

@@ -215,3 +215,5 @@ The README's "Configuration" section lists the variables; for those below, this 
 - `BULMASWATCH`, `TABLE`: not read, since the site has one look and the list page is always cards.
 - `CUSTOM_HTML_WISHLISTS`, `CUSTOM_HTML_LOGIN`: not read. The admin page's plain-text messages take their place, and start empty.
 - `DB_EXPOSE_PORT`, `DB_LOG_FILE`: not read, since the app serves no raw database port.
+- `PROXY_SERVER`: a proxy URL through which product lookups fetch the gift's page (`getProductData` in `src/structures/Wishlist.js`), for sites that refuse the server's own address. Unset, lookups go direct.
+- `CUSTOM_CSS`: the name of a stylesheet under `src/static/css/`, linked on every page after the site's own (`src/views/layout.pug`); in a container, the file has to be mounted there.

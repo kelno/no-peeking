@@ -1,40 +1,58 @@
 extends layout.pug
 
+//- Fork: one field under the other in a box, rather than five columns on one line, and the button that fills the
+//- item from its link sits by the link, greyed out when the saved item has no link or the field was changed
+//- (the server reads the saved link, so a new one has to be saved first).
 block content
   a(href='..') <i class="fas fa-arrow-left"></i> #{lang('NOTE_BACK', req.params.user)}
   form(id='refreshform', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/refresh/${req.params.id}`)
-  form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/note/${req.params.id}`)
-    .columns
-      .column
-        .field
-          label.label= lang('NOTE_NAME')
-          .control
-            input.input(name='name', value=item.name)
-      .column
-        .field
-          label.label= lang('NOTE_URL')
-          .control
-            input.input(name='url', value=item.url)
-      .column
-        .field
-          label.label= lang('NOTE_PRICE')
-          .control
-            input.input(name='price', value=item.price)
-      .column
-        .field
-          label.label= lang('NOTE_IMAGE_URL')
-          .control
-            input.input(name='image', value=item.image)
-      .column.is-narrow
-          .field
-            label.label= lang('NOTE_GET_PRODUCT_DATA')
-            input.is-ghost.button(type='submit', value=lang('NOTE_REFRESH_DATA') style='width: 100%;', form='refreshform')
+  form.box(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/note/${req.params.id}`, style='max-width: 40rem; margin-top: 1rem;')
+    .field
+      label.label= lang('NOTE_NAME')
+      .control
+        input.input(name='name', value=item.name)
+    .field
+      label.label= lang('NOTE_URL')
+      .field.has-addons(style='margin-bottom: 0;')
+        .control.is-expanded
+          input.input#noteUrl(name='url', value=item.url, data-saved=item.url || '')
+        .control
+          button.button#noteRefresh(type='submit', form='refreshform', disabled=!item.url)
+            span.icon
+              i.fas.fa-magic
+            span= lang('NOTE_REFRESH_DATA')
+      p.help#noteRefreshHelp(data-saved-help=lang('NOTE_REFRESH_HELP'), data-unsaved-help=lang('NOTE_REFRESH_SAVE_FIRST'))= item.url ? lang('NOTE_REFRESH_HELP') : lang('NOTE_REFRESH_SAVE_FIRST')
+    .field
+      label.label= lang('NOTE_PRICE')
+      .control
+        input.input(name='price', value=item.price)
+    .field
+      label.label= lang('NOTE_IMAGE_URL')
+      .control
+        input.input(name='image', value=item.image)
+      if item.image
+        figure.image(style='width: 96px; margin-top: 0.5rem;')
+          img(src=item.image, alt='', style='max-height: 96px; object-fit: contain;')
     .field
       label.label= lang('NOTE_NOTE')
       .control
         textarea.textarea(
           name='note'
         )= item.note
-    .field.inline
-      .control.inline
+    .field.is-grouped
+      .control
         input.button.is-primary(type='submit' value=lang('NOTE_SAVE_BUTTON'))
+      .control
+        a.button.is-white(href='..')= lang('NOTE_CANCEL')
+  script.
+    // The refresh button fetches from the saved link, so it only works while the field still holds it
+    ;(() => {
+      const url = document.getElementById('noteUrl')
+      const button = document.getElementById('noteRefresh')
+      const help = document.getElementById('noteRefreshHelp')
+      url.addEventListener('input', () => {
+        const usable = url.dataset.saved !== '' && url.value === url.dataset.saved
+        button.disabled = !usable
+        help.textContent = usable ? help.dataset.savedHelp : help.dataset.unsavedHelp
+      })
+    })()

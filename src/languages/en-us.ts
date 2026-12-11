@@ -125,7 +125,11 @@ export const strings = {
   NOTE_NAME: 'Name',
   NOTE_NOTE: 'Note',
   NOTE_PRICE: 'Price',
-  NOTE_REFRESH_DATA: 'Refresh Data',
+  // Fork: the edit page's button that fills the item from its link, and its help
+  NOTE_REFRESH_DATA: 'Fill from link',
+  NOTE_REFRESH_HELP: "Takes the name, price and image from the link's page.",
+  NOTE_REFRESH_SAVE_FIRST: 'Save a link first to fill the item from its page.',
+  NOTE_CANCEL: 'Cancel',
   NOTE_REMOVE_GUARD: 'Invalid user',
   NOTE_REMOVE_MISSING: 'Has no note',
   NOTE_REMOVE_SUCCESS: 'Successfully removed note',

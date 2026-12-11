@@ -136,13 +136,19 @@ export const strings = {
   NOTE_NAME: 'Nom',
   NOTE_NOTE: 'Note',
   NOTE_PRICE: 'Prix',
-  NOTE_REFRESH_DATA: 'Actualiser les données',
+  // Fork: the edit page's button that fills the item from its link, and its help
+  NOTE_REFRESH_DATA: 'Remplir depuis le lien',
+  NOTE_REFRESH_HELP:
+    "Reprend le nom, le prix et l'image depuis la page du lien.",
+  NOTE_REFRESH_SAVE_FIRST:
+    "Enregistrez d'abord un lien pour pouvoir remplir l'article depuis sa page.",
+  NOTE_CANCEL: 'Annuler',
   NOTE_REMOVE_GUARD: 'Utilisateur invalide',
   NOTE_REMOVE_MISSING: "N'a pas de note",
   NOTE_REMOVE_SUCCESS: 'Note supprimée avec succès',
   NOTE_SAVE_BUTTON: "Enregistrer l'article",
   NOTE_SUCCESS: 'Enregistré avec succès!',
-  NOTE_URL: 'URL',
+  NOTE_URL: 'Lien', // Fork: plainer than "URL"
   PROFILE_COAT_SIZE: 'Taille de costume/blazer/manteau',
   PROFILE_DRESS_SIZE: 'Taille de robe',
   PROFILE_HAT_SIZE: 'Taille de chapeau',

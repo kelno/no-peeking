@@ -251,21 +251,64 @@ button.navbar-link {
   }
 }
 
-/* Fork: the language picker at the bottom of each page */
+/* Fork: the language dropdown at the bottom of each page, which opens upwards, since it sits at the page's end */
 .language-picker {
+  display: flex;
+  justify-content: center;
   padding: 1.5rem 1rem 2rem;
   border-top: 1px solid var(--bulma-border);
 }
-.language-picker form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
+.language-menu {
+  position: relative;
 }
-.language-picker-label {
-  display: inline-flex;
+.language-menu summary {
+  list-style: none;
+  gap: 0.4rem;
+}
+.language-menu summary::-webkit-details-marker {
+  display: none;
+}
+.language-flag {
+  width: 20px;
+  height: 14px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--bulma-border);
+}
+.language-menu-list {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  min-width: 14rem;
+  padding: 0.4rem;
+}
+.language-picker .language-menu-list ul {
+  margin: 0;
+  list-style: none;
+}
+.language-choice {
+  display: flex;
   align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: var(--bulma-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.language-choice:hover,
+.language-choice:focus-visible {
+  background: var(--bulma-background);
+}
+.language-choice[aria-current='true'] {
+  font-weight: 700;
+  color: var(--bulma-link);
 }
 
 /* Fork: the bar an admin acting as someone sees on every page */

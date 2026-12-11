@@ -1,27 +1,38 @@
 //- Fork: each visitor may choose the site's language; by default the browser's decides (Language.ts, routes/language).
-//- One button per choice, which applies it at once: a menu that applied on change would send a keyboard user away on
-//- the first arrow press.
+//- A dropdown (details/summary, so it opens without a script) whose choices are buttons that apply at once: a select
+//- that applied on change would send a keyboard user away on the first arrow press. Flags by language, not country,
+//- so English has the British one (static/img/flags); a language without a flag file shows none.
+- const flags = { en: 'gb', fr: 'fr' }
+mixin flag(code)
+  - const flag = flags[code.split('-')[0]]
+  if flag
+    img.language-flag(src=`${_CC.config.base}img/flags/${flag}.svg`, alt='', width='20', height='14')
 footer.language-picker
-  form(method='POST', action=`${_CC.config.base}language`, role='group', aria-labelledby='languagePickerLabel')
-    input(type='hidden', name='back', value=req.originalUrl)
-    span#languagePickerLabel.language-picker-label
-      span.icon
-        i.fas.fa-globe(aria-hidden='true')
-      span= lang('LANGUAGE_LABEL')
-    button.button.is-small(
-      type='submit',
-      name='language',
-      value='',
-      class=chosenLanguage ? '' : 'is-link',
-      aria-current=chosenLanguage ? false : 'true'
-    )= lang('LANGUAGE_AUTOMATIC')
-    each choice in languageChoices
-      - const current = chosenLanguage === choice.code
-      button.button.is-small(
-        type='submit',
-        name='language',
-        value=choice.code,
-        lang=choice.code.split('-')[0],
-        class=current ? 'is-link' : '',
-        aria-current=current ? 'true' : false
-      )= choice.name
+  details.language-menu
+    - const current = languageChoices.find((choice) => choice.code === language)
+    summary.button.is-small
+      span.is-sr-only= lang('LANGUAGE_LABEL')
+      +flag(language)
+      span= current ? current.name : language
+      span.icon.is-small
+        i.fas.fa-chevron-down(aria-hidden='true')
+    form.language-menu-list.box(method='POST', action=`${_CC.config.base}language`)
+      input(type='hidden', name='back', value=req.originalUrl)
+      ul(role='list')
+        li
+          button.language-choice(type='submit', name='language', value='', aria-current=chosenLanguage ? false : 'true')
+            span.icon.is-small
+              i.fas.fa-globe(aria-hidden='true')
+            span= lang('LANGUAGE_AUTOMATIC')
+        each choice in languageChoices
+          li
+            button.language-choice(
+              type='submit',
+              name='language',
+              value=choice.code,
+              lang=choice.code.split('-')[0],
+              aria-current=chosenLanguage === choice.code ? 'true' : false
+            )
+              +flag(choice.code)
+              span= choice.name
+  script(src=`${_CC.config.base}js/languageMenu.js`)

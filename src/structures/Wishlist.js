@@ -299,28 +299,28 @@ export class Wishlist {
   }
 
   async refreshItemData(id, editor) {
-    const item = await this.get(id)
-    const before = Object.fromEntries(
-      CHANGE_KEYS.map((key) => [key, item[key]]),
-    )
-
-    if (!item.url) {
+    const { url } = await this.get(id)
+    if (!url) {
       throw new Error(_CC.lang('WISHLIST_REFRESH_NO_URL'))
     }
 
     let productData
     try {
-      productData = await getProductData(item.url, _CC.config.proxyServer)
+      productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
-      console.log(
-        'Product lookup failed:',
-        JSON.stringify(`${item.url}`),
-        `${err}`,
-      )
+      console.log('Product lookup failed:', JSON.stringify(`${url}`), `${err}`)
       throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'))
     }
     if (!productData) return // short-circuit when there's no data
 
+    // Fork: the item as the list is now, since the lookup takes seconds and someone opening the list meanwhile
+    // replaces the cached document, so changes to the item read before it were saved nowhere. A link changed
+    // meanwhile wins over this lookup.
+    const item = await this.get(id)
+    if (item.url !== url) return
+    const before = Object.fromEntries(
+      CHANGE_KEYS.map((key) => [key, item[key]]),
+    )
     for (const key of ['name', 'price', 'image']) {
       if (productData[key]) item[key] = productData[key]
     }

@@ -10,7 +10,7 @@ block content
   .columns
     .column
       if user.signupToken
-        - const signupLink = `${_CC.config.base}confirm-account/${user.signupToken}`
+        - const signupLink = `${_CC.config.rootUrl}confirm-account/${user.signupToken}`
         .box(style='overflow: hidden;')
           .columns(style='margin-bottom: 0;')
             .column.is-narrow(style='padding-bottom: 0;')
@@ -73,7 +73,7 @@ block content
                     input.input.button.is-warning(type='submit', value=lang('ADMIN_USER_EDIT_IMPERSONATE_BUTTON', user._id), style='margin-top: 1em;')
       h2(style='margin-bottom: 1em;')= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HEADER')
       if user.pwToken
-        - const resetLink = `${_CC.config.base}resetpw/${user.pwToken}`
+        - const resetLink = `${_CC.config.rootUrl}resetpw/${user.pwToken}`
         p= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK')
           if user.pwExpiry > new Date().getTime()
             span= lang('ADMIN_USER_EDIT_RESET_PASSWORD_HASLINK_EXPIRY_FUTURE', _CC.moment(user.pwExpiry).fromNow())

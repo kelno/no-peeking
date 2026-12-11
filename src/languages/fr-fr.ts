@@ -205,6 +205,16 @@ export const strings = {
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">Ce message n'est visible que par les administrateurs</span>`,
   WISHLIST_ADD: "Ajouter un article à la liste d'envies",
+  // Fork: the add form's section, and the button an admin uses on a list they manage
+  WISHLIST_ADD_SECTION_OWN: 'Ajouter une envie',
+  WISHLIST_ADD_SECTION_OTHER: (user) => `Proposer un cadeau pour ${user}`,
+  WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
+    `« Je l'offre » le réserve pour vous, « Suggérer un cadeau » le laisse libre pour les autres. ${user} ne le verra pas.`,
+  WISHLIST_ADD_SECTION_MANAGE: (user) => `Ajouter un cadeau pour ${user}`,
+  WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
+    `« Ajouter à sa liste » en fait une envie de ${user}, que ${user} voit. Avec les deux autres boutons, ${user} ne le verra pas.`,
+  WISHLIST_ADD_AS_OWNER: 'Ajouter à sa liste',
+  WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Ajouté à la liste de ${user}.`,
   WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Ajouté par: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',

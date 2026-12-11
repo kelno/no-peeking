@@ -285,18 +285,25 @@ block content
   //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
   style.
     @keyframes add-form-flash {
-      from { background-color: rgba(0, 209, 178, 0.35); }
-      to { background-color: transparent; }
-    }
-    #addWishlistItem {
-      border-radius: 6px;
-      padding: 0.75rem;
-      margin: -0.75rem;
+      from { box-shadow: 0 0 0 6px rgba(0, 209, 178, 0.6); }
+      to { box-shadow: 0 0 0 0 rgba(0, 209, 178, 0); }
     }
     #addWishlistItem.flash {
       animation: add-form-flash 1.2s ease-out;
     }
-  form(method='POST')#addWishlistItem
+    #addWishlistItem {
+      margin-top: 2rem;
+    }
+  //- Fork: the form is a section of its own, titled by whose list it is, and says who will see the gift
+  form.box(method='POST')#addWishlistItem
+    if req.user._id === req.params.user
+      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
+    else if canManage
+      h2.title.is-5= lang('WISHLIST_ADD_SECTION_MANAGE', req.params.user)
+      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_MANAGE_HELP', req.params.user)
+    else
+      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', req.params.user)
+      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', req.params.user)
     .field
       label.label!=lang('WISHLIST_URL_LABEL')
       .control.has-icons-left
@@ -314,7 +321,11 @@ block content
           name='note',
           placeholder=lang('WISHLIST_OPTIONAL')
         )
-    .field.is-grouped
+    .field.is-grouped.is-grouped-multiline
+      //- Fork: an admin managing someone else's list adds the gift as that person's own wish, unreserved; first, so Enter does that
+      if canManage && req.user._id !== req.params.user
+        .control
+          input.button.is-primary(type='submit', value=lang('WISHLIST_ADD_AS_OWNER'), name='asOwner')
       .control
         input.button(type='submit' value=(req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')))
       if req.user._id !== req.params.user

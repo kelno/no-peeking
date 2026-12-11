@@ -194,6 +194,16 @@ export const strings = {
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">This message is only visible to admins</span>`,
   WISHLIST_ADD: 'Add item to wishlist',
+  // Fork: the add form's section, and the button an admin uses on a list they manage
+  WISHLIST_ADD_SECTION_OWN: 'Add a wish',
+  WISHLIST_ADD_SECTION_OTHER: (user) => `Suggest a gift for ${user}`,
+  WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
+    `"Pledge item" reserves it for you, "Suggest item" leaves it free for others. ${user} won't see it.`,
+  WISHLIST_ADD_SECTION_MANAGE: (user) => `Add a gift for ${user}`,
+  WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
+    `"Add to their list" makes it one of ${user}'s own wishes, which ${user} sees. With the other two buttons, ${user} won't see it.`,
+  WISHLIST_ADD_AS_OWNER: 'Add to their list',
+  WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Added to ${user}'s wishlist.`,
   WISHLIST_ADD_NEW: 'Add item',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Added by: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Guest User',

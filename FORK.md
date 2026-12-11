@@ -49,6 +49,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **Removing a user removes all their gifts** (`src/routes/adminSettings/index.js`): upstream walked a list while removing from it, so the gift after each removed one stayed, sometimes as a reservation nobody could cancel that still counted on the home page. Found by the docs session.
 - **The admin's users table counts each person's own wishes** (`src/views/adminSettings.pug`): it counted every gift on the list, so an admin's own row grew when someone suggested a gift for them. It now counts what the person added, as the home page does. Found by the docs session.
 - **Adding a gift on someone's list says whether it's reserved** (`src/routes/wishlist/index.js`, `WISHLIST_PLEDGED_ITEM_FOR_USER` and `WISHLIST_SUGGESTED_ITEM_FOR_USER`): upstream gave one message for both buttons, so a suggestion was announced as reserved in English and a reservation as « proposé » in French. Found by the docs session.
+- **Logging in before using one's invite says so** (`src/index.ts`, `LOGIN_NO_PASSWORD_YET`): such an account has no password, and the login failed on it with no message; it now says to open the link one was sent. Found by the docs session.
 
 ## Not differences
 

@@ -64,6 +64,12 @@ passport.use(
     username = username.trim()
     db.get(username)
       .then((doc: any) => {
+        // Fork: an account whose invite wasn't used yet has no password, and bcrypt failed on it without a word
+        if (!doc.password) {
+          return done(null, false, {
+            message: _CC.lang('LOGIN_NO_PASSWORD_YET'),
+          })
+        }
         bcrypt.compare(password, doc.password, (err, correct) => {
           if (err) return done(err)
           if (!correct)

@@ -148,6 +148,8 @@ export const strings = {
   LOGIN_USERNAME: "Nom d'utilisateur",
   LOGIN_INCORRECT_USERNAME: 'Nom d’utilisateur incorrect',
   LOGIN_INCORRECT_PASSWORD: 'Mot de passe incorrect',
+  LOGIN_NO_PASSWORD_YET:
+    "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.", // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Utilisateur inconnu',
   LOGIN_SSO_LINK_SUCCESS: 'Compte associé avec succès',
   LOGIN_SSO_LINK_FAILURE: 'Impossible d’associer le compte',

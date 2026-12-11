@@ -136,6 +136,8 @@ export const strings = {
   LOGIN_USERNAME: 'Username',
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
+  LOGIN_NO_PASSWORD_YET:
+    'This account has no password yet: open the link you were sent to choose one.', // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',
   LOGIN_SSO_LINK_SUCCESS: 'Successfully linked account',
   LOGIN_SSO_LINK_FAILURE: 'Unable to link account',

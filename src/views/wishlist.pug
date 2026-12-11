@@ -173,7 +173,7 @@ block content
   //- from the person they act as, who'd then see a reservation they never made
   unless ownListWhileActing
     form.box(method='POST')#addWishlistItem
-      if req.user._id === req.params.user
+      if ownList
         h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
       else
         h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
@@ -198,7 +198,7 @@ block content
       .field.is-grouped.is-grouped-multiline
         //- Fork: buttons rather than inputs, so a long label wraps on a phone with large text
         .control
-          button.button.wish-wrap(type='submit')= req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')
+          button.button.wish-wrap(type='submit')= ownList ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')
         if req.user._id !== req.params.user
           .control
             button.button.wish-wrap(type='submit', name='suggest', value='1')= lang('WISHLIST_SUGGEST')

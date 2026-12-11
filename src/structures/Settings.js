@@ -23,9 +23,10 @@ export function initialValuesFromConfig(config) {
   }
 }
 
-export const SESSION_DAY = DAY
-
-const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
+// How long a login lasts, in milliseconds
+export function sessionMaxAgeMs(settings) {
+  return settings.get('sessionMaxAgeDays') * DAY
+}
 
 export class Settings {
   constructor(db, initialValues) {
@@ -49,7 +50,7 @@ export class Settings {
     const values = {}
     let missing = false
     for (const key of Object.keys(this.initialValues)) {
-      if (has(stored, key)) {
+      if (Object.hasOwn(stored, key)) {
         values[key] = stored[key]
       } else {
         values[key] = this.initialValues[key]
@@ -71,7 +72,7 @@ export class Settings {
   async update(changes) {
     const values = { ...this.values }
     for (const key of Object.keys(this.initialValues)) {
-      if (has(changes, key)) values[key] = changes[key]
+      if (Object.hasOwn(changes, key)) values[key] = changes[key]
     }
     await this.save(values)
   }

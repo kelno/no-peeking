@@ -21,7 +21,7 @@ import PouchDB from './PouchDB.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
-import { SESSION_DAY } from './structures/Settings.js'
+import { sessionMaxAgeMs } from './structures/Settings.js'
 import { SessionStore, markAuthChange } from './sessionStore.js'
 import { cleanName, nameKey } from './structures/DisplayNames.js'
 import { IMPERSONATED_BY } from './impersonation.js'
@@ -265,12 +265,12 @@ app.use(BodyParser.urlencoded({ extended: false }))
 // Fork: express-session gives each new session a copy of this object, so changing it changes how long logins made
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {
-  maxAge: _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY,
+  maxAge: sessionMaxAgeMs(_CC.settings),
   // Fork: no form of the app carries a token, so the browser must not send the login with another site's posts
   sameSite: 'lax' as const,
 }
 _CC.settings.onChange(() => {
-  sessionCookie.maxAge = _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY
+  sessionCookie.maxAge = sessionMaxAgeMs(_CC.settings)
 })
 // Fork: the store keeps a request that ends late from undoing a login or logout, or the cookie's options (sessionStore.js)
 const sessionStore = new SessionStore(new PouchDB('sessions'))

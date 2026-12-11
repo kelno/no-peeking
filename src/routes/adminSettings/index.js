@@ -4,6 +4,7 @@ import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
 import { isMisleadingName } from '../../structures/DisplayNames.js'
 import { errorText } from '../../utils/errorText.js'
+import { changeEveryUser } from '../../utils/changeEveryUser.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -197,9 +198,7 @@ export default function ({ db, ensurePfp }) {
     try {
       await db.put(userDoc)
       try {
-        const usersBulk = []
-        const users = (await db.allDocs({ include_docs: true })).rows
-        for (const { doc: user } of users) {
+        await changeEveryUser(db, (user) => {
           for (const item of user.wishlist) {
             if (item.pledgedBy === oldName) item.pledgedBy = newName
             if (item.addedBy === oldName) item.addedBy = newName
@@ -208,10 +207,7 @@ export default function ({ db, ensurePfp }) {
           for (const note of user.removedReservations ?? []) {
             if (note.list === oldName) note.list = newName
           }
-          usersBulk.push(user)
-        }
-
-        await db.bulkDocs(usersBulk)
+        })
         await db.remove(await db.get(oldName))
 
         await _CC.wishlistManager.clearCache()
@@ -393,15 +389,11 @@ export default function ({ db, ensurePfp }) {
   router.post('/clear-wishlists', verifyAuth(), async (req, res) => {
     if (!req.user.admin) return res.redirect('/')
 
-    const usersBulk = []
-    const { rows: users } = await db.allDocs({ include_docs: true })
-    for (const { doc: user } of users) {
+    await changeEveryUser(db, (user) => {
       user.wishlist = []
       // Fork: and the season's notes about removed gifts (Wishlist.remove), which would show next season
       delete user.removedReservations
-      usersBulk.push(user)
-    }
-    await db.bulkDocs(usersBulk)
+    })
 
     await _CC.wishlistManager.clearCache()
 

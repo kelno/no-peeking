@@ -167,23 +167,6 @@ block content
               button.button.wish-icon-button(type='submit', title=lang('WISHLIST_DELETE'), aria-label=`${lang('WISHLIST_DELETE')} – ${itemLabel}`)
                 span.icon
                   i.fas.fa-trash(aria-hidden='true')
-  //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
-  style.
-    @keyframes add-form-flash {
-      from { box-shadow: 0 0 0 6px hsla(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-l), 0.6); }
-      to { box-shadow: 0 0 0 0 hsla(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-l), 0); }
-    }
-    #addWishlistItem.flash {
-      animation: add-form-flash 1.2s ease-out;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #addWishlistItem.flash {
-        animation: none;
-      }
-    }
-    #addWishlistItem {
-      margin-top: 2rem;
-    }
   //- Fork: the form is a section of its own, titled by whose list it is, and says who will see the gift
   //- Fork: not while an admin acts as someone and looks at their own real list: what they added there would be a gift
   //- from the person they act as, who'd then see a reservation they never made

@@ -16,69 +16,8 @@
   margin-left: 0 !important;
 }
 
-.overflowWrap {
-  overflow-wrap: break-word;
-}
-
 ul.noStyle li {
   list-style-type: none;
-}
-
-/* This is mostly stolen from Buefy */
-@media screen and (max-width: 768px) {
-  .table.has-mobile-cards thead {
-    display: none;
-  }
-  .table.has-mobile-cards tfoot th {
-    border: 0;
-    display: inherit;
-  }
-  .table.has-mobile-cards tr {
-    box-shadow:
-      0 2px 3px hsla(0, 0%, 4%, 0.1),
-      0 0 0 1px hsla(0, 0%, 4%, 0.1);
-    max-width: 100%;
-    position: relative;
-    display: block;
-  }
-  .table.has-mobile-cards tr td {
-    border: 0;
-    display: inherit;
-  }
-  .table.has-mobile-cards tr td:last-child {
-    border-bottom: 0;
-  }
-  .table.has-mobile-cards tr:not(:last-child) {
-    margin-bottom: 1rem;
-  }
-  .table.has-mobile-cards tr:not([class*='is-']) {
-    background: inherit;
-  }
-  .table.has-mobile-cards tr:not([class*='is-']):hover {
-    background-color: inherit;
-  }
-  .table.has-mobile-cards tr.detail {
-    margin-top: -1rem;
-  }
-  .table.has-mobile-cards tr:not(.detail):not(.is-empty):not(.table-footer) td {
-    display: -ms-flexbox;
-    display: flex;
-    width: auto;
-    -ms-flex-pack: end;
-    justify-content: flex-end;
-    text-align: right;
-    border-bottom: 1px solid var(--bulma-border-weak); /* Fork: follows dark mode */
-  }
-  .table.has-mobile-cards
-    tr:not(.detail):not(.is-empty):not(.table-footer)
-    td:before {
-    content: attr(data-label);
-    font-weight: 600;
-    margin-right: auto;
-    padding-right: 0.5em;
-    text-align: left;
-    word-break: keep-all;
-  }
 }
 
 .ugc {
@@ -379,11 +318,6 @@ button.navbar-link {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.wish-name {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 0.25rem !important;
-}
 .wish-link-icon {
   margin-left: 0.35rem;
   font-size: 0.75rem;
@@ -463,10 +397,29 @@ button.navbar-link {
   background-color: var(--bulma-background);
   border: 1px solid var(--wish-card-border);
 }
-/* The home page's names */
+/* The home page's cards */
+.wishlist-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--bulma-text);
+}
+.wishlist-card-body {
+  flex-grow: 1;
+}
 .wishlist-card-name {
   color: var(--bulma-text-strong);
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.wishlist-card .tags {
+  margin-bottom: 0;
+}
+.wishlist-card .tag {
+  min-width: 8.5em;
+  justify-content: flex-start;
+  margin-bottom: 0;
 }
 /* Link colours with enough contrast on both page backgrounds (axe, WCAG AA) */
 :root {
@@ -486,4 +439,37 @@ p a {
 /* The admin's messages on the home and login pages, as written */
 .site-message {
   white-space: pre-line;
+}
+/* The list page's add form, a section of its own, and the flash the phone button gives it when it scrolls there
+   (wishlist.js) */
+#addWishlistItem {
+  margin-top: 2rem;
+}
+@keyframes add-form-flash {
+  from {
+    box-shadow: 0 0 0 6px
+      hsla(
+        var(--bulma-primary-h),
+        var(--bulma-primary-s),
+        var(--bulma-primary-l),
+        0.6
+      );
+  }
+  to {
+    box-shadow: 0 0 0 0
+      hsla(
+        var(--bulma-primary-h),
+        var(--bulma-primary-s),
+        var(--bulma-primary-l),
+        0
+      );
+  }
+}
+#addWishlistItem.flash {
+  animation: add-form-flash 1.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #addWishlistItem.flash {
+    animation: none;
+  }
 }

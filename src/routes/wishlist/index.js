@@ -33,9 +33,20 @@ export default function (db) {
         if (row.doc.admin) return res.redirect(`/wishlist/${row.doc._id}`)
       }
     }
+    // Fork: in alphabetical order of the names shown, in the page's language, ignoring capitals and accents
+    // (upstream: the database's order of usernames, where capitals come before lowercase)
+    const collator = new Intl.Collator(res.locals.language, {
+      sensitivity: 'base',
+      numeric: true,
+    })
+    const name = (row) => _CC.displayNames.get(row.id)
+    const users = docs.rows.toSorted(
+      (a, b) =>
+        collator.compare(name(a), name(b)) || collator.compare(a.id, b.id),
+    )
     res.render('wishlists', {
       title: _CC.lang('WISHLISTS_TITLE'),
-      users: docs.rows,
+      users,
       totals,
     })
   })

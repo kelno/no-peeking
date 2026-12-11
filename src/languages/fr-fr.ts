@@ -48,6 +48,9 @@ export const strings = {
     "Un nom d'utilisateur ne peut pas commencer par « _ ».", // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     "Échec de la suppression : l'utilisateur est un administrateur.",
+  // Fork: a removal stopped by an error (routes/adminSettings)
+  ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name, error) =>
+    `La suppression de ${name} s'est arrêtée en route (${error}). Une partie de ses cadeaux et réservations sont déjà retirés. Supprimez ${name} encore une fois pour la terminer.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>
     `Utilisateur supprimé avec succès ${name}`,
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_NOT_ADMIN:

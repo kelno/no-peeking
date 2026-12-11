@@ -316,6 +316,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/remove/:userToRemove', verifyAuth(), async (req, res) => {
+    let walking = false
     try {
       if (!req.user.admin) return res.redirect('/')
 
@@ -328,6 +329,7 @@ export default function ({ db, ensurePfp }) {
         return res.redirect('/admin-settings')
       }
       const { rows } = await db.allDocs()
+      walking = true
       for (const row of rows) {
         if (row.id === userToRemove._id) continue
         const wishlist = await _CC.wishlistManager.get(row.id)
@@ -365,7 +367,18 @@ export default function ({ db, ensurePfp }) {
         ),
       )
     } catch (error) {
-      req.flash('error', `${error}`)
+      // Fork: a walk stopped halfway has already cancelled some of the account's gifts and reservations, so say so,
+      // and that running it again finishes it
+      req.flash(
+        'error',
+        walking
+          ? _CC.lang(
+              'ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED',
+              _CC.displayNames.get(req.params.userToRemove),
+              `${error}`.replace(/^Error: /, ''),
+            )
+          : `${error}`,
+      )
     }
 
     res.redirect('/admin-settings')

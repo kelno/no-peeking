@@ -46,6 +46,9 @@ export const strings = {
     'A username can\'t start with "_".', // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     'Failed to remove: user is admin.',
+  // Fork: a removal stopped by an error (routes/adminSettings)
+  ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name, error) =>
+    `Removing ${name} stopped partway (${error}). Some of their gifts and reservations are already gone. Remove ${name} again to finish.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>
     `Successfully removed user ${name}`,
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_NOT_ADMIN: 'user is not an admin',

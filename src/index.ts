@@ -211,7 +211,8 @@ app.use(
   session({
     secret: config.secret,
     resave: false,
-    saveUninitialized: true,
+    // Fork: no stored session for visitors who never log in, which the store never deletes
+    saveUninitialized: false,
     store: new PouchSession(new PouchDB('sessions')),
     cookie: {
       maxAge: config.sessionMaxAge,
@@ -231,6 +232,16 @@ app.use((req, res, next) => {
   next()
 })
 app.use(flash())
+// Fork: reading the messages when there are none no longer writes an empty set into the session, which every page
+// does, and which stored a session for every visitor
+app.use((req, _res, next) => {
+  const readOrQueue = req.flash
+  req.flash = function (...args) {
+    if (args.length < 2 && !this.session.flash) return args.length ? [] : {}
+    return readOrQueue.apply(this, args)
+  }
+  next()
+})
 app.use(passport.initialize())
 app.use(passport.session())
 

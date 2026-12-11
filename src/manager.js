@@ -17,9 +17,20 @@ async function updateGPD() {
 }
 
 let cc = null
+// Fork: an app that stops within its first seconds won't start by retrying (a locked database, a bad setting), so the
+// manager stops too, and systemd or Docker see the failure, rather than restarting it in a tight loop forever
+const QUICK_EXIT_MS = 10 * 1000
+
 function spawnCC() {
+  const started = Date.now()
   cc = spawn('node', ['built/index.js'], { env: process.env })
-  cc.on('exit', spawnCC)
+  cc.on('exit', (code) => {
+    if (Date.now() - started < QUICK_EXIT_MS) {
+      console.error(`Christmas Community stopped while starting (code ${code})`)
+      process.exit(code || 1)
+    }
+    spawnCC()
+  })
   cc.stdout.pipe(process.stdout)
   cc.stderr.pipe(process.stderr)
 }

@@ -193,6 +193,17 @@ export const strings = {
   PROFILE_SAVE_PFP_DISABLED: 'Les photos de profil sont désactivées.',
   PROFILE_SAVE_PFP_SUCCESS: 'Photo de profil enregistrée !',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Changer le mot de passe',
+  // Fork: display names
+  PROFILE_DISPLAY_NAME_HEADER: 'Votre nom',
+  PROFILE_DISPLAY_NAME_LABEL: 'Nom affiché',
+  PROFILE_DISPLAY_NAME_HELP: (username) =>
+    `Le nom que les autres voient. Vide, c'est « ${username} » qui s'affiche. Vous vous connectez toujours avec « ${username} ».`,
+  PROFILE_DISPLAY_NAME_SAVE: 'Enregistrer',
+  PROFILE_DISPLAY_NAME_SUCCESS: 'Nom enregistré',
+  PROFILE_DISPLAY_NAME_TAKEN: (name) =>
+    `« ${name} » est déjà le nom de quelqu'un d'autre.`,
+  PROFILE_DISPLAY_NAME_TOO_LONG: (max) =>
+    `Le nom fait au plus ${max} caractères.`,
   PROFILE_SECURITY: 'Sécurité',
   PROFILE_SECURITY_LINK_OIDC: `Compte ${_CC.config.oidcProviderName} associé`,
   PROFILE_SECURITY_UNLINK_OIDC: `Compte ${_CC.config.oidcProviderName} dissocié`,

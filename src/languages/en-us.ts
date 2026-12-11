@@ -174,6 +174,17 @@ export const strings = {
   PROFILE_SAVE_PFP_DISABLED: 'Profile pictures are disabled.',
   PROFILE_SAVE_PFP_SUCCESS: 'Saved profile picture!',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Change Password',
+  // Fork: display names
+  PROFILE_DISPLAY_NAME_HEADER: 'Your name',
+  PROFILE_DISPLAY_NAME_LABEL: 'Display name',
+  PROFILE_DISPLAY_NAME_HELP: (username) =>
+    `The name others see. When empty, "${username}" shows. You still log in with "${username}".`,
+  PROFILE_DISPLAY_NAME_SAVE: 'Save',
+  PROFILE_DISPLAY_NAME_SUCCESS: 'Name saved',
+  PROFILE_DISPLAY_NAME_TAKEN: (name) =>
+    `"${name}" is already someone else's name.`,
+  PROFILE_DISPLAY_NAME_TOO_LONG: (max) =>
+    `A name has at most ${max} characters.`,
   PROFILE_SECURITY: 'Security',
   PROFILE_SECURITY_LINK_OIDC: `Link ${_CC.config.oidcProviderName} account`,
   PROFILE_SECURITY_UNLINK_OIDC: `Unlink ${_CC.config.oidcProviderName} account`,

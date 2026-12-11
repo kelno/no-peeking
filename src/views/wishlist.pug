@@ -83,14 +83,14 @@ block content
                 else if item.pledgedBy === '_CCUNKNOWN'
                   span= lang('WISHLIST_PLEDGED_GUEST')
                 else
-                  span= lang('WISHLIST_PLEDGED', item.pledgedBy)
+                  span= lang('WISHLIST_PLEDGED', displayName(item.pledgedBy))
             if item.price
               span.tag
                 span.icon.is-small
                   i.fas.fa-tag
                 span.ugc= item.price
             if item.addedBy !== req.params.user
-              span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
+              span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', displayName(item.addedBy))
         .wish-actions
           //- Fork: a linked name looked like plain bold text, so the link also gets a button
           if link
@@ -129,11 +129,11 @@ block content
     if req.user._id === req.params.user
       h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
     else if canManage
-      h2.title.is-5= lang('WISHLIST_ADD_SECTION_MANAGE', req.params.user)
-      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_MANAGE_HELP', req.params.user)
+      h2.title.is-5= lang('WISHLIST_ADD_SECTION_MANAGE', displayName(req.params.user))
+      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_MANAGE_HELP', displayName(req.params.user))
     else
-      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', req.params.user)
-      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', req.params.user)
+      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
+      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', displayName(req.params.user))
     .field
       label.label!=lang('WISHLIST_URL_LABEL')
       .control.has-icons-left
@@ -165,7 +165,7 @@ block content
   script(src=`${_CC.config.base}js/wishlist.js`)
 
 block print
-  h1 #{req.params.user}'s Wishlist
+  h1 #{displayName(req.params.user)}'s Wishlist
   .print-gifts
     each item, index in items.filter(item => item.addedBy === req.params.user)
       .print-gift(style='page-break-inside: avoid;')

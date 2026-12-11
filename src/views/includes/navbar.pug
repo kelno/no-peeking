@@ -32,7 +32,7 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation')
             a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')
         else
           .navbar-item.has-dropdown.is-hoverable
-            a.navbar-link= req.user._id
+            a.navbar-link= displayName(req.user._id)
             .navbar-dropdown.is-right
               +navBarLink(`${_CC.config.base}wishlist/${req.user._id}`, lang('NAVBAR_WISHLIST'))
               +navBarLink(`${_CC.config.base}profile`, lang('NAVBAR_PROFILE'))

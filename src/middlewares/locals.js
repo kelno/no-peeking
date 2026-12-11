@@ -4,5 +4,7 @@ export default function (req, res, next) {
   res.locals.config = config
   res.locals.req = req
   res.locals.lang = _CC.lang
+  // Fork: the name to show for an account (structures/DisplayNames.js)
+  res.locals.displayName = (username) => _CC.displayNames.get(username)
   next()
 }

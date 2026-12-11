@@ -5,6 +5,8 @@ import express from 'express'
 import path from 'path'
 import fs from 'fs'
 
+import { DISPLAY_NAME_MAX_LENGTH } from '../../structures/DisplayNames.js'
+
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
 
@@ -14,7 +16,37 @@ export default function ({ db, ensurePfp }) {
       title: _CC.lang('PROFILE_TITLE', req.user._id),
       // Fork: the sizes fields only when the admin's option is on
       showSharedInfo: _CC.settings.get('showSharedInfo'),
+      DISPLAY_NAME_MAX_LENGTH,
     })
+  })
+
+  // Fork: one's display name; empty shows the username again
+  router.post('/display-name', verifyAuth(), async (req, res) => {
+    try {
+      const name = String(req.body.displayName ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+      if (name.length > DISPLAY_NAME_MAX_LENGTH) {
+        throw new Error(
+          _CC.lang('PROFILE_DISPLAY_NAME_TOO_LONG', DISPLAY_NAME_MAX_LENGTH),
+        )
+      }
+      const { rows } = await db.allDocs()
+      const usernames = rows.map((row) => row.id)
+      if (name && _CC.displayNames.isTaken(name, req.user._id, usernames)) {
+        throw new Error(_CC.lang('PROFILE_DISPLAY_NAME_TAKEN', name))
+      }
+      // Through the list's cached document, so the list's next save doesn't conflict
+      const wishlist = await _CC.wishlistManager.get(req.user._id)
+      await wishlist.fetch()
+      if (name && name !== req.user._id) wishlist.doc.displayName = name
+      else delete wishlist.doc.displayName
+      await wishlist.save()
+      req.flash('success', _CC.lang('PROFILE_DISPLAY_NAME_SUCCESS'))
+    } catch (error) {
+      req.flash('error', `${error.message ?? error}`)
+    }
+    res.redirect('/profile')
   })
 
   const INFO_KEYS = [

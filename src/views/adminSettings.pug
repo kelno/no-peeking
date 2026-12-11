@@ -11,7 +11,8 @@ block content
     tbody 
       each user in users
         tr(id=user.id)
-          td=user.id
+          //- Fork: the display name after the username, when there is one
+          td= user.doc.displayName ? `${user.id} (${user.doc.displayName})` : user.id
           td=user.doc.admin ? lang('YES') : lang('NO')
           td=Object.keys(user.doc.wishlist).length
           td

@@ -76,8 +76,11 @@ export default function (db) {
         }
 
         res.render('wishlist', {
-          title: _CC.lang('WISHLIST_TITLE', wishlist.username),
-          name: wishlist.username,
+          title: _CC.lang(
+            'WISHLIST_TITLE',
+            _CC.displayNames.get(wishlist.username),
+          ),
+          name: _CC.displayNames.get(wishlist.username),
           items,
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),

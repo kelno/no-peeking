@@ -12,7 +12,7 @@ mixin wishlistCard(id, pfp)
         figure.image.is-48x48
           img.is-rounded(src=_CC.getUrlForPfp(pfp), style='object-fit: cover; height: 100%;')
       .wishlist-card-body
-        p.wishlist-card-name= id
+        p.wishlist-card-name= displayName(id)
         .tags
           block
       span.icon.has-text-grey

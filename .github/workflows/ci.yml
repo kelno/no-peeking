@@ -14,13 +14,17 @@ on:
 permissions:
   contents: read
 
-# One run at a time per branch or tag, so that an older run finishing late can't move a tag back
+# One run at a time per branch or tag, so that an older run finishing late can't move `latest` or a version tag back. A
+# commit pushed on two branches gets its `sha-` tag from both runs, each naming its own build of that commit; the deploy
+# pins a digest, so what it runs doesn't move with the tag.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
-  # The image's Node, also the checks' (the Dockerfile's NODE_IMAGE default is the same version, for local builds)
+  # The image's base, pinned by digest (the Dockerfile's NODE_IMAGE default is the same, for local builds), and the
+  # checks' Node, its version
+  NODE_IMAGE: node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   NODE_VERSION: 26.15.0
 
 jobs:
@@ -62,7 +66,7 @@ jobs:
           context: .
           # No emulation: the Dockerfile builds on the runner's platform and the last stage only copies
           platforms: linux/amd64,linux/arm64
-          build-args: NODE_IMAGE=node:${{ env.NODE_VERSION }}-alpine
+          build-args: NODE_IMAGE=${{ env.NODE_IMAGE }}
           # Untagged: a tag is only given once the image has started on both platforms (tag, below)
           outputs: ${{ github.event_name != 'pull_request' && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) || '' }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -90,6 +94,8 @@ jobs:
           docker run --detach --name smoke --init --user "$(id -u):$(id -g)" \
             --volume "$PWD/data:/data" --publish 127.0.0.1:1885:1885 \
             --env PORT=1885 --env ROOT_URL=https://wishes.example/noel/ --env TRUST_PROXY=true \
+            --env 'SITE_TITLE=Listes de Noël' --env 'SHORT_TITLE=Noël' --env LANGUAGE=fr-FR \
+            --env SESSION_MAX_AGE=7776000000 \
             --env NODE_ENV=production --env PFP=false --env UPDATE_CHECK=false --env UPDATE_GPD=false \
             --env NODE_OPTIONS=--max-old-space-size=256 \
             "$IMAGE@$DIGEST" node built/index.js
@@ -109,6 +115,9 @@ jobs:
           location=$(curl --silent --output /dev/null --cookie cookies --write-out '%{redirect_url}' "$BASE")
           echo "home page sends to: $location"
           case "$location" in */noel/wishlist*) ;; *) exit 1 ;; esac
+          # In the deploy's language and title
+          curl --fail --silent --show-error --location --cookie cookies "$BASE" | grep --quiet '<title>.*Listes de Noël'
+          curl --fail --silent --show-error "${BASE}login" | grep --quiet 'lang="fr'
           ls -l data data/dbs
       - name: The app's log
         if: always()

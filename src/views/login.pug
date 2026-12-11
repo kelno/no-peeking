@@ -10,13 +10,13 @@ block content
     .field
       label.label(for='loginUsername')= lang('LOGIN_USERNAME')
       .control.has-icons-left
-        input.input#loginUsername(type='text', name='username', autocomplete='username', autocorrect='off', spellcheck='false', value=username, autofocus=!username)
+        input.input#loginUsername(type='text', name='username', autocomplete='username', autocorrect='off', spellcheck='false', required, value=username, autofocus=!username)
         span.icon.is-small.is-left
           i.fas.fa-user
     .field
       label.label(for='loginPassword')= lang('LOGIN_PASSWORD')
       .control.has-icons-left
-        input.input#loginPassword(type='password', name='password', autocomplete='current-password', autofocus=Boolean(username))
+        input.input#loginPassword(type='password', name='password', autocomplete='current-password', required, autofocus=Boolean(username))
         span.icon.is-small.is-left
           i.fas.fa-lock
     .field

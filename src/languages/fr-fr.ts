@@ -148,6 +148,7 @@ export const strings = {
   LOGIN_USERNAME: "Nom d'utilisateur",
   LOGIN_INCORRECT_USERNAME: 'Nom d’utilisateur incorrect',
   LOGIN_INCORRECT_PASSWORD: 'Mot de passe incorrect',
+  LOGIN_MISSING_CREDENTIALS: 'Tapez votre nom et votre mot de passe.', // Fork
   LOGIN_NO_PASSWORD_YET:
     "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.", // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Utilisateur inconnu',
@@ -242,11 +243,11 @@ export const strings = {
   RESET_PASSWORD_GREETING_INVALID:
     "Ce lien de réinitialisation n'est pas valide, peut-être le lien a-t-il expriré ou certains caractères à la fin ont-ils été enlevés?",
   RESET_PASSWORD_GREETING_VALID: (name) =>
-    `Bonjour ${name}! Veuillez définir votre mot de passe ici.`,
+    `Bonjour ${name} ! Inventez ici un nouveau mot de passe : c'est avec lui que vous vous connecterez désormais.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de réinitialisation invalide`,
   RESET_PASSWORD_HEADER_VALID: `${_CC.config.siteTitle} | Réinitialiser le mot de passe`,
   RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
-  RESET_PASSWORD_PASSWORD: 'Password',
+  RESET_PASSWORD_PASSWORD: 'Nouveau mot de passe', // Fork: was English
   RESET_PASSWORD_SUCCESS: 'Réinitialisation du mot de passe avec succès!',
   SETUP_ADMIN_USER: 'Utilisateur administrateur',
   SETUP_BUTTON: 'Configurer!',

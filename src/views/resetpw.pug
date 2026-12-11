@@ -16,19 +16,22 @@ block title
 block content
   if doc
     if doc.pwExpiry > new Date().getTime()
-      +icon('fas fa-smile-beam', lang('RESET_PASSWORD_GREETING_VALID', doc._id))
+      +icon('fas fa-smile-beam', lang('RESET_PASSWORD_GREETING_VALID', displayName(doc._id)))
+      //- Fork: as the invite page: the site's language, no example password, and the name for password managers
       form(method='POST')
+        input(type='hidden', name='username', value=doc._id, autocomplete='username')
         .field
-          label.label= lang('RESET_PASSWORD_PASSWORD')
+          label.label(for='newPassword')= lang('RESET_PASSWORD_PASSWORD')
           .control.has-icons-left
-            input.input(type='password', name='password', placeholder=lang('RESET_PASSWORD_PASSWORD_PLACEHOLDER'))
+            input.input#newPassword(type='password', name='password', required, autocomplete='new-password')
             span.icon.is-small.is-left
               i.fas.fa-lock
         .field
           .control
-            input.button.is-primary(type='submit' value=`Reset Password`)
+            input.button.is-primary(type='submit' value=lang('RESET_PASSWORD_BUTTON'))
     else
       +icon('fas fa-frown-open', lang('RESET_PASSWORD_GREETING_EXPIRED'))
   else
-    +icon('fas fa-frown-open', lang('RESET_PASSWORD_INVALID'))
+    //- Fork: upstream named a string no language has
+    +icon('fas fa-frown-open', lang('RESET_PASSWORD_GREETING_INVALID'))
           

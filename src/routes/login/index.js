@@ -22,20 +22,25 @@ export default function ({ config }) {
     // Passport calls this from the strategy's own callbacks, outside the route, where a throw would stop the app, so
     // one goes to Express instead.
     (req, res, next) => {
-      passport.authenticate('local', (err, user, info) => {
-        try {
-          if (err) return next(err)
-          if (!user) {
-            if (info?.message) req.flash('error', info.message)
-            const username = String(req.body.username ?? '').slice(0, 100)
-            if (username) req.flash('loginUsername', username)
-            return res.redirect('/login')
+      passport.authenticate(
+        'local',
+        // Fork: passport-local's own was English "Missing credentials"
+        { badRequestMessage: _CC.lang('LOGIN_MISSING_CREDENTIALS') },
+        (err, user, info) => {
+          try {
+            if (err) return next(err)
+            if (!user) {
+              if (info?.message) req.flash('error', info.message)
+              const username = String(req.body.username ?? '').slice(0, 100)
+              if (username) req.flash('loginUsername', username)
+              return res.redirect('/login')
+            }
+            req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
+          } catch (err) {
+            next(err)
           }
-          req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
-        } catch (err) {
-          next(err)
-        }
-      })(req, res, next)
+        },
+      )(req, res, next)
     },
   )
   return router

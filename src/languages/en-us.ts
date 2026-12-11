@@ -136,6 +136,7 @@ export const strings = {
   LOGIN_USERNAME: 'Username',
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
+  LOGIN_MISSING_CREDENTIALS: 'Type your name and your password.', // Fork
   LOGIN_NO_PASSWORD_YET:
     'This account has no password yet: open the link you were sent to choose one.', // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',
@@ -226,11 +227,11 @@ export const strings = {
   RESET_PASSWORD_GREETING_INVALID:
     "This reset link isn't valid, perhaps the link was canceled or some characters at the end got cut off?",
   RESET_PASSWORD_GREETING_VALID: (name) =>
-    `Hello ${name}! Please set your password here.`,
+    `Hello ${name}! Make up a new password here; you'll log in with it from now on.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Reset Link Invalid`,
   RESET_PASSWORD_HEADER_VALID: `${_CC.config.siteTitle} | Reset Password`,
   RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
-  RESET_PASSWORD_PASSWORD: 'Password',
+  RESET_PASSWORD_PASSWORD: 'New password',
   RESET_PASSWORD_SUCCESS: 'Password reset successfully!',
   SETUP_ADMIN_USER: 'Admin User',
   SETUP_BUTTON: 'Set up!',

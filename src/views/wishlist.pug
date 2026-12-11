@@ -43,10 +43,6 @@ block content
   //- page tells whether an item is reserved.
   if items.length === 0
     p.has-text-grey= lang('WISHLIST_EMPTY')
-  else if canManage && items.length > 1
-    p.help.is-size-6.wish-hint
-      span.is-hidden-touch= lang('WISHLIST_DRAG_HINT')
-      span.is-hidden-desktop= lang('WISHLIST_DRAG_HINT_TOUCH')
   ul.wish-list(class=canManage ? 'is-sortable' : '')
     each item in items
       - const reserved = !ownList && item.pledgedBy
@@ -87,16 +83,16 @@ block content
                 else
                   span= lang('WISHLIST_PLEDGED', item.pledgedBy)
             if item.price
-              span.tag.is-light
+              span.tag
                 span.icon.is-small
                   i.fas.fa-tag
                 span.ugc= item.price
             if item.addedBy !== req.params.user
-              span.tag.is-light= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
+              span.tag= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
         .wish-actions
           //- Fork: a linked name looked like plain bold text, so the link also gets a button
           if item.url
-            a.button.is-light(href=item.url, rel='noopener noreferrer', target='_blank')
+            a.button(href=item.url, rel='noopener noreferrer', target='_blank')
               span.icon
                 i.fas.fa-external-link-alt
               span= lang('WISHLIST_VISIT_SITE')
@@ -107,18 +103,18 @@ block content
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
               button.button(type='submit')= lang('WISHLIST_UNPLEDGE')
           if mayEdit
-            a.button.is-white(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=lang('WISHLIST_EDIT_ITEM'))
+            a.button.wish-icon-button(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=lang('WISHLIST_EDIT_ITEM'))
               span.icon
                 i.far.fa-edit
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`)
-              button.button.is-white(type='submit', title=lang('WISHLIST_DELETE'), aria-label=lang('WISHLIST_DELETE'))
+              button.button.wish-icon-button(type='submit', title=lang('WISHLIST_DELETE'), aria-label=lang('WISHLIST_DELETE'))
                 span.icon
                   i.fas.fa-trash
   //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
   style.
     @keyframes add-form-flash {
-      from { box-shadow: 0 0 0 6px rgba(50, 115, 220, 0.6); }
-      to { box-shadow: 0 0 0 0 rgba(50, 115, 220, 0); }
+      from { box-shadow: 0 0 0 6px hsla(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-l), 0.6); }
+      to { box-shadow: 0 0 0 0 hsla(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-l), 0); }
     }
     #addWishlistItem.flash {
       animation: add-form-flash 1.2s ease-out;

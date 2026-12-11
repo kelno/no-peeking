@@ -6,7 +6,8 @@ mixin navBarLink(href, title)
   else
     a.navbar-item(href=href)= title
 
-nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation',style='box-shadow: 0px 0px 7px rgb(14, 15, 17);')
+//- Fork: the bar's shadow comes from css/main.css, so it follows dark mode
+nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation')
   .navbar-brand
     if _CC.config.base === req.path
       a.is-active.navbar-item(href=_CC.config.base)
@@ -16,7 +17,9 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation',style='b
       a.navbar-item(href=_CC.config.base)
         img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
         span #{config.siteTitle}
+    //- Fork: Bulma 1.0's burger draws four spans
     a.navbar-burger#navBarBurger(role='button', aria-label='menu', aria-expanded='false')
+      span(aria-hidden='true')
       span(aria-hidden='true')
       span(aria-hidden='true')
       span(aria-hidden='true')
@@ -38,5 +41,6 @@ nav.navbar.is-fixed-top(role='navigation', aria-label='main navigation',style='b
               hr.navbar-divider
               .navbar-item
                 form#logoutForm(action=`${_CC.config.base}logout`, method='POST')
-                  button.button.is-warning(type='submit')= lang('NAVBAR_LOGOUT')
+                  //- Fork: a plain button, since yellow isn't in the site's palette
+                  button.button(type='submit')= lang('NAVBAR_LOGOUT')
   script(src=`${_CC.config.base}js/nav.js`)

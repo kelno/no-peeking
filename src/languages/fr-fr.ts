@@ -230,9 +230,6 @@ export const strings = {
   WISHLIST_ADD_AS_OWNER: 'Ajouter à sa liste',
   // Fork: the list page's cards
   WISHLIST_EMPTY: "Pas encore d'envies sur cette liste.",
-  WISHLIST_DRAG_HINT: "Glissez une carte pour changer l'ordre.",
-  WISHLIST_DRAG_HINT_TOUCH:
-    "Maintenez une carte puis glissez-la pour changer l'ordre.",
   WISHLIST_PLEDGED_BY_YOU: 'Réservé par vous',
   WISHLIST_VISIT_SITE: 'Voir le site',
   WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Ajouté à la liste de ${user}.`,
@@ -281,7 +278,7 @@ export const strings = {
   WISHLIST_REMOVE_GUARD: 'Utilisateur incorrect',
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',
-  WISHLIST_TITLE: (name) => `${_CC.config.siteTitle} - Liste d'envie - ${name}`,
+  WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site
   WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès !",
   WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: as WISHLIST_UNPLEDGE_ITEM

@@ -67,7 +67,7 @@ ul.noStyle li {
     -ms-flex-pack: end;
     justify-content: flex-end;
     text-align: right;
-    border-bottom: 1px solid #f5f5f5;
+    border-bottom: 1px solid var(--bulma-border-weak); /* Fork: follows dark mode */
   }
   .table.has-mobile-cards
     tr:not(.detail):not(.is-empty):not(.table-footer)
@@ -113,33 +113,102 @@ img.logo-image {
   margin-bottom: 0;
 }
 
-/* Fork: green means "reserved" and nothing else, so the theme's turquoise-green main buttons become blue
-   (Bulma's link blue), and reserved cards get a light green tint (Bulma's success colours). */
-.button.is-primary,
-.button.is-primary[disabled] {
-  background-color: #3273dc;
-  border-color: transparent;
-  color: #fff;
+/* Fork: the site's look, on Bulma 1.0's variables, so that it follows the device's light or dark mode.
+   Cranberry red for main buttons and links, green only for reservations, a warm cream page in light mode and a
+   deep navy one in dark mode, and the Nunito font, served by the site itself (fonts/, OFL). */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../fonts/nunito-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
-.button.is-primary:hover,
-.button.is-primary.is-hovered {
-  background-color: #276cda;
-  border-color: transparent;
-  color: #fff;
-}
-.button.is-primary:active,
-.button.is-primary.is-active {
-  background-color: #2366d1;
-}
-.button.is-primary:focus:not(:active),
-.button.is-primary.is-focused:not(:active) {
-  box-shadow: 0 0 0 0.125em rgba(50, 115, 220, 0.25);
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../fonts/nunito-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Fork: the list page's gifts as cards, dragged whole to reorder them (wishlist.pug, wishlist.js) */
-.wish-hint {
-  margin-bottom: 0.75rem;
+:root {
+  --bulma-family-primary:
+    'Nunito', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --bulma-primary-h: 350deg;
+  --bulma-primary-s: 62%;
+  --bulma-primary-l: 42%;
+  --bulma-link-h: 350deg;
+  --bulma-link-s: 55%;
+  --bulma-link-l: 40%;
+  --bulma-radius: 0.6rem;
+  --bulma-radius-large: 1rem;
+  /* Warm greys, and a cream page under white cards */
+  --bulma-scheme-h: 35;
+  --bulma-scheme-s: 30%;
+  --wish-page: hsl(38, 45%, 96%);
+  --wish-card: hsl(0, 0%, 100%);
+  --wish-card-border: hsl(35, 25%, 88%);
+  --wish-shadow: 0 1px 3px hsla(30, 30%, 20%, 0.08);
+  --wish-shadow-hover: 0 6px 16px hsla(30, 30%, 20%, 0.12);
+  --wish-reserved: hsl(140, 45%, 94%);
+  --wish-reserved-edge: hsl(141, 53%, 45%);
+  --wish-grip: hsl(35, 10%, 72%);
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bulma-scheme-h: 222;
+    --bulma-scheme-s: 25%;
+    --bulma-link-l: 70%;
+    --bulma-primary-l: 52%;
+    --wish-page: hsl(222, 30%, 9%);
+    --wish-card: hsl(222, 25%, 14%);
+    --wish-card-border: hsl(222, 20%, 22%);
+    --wish-shadow: 0 1px 3px hsla(0, 0%, 0%, 0.4);
+    --wish-shadow-hover: 0 6px 16px hsla(0, 0%, 0%, 0.5);
+    --wish-reserved: hsl(145, 30%, 17%);
+    --wish-reserved-edge: hsl(141, 53%, 45%);
+    --wish-grip: hsl(222, 12%, 45%);
+  }
+}
+
+html,
+body {
+  background-color: var(--wish-page);
+}
+.navbar {
+  box-shadow: 0 1px 0 var(--wish-card-border);
+}
+.navbar-brand .navbar-item {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--bulma-primary);
+}
+h1,
+.content h1 {
+  font-weight: 800;
+}
+.box {
+  background-color: var(--wish-card);
+  border: 1px solid var(--wish-card-border);
+  box-shadow: var(--wish-shadow);
+}
+a.box:hover {
+  box-shadow: var(--wish-shadow-hover);
+}
+.button {
+  font-weight: 700;
+}
+
+/* The list page's gifts as cards, dragged whole to reorder them (wishlist.pug, wishlist.js) */
 .wish-list {
   list-style: none;
   margin: 0 0 1.5rem 0 !important;
@@ -153,30 +222,30 @@ img.logo-image {
   gap: 1rem;
   padding: 0.9rem 1rem;
   margin-bottom: 0.75rem;
-  background-color: #fff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--wish-card);
+  border: 1px solid var(--wish-card-border);
   border-left: 4px solid transparent;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.06);
+  border-radius: var(--bulma-radius-large);
+  box-shadow: var(--wish-shadow);
   transition: box-shadow 0.15s;
 }
 .wish-list.is-sortable .wish-card {
   cursor: grab;
 }
 .wish-list.is-sortable .wish-card:hover {
-  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.1);
+  box-shadow: var(--wish-shadow-hover);
 }
 .wish-grip {
   flex: 0 0 auto;
   margin-right: -0.25rem;
-  color: #c4c4c4;
+  color: var(--wish-grip);
 }
 .wish-card:hover .wish-grip {
-  color: #7a7a7a;
+  color: var(--bulma-text);
 }
 .wish-card.is-reserved {
-  background-color: #effaf3;
-  border-left-color: #48c774;
+  background-color: var(--wish-reserved);
+  border-left-color: var(--wish-reserved-edge);
 }
 .wish-image {
   flex: 0 0 64px;
@@ -186,7 +255,8 @@ img.logo-image {
   width: 64px;
   height: 64px;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: var(--bulma-radius);
+  background-color: #fff;
 }
 .wish-body {
   flex: 1 1 auto;
@@ -195,7 +265,7 @@ img.logo-image {
 }
 .wish-name {
   font-size: 1.1rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.25rem !important;
 }
 .wish-link-icon {
@@ -204,7 +274,7 @@ img.logo-image {
   vertical-align: middle;
 }
 .wish-note {
-  color: #4a4a4a;
+  color: var(--bulma-text);
   white-space: pre-line;
   margin-bottom: 0.4rem !important;
 }
@@ -224,11 +294,26 @@ img.logo-image {
 .wish-actions form {
   display: inline;
 }
+.button.wish-icon-button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--bulma-text-weak);
+}
+.button.wish-icon-button:hover {
+  background: var(--bulma-background);
+  color: var(--bulma-text-strong);
+}
 .wish-card.sortable-ghost {
   opacity: 0.35;
 }
 .wish-card.sortable-chosen {
-  box-shadow: 0 8px 20px rgba(50, 115, 220, 0.25);
+  box-shadow: 0 8px 20px
+    hsla(
+      var(--bulma-primary-h),
+      var(--bulma-primary-s),
+      var(--bulma-primary-l),
+      0.3
+    );
 }
 @media screen and (max-width: 768px) {
   .wish-card {
@@ -241,4 +326,29 @@ img.logo-image {
     flex-basis: 100%;
     justify-content: flex-end;
   }
+}
+
+/* Readable text on the cranberry buttons, in both modes (Bulma computed a dark red one) */
+.button.is-primary,
+.button.is-primary:hover,
+.button.is-primary:focus,
+.button.is-primary:active {
+  color: #fff;
+}
+/* The user menu's current page: a quiet highlight rather than Bulma's pink one with grey text */
+.navbar-dropdown a.navbar-item.is-active,
+.navbar-dropdown a.navbar-item.is-active:hover {
+  background-color: var(--bulma-background);
+  color: var(--bulma-text-strong);
+  font-weight: 700;
+}
+/* Neutral tags get an edge, so they stay visible on cards in dark mode */
+.tag:not(.is-success) {
+  background-color: var(--bulma-background);
+  border: 1px solid var(--wish-card-border);
+}
+/* The home page's names */
+.wishlist-card-name {
+  color: var(--bulma-text-strong);
+  font-weight: 700;
 }

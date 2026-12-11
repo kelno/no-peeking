@@ -13,7 +13,7 @@ mixin wishlistCard(id, pfp)
         p.wishlist-card-name= id
         .tags
           block
-      span.icon.has-text-grey-light
+      span.icon.has-text-grey
         i.fas.fa-chevron-right
 
 block content
@@ -22,7 +22,7 @@ block content
       display: flex;
       align-items: center;
       gap: 1rem;
-      color: #4a4a4a;
+      color: var(--bulma-text);
     }
     .wishlist-card-body {
       flex-grow: 1;
@@ -49,13 +49,13 @@ block content
       //- One's own card counts the gifts one added oneself, not those others added in secret, so it reveals nothing
       - const ownTotal = req.user.wishlist.filter(item => item.addedBy === req.user._id).length
       +wishlistCard(req.user._id, req.user.pfp)
-        span.tag.is-light= ownTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', ownTotal)
+        span.tag= ownTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', ownTotal)
     each user in users
       if req.user._id !== user.id
         - const counts = totals(user.doc.wishlist)
         +wishlistCard(user.id, user.doc.pfp)
           if user.doc.wishlist.length === 0
-            span.tag.is-light= lang('WISHLISTS_COUNT_EMPTY')
+            span.tag= lang('WISHLISTS_COUNT_EMPTY')
           else
-            span.tag(class=counts.pledged > 0 ? 'is-success' : 'is-light')= lang('WISHLISTS_COUNT_PLEDGED', counts.pledged)
-            span.tag.is-light= lang('WISHLISTS_COUNT_UNPLEDGED', counts.unpledged)
+            span.tag(class=counts.pledged > 0 ? 'is-success' : '')= lang('WISHLISTS_COUNT_PLEDGED', counts.pledged)
+            span.tag= lang('WISHLISTS_COUNT_UNPLEDGED', counts.unpledged)

@@ -1,5 +1,6 @@
 import './env.js'
 import './CC.js'
+import './asyncRouteErrors.js'
 
 import PouchSession from 'session-pouchdb-store'
 import { Strategy as LocalStrategy } from 'passport-local'

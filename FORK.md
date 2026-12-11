@@ -15,6 +15,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **Up and down arrows work under a base path** (`src/static/js/wishlist.js`, `src/views/wishlist.pug`): the script posted to `/api/wishlist/<viewer>/...` at the site's root, so under `/noel/` every arrow failed with an alert, and it named the viewer's list rather than the one shown. The page now gives the script the API address of the list shown, under the base path.
 - **No reserving on one's own list** (`src/routes/wishlist/index.js`, `WISHLIST_PLEDGE_OWN_GUARD`): no button leads there, but a hand-made request to reserve an item of one's own list told its owner whether someone had already reserved it. The route now refuses it.
 - **The list page's add button only on phones** (`src/views/wishlist.pug`, `src/static/js/wishlist.js`, `WISHLIST_ADD_NEW` in French): it only scrolls to the add form, so on a wide screen, with the form in view, it looked like the form's own button and did nothing. It now shows on phones only, with a down arrow, scrolls smoothly and makes the form flash.
+- **No refresh button on the list page** (`src/views/wishlist.pug`): it only reloaded the page, as the browser does, and the owner found it clutter.
 - **Password-reset links expire** (`src/routes/resetpw/index.js`): upstream compared `doc.expiry`, a field only invite links have, so a reset link stayed valid until used. It now compares `doc.pwExpiry`, which the admin page sets and shows.
 
 ## Not differences

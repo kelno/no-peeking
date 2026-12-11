@@ -9,11 +9,8 @@ mixin sharedInfoProp(key, label)
 block title
   h1
     .level
+      //- Fork: no refresh button, which only reloaded the page, as the browser does
       .level-left
-        .level-item
-          button.button.is-rounded(onclick='this.firstChild.firstChild.classList.add("fa-pulse"); location.reload()')
-            span.icon
-              i.fas.fa-sync-alt
         .level-item
           span= lang('WISHLIST_TITLE', name)
       .level-right

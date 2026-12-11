@@ -227,8 +227,7 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.itemId, req.user)
 
-      const addedByUser = item.addedBy === req.user._id
-      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
+      if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
@@ -278,6 +277,10 @@ export default function (db) {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id, req.user)
+      // Fork: the edit page only for those who may save it, as its routes below
+      if (!wishlist.canChange(item, req.user)) {
+        throw new Error(_CC.lang('NOTE_GUARD'))
+      }
       res.render('note', {
         item,
         title: _CC.lang('NOTE_TITLE', item.name || item.url || ''),
@@ -293,8 +296,7 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id, req.user)
 
-      const addedByUser = req.user._id === item.addedBy
-      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
+      if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('NOTE_GUARD'))
       }
 
@@ -313,8 +315,7 @@ export default function (db) {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id, req.user)
 
-      const addedByUser = req.user._id === item.addedBy
-      if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
+      if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
       }
 

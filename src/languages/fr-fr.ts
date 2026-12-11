@@ -174,7 +174,8 @@ export const strings = {
   NAVBAR_PROFILE: 'Profil',
   NAVBAR_WISHLIST: "Ma liste d'envies",
   NOTE_BACK: (name) => `Retour à la liste d'envie de ${name}`,
-  NOTE_GUARD: 'Utilisateur invalide',
+  NOTE_GUARD:
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
   NOTE_IMAGE_URL: "URL de l'Image",
   NOTE_MISSING_PROP: (prop) => `Propriété manquante ${prop}`, // not really possible to localize this unfortunately
   NOTE_NAME: 'Nom',
@@ -307,7 +308,8 @@ export const strings = {
     "Échec de la récupération de la liste de souhaits : l'utilisateur existe-t-il ?",
   WISHLIST_ITEM_MISSING: "Impossible de trouver l'article",
   WISHLIST_MOVE_DOWN: 'Descendre',
-  WISHLIST_MOVE_GUARD: 'Utilisateur incorrect',
+  WISHLIST_MOVE_GUARD:
+    'Seul le propriétaire de la liste peut changer son ordre.', // Fork: was « Utilisateur incorrect »
   WISHLIST_MOVE_INVALID: 'Déplacement Invalide',
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
@@ -329,14 +331,16 @@ export const strings = {
     `Cadeau ajouté pour ${user}, réservé par vous.`, // Fork: said « proposé » for a reservation too
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
     `Cadeau proposé pour ${user} : les autres peuvent le réserver.`, // Fork
-  WISHLIST_REFRESH_GUARD: 'Utilisateur invalide',
+  WISHLIST_REFRESH_GUARD:
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",
   WISHLIST_REFRESH_SUCCESS: 'Données actualisées avec succès!',
   WISHLIST_REFRESH_FAILED:
     "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Fork: instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
     "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant l'article.", // Fork
-  WISHLIST_REMOVE_GUARD: 'Utilisateur incorrect',
+  WISHLIST_REMOVE_GUARD:
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',
   WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site

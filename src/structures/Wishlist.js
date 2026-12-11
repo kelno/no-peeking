@@ -51,6 +51,11 @@ export class Wishlist {
     return user._id === this.username
   }
 
+  // Who may edit, refresh or delete one item: the list's owner, or whoever added it
+  canChange(item, user) {
+    return this.canBeManagedBy(user) || item.addedBy === user._id
+  }
+
   // Whether the list's owner added the item, rather than someone else suggesting or adding it for them
   isOwners(item) {
     return item.addedBy === this.username

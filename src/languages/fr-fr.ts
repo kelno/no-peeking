@@ -141,7 +141,6 @@ export const strings = {
     `Vous agissez en tant que ${name} : ce que vous faites ici compte comme fait par ${name}.`,
   IMPERSONATE_STOP: 'Revenir à mon compte',
   // Fork: the language picker (includes/languagePicker.pug)
-  LANGUAGE_APPLY: 'Changer',
   LANGUAGE_AUTOMATIC: 'Automatique (navigateur)',
   LANGUAGE_LABEL: 'Langue',
   // Fork: accessibility review

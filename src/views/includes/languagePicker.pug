@@ -1,14 +1,27 @@
-//- Fork: each visitor may choose the site's language; by default the browser's decides (Language.ts, routes/language)
+//- Fork: each visitor may choose the site's language; by default the browser's decides (Language.ts, routes/language).
+//- One button per choice, which applies it at once: a menu that applied on change would send a keyboard user away on
+//- the first arrow press.
 footer.language-picker
-  form(method='POST', action=`${_CC.config.base}language`)
+  form(method='POST', action=`${_CC.config.base}language`, role='group', aria-labelledby='languagePickerLabel')
     input(type='hidden', name='back', value=req.originalUrl)
-    label(for='languagePicker')
+    span#languagePickerLabel.language-picker-label
       span.icon
         i.fas.fa-globe(aria-hidden='true')
       span= lang('LANGUAGE_LABEL')
-    .select.is-small
-      select#languagePicker(name='language')
-        option(value='', selected=!chosenLanguage)= lang('LANGUAGE_AUTOMATIC')
-        each choice in languageChoices
-          option(value=choice.code, lang=choice.code.split('-')[0], selected=chosenLanguage === choice.code)= choice.name
-    button.button.is-small(type='submit')= lang('LANGUAGE_APPLY')
+    button.button.is-small(
+      type='submit',
+      name='language',
+      value='',
+      class=chosenLanguage ? '' : 'is-link',
+      aria-current=chosenLanguage ? false : 'true'
+    )= lang('LANGUAGE_AUTOMATIC')
+    each choice in languageChoices
+      - const current = chosenLanguage === choice.code
+      button.button.is-small(
+        type='submit',
+        name='language',
+        value=choice.code,
+        lang=choice.code.split('-')[0],
+        class=current ? 'is-link' : '',
+        aria-current=current ? 'true' : false
+      )= choice.name

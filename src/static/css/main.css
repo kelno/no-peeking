@@ -263,7 +263,7 @@ button.navbar-link {
   justify-content: center;
   gap: 0.5rem;
 }
-.language-picker label {
+.language-picker-label {
   display: inline-flex;
   align-items: center;
 }

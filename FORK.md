@@ -36,6 +36,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **A failing async route no longer stops the app** (`src/asyncRouteErrors.js`): Express 4 ignores the promise an async route returns, so a rejection in one ended the process; upstream has several, such as the admin's pages for a user that doesn't exist (found when one stopped the local copy). As the package express-async-errors does, a rejection goes to Express's error handling, which answers with the error's status (404 for a missing user) and logs it.
 - **A missing list no longer crashes the app** (`src/routes/wishlist/index.js`): opening `wishlist/<name>` for a name with no account, logged in, left the single-list check's rejection unhandled, which ended the process; five of those in ten minutes, from an old bookmark say, left the service down. It now goes back to the home page with the "list not found" message. Found by review.
 - **Password-reset links expire** (`src/routes/resetpw/index.js`): upstream compared `doc.expiry`, a field only invite links have, so a reset link stayed valid until used. It now compares `doc.pwExpiry`, which the admin page sets and shows.
+- **English says "reserve"** (the `WISHLIST_PLEDGE*` and `WISHLIST_UNPLEDGE*` strings in `src/languages/en-us.ts`): upstream's buttons and tags said "Pledge", "Unpledge" and "Pledged for by", while the fork's home page and change notice said "reserved"; English now says "Reserve", "Cancel reservation" and "Reserved by", as French says "Réserver". Found by the docs session.
 
 ## Not differences
 

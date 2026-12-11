@@ -197,6 +197,17 @@ export default function (db) {
     res.redirect(`/wishlist/${req.params.user}`)
   })
 
+  // Fork: the reserver has seen that a gift they reserved on this list was removed (Wishlist.remove)
+  router.post('/:user/removed-seen/:itemId', verifyAuth(), async (req, res) => {
+    try {
+      const own = await wishlistManager.get(req.user._id)
+      await own.markRemovalSeen(req.params.user, req.params.itemId)
+    } catch (error) {
+      req.flash('error', `${error}`)
+    }
+    res.redirect(`/wishlist/${req.params.user}`)
+  })
+
   router.post('/:user/remove/:itemId', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
@@ -207,7 +218,7 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
-      await wishlist.remove(item.id)
+      await wishlist.remove(item.id, req.user._id)
 
       req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))
     } catch (error) {

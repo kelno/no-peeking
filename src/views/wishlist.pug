@@ -33,6 +33,13 @@ block content
         span= lang('WISHLIST_ACT_AS', displayName(req.params.user))
   //- Fork: where drag and drop posts the new order, under the base path and on the list shown
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
+  //- Fork: gifts this viewer had reserved here and someone else removed (Wishlist.remove); only they see these
+  each removed in (req.user.removedReservations || []).filter(note => note.list === req.params.user)
+    .notification.is-warning.is-light.wish-changed
+      p.ugc
+        strong= lang('WISHLIST_REMOVED_RESERVED', removed.name)
+      form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/removed-seen/${removed.id}`)
+        button.button.is-small(type='submit')= lang('WISHLIST_CHANGE_SEEN')
   table.table(style='width: fit-content;')
     tbody
         +sharedInfoProp('shoeSize', 'PROFILE_SHOE_SIZE')

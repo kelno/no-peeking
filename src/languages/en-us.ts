@@ -270,6 +270,8 @@ export const strings = {
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Added item to wishlist.',
   // Fork: the warning a reserver sees when the gift changed since they reserved it
   WISHLIST_CHANGED_SINCE_PLEDGE: 'Changed since you reserved it',
+  WISHLIST_REMOVED_RESERVED: (name) =>
+    `"${name}", which you had reserved, was removed from this list.`,
   WISHLIST_CHANGED_BEFORE_NAME: (name) => `Before: ${name}`,
   WISHLIST_CHANGED_BEFORE_URL: (url) => `Link before: ${url}`,
   WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note before: ${note}`,

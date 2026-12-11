@@ -105,10 +105,44 @@ export class Wishlist {
     return { nonFatalErrors }
   }
 
-  async remove(id) {
+  // `remover` is who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval)
+  async remove(id, remover) {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
-    this.items.splice(index, 1)
+    const [item] = this.items.splice(index, 1)
+    await this.save()
+    if (item.pledgedBy && item.pledgedBy !== remover) {
+      await this.#tellReserverOfRemoval(item)
+    }
+  }
+
+  // Fork: a reserved gift removed by someone else would just vanish for its reserver, who might still buy it. They're
+  // told on that list (wishlist.pug) until they say they've seen it. The note is kept in the reserver's own document,
+  // so nothing about it reaches the list's owner. Owner's choice: "Pour les deletions, oui, ce serait bien de prévenir."
+  async #tellReserverOfRemoval(item) {
+    try {
+      const reserver = await _CC.wishlistManager.get(item.pledgedBy)
+      await reserver.fetch()
+      reserver.doc.removedReservations ??= []
+      reserver.doc.removedReservations.push({
+        id: item.id,
+        list: this.username,
+        name: item.name || `${item.url ?? ''}`,
+      })
+      await reserver.save()
+    } catch (error) {
+      // A guest's reservation, or a reserver whose account is gone: nobody to tell
+      console.log('Could not tell the reserver of a removed gift:', `${error}`)
+    }
+  }
+
+  // On the reserver's own list object: they've seen that a gift they reserved on `list` was removed
+  async markRemovalSeen(list, id) {
+    await this.fetch()
+    const notes = this.doc.removedReservations ?? []
+    const kept = notes.filter((note) => note.list !== list || note.id !== id)
+    if (kept.length === notes.length) return
+    this.doc.removedReservations = kept
     await this.save()
   }
 

@@ -317,7 +317,7 @@ export default function ({ db, ensurePfp }) {
         // Fork: over a copy, since remove() splices the list, which skipped the item after each removed one
         for (const item of [...wishlist.items]) {
           if (item.addedBy === userToRemove._id) {
-            await wishlist.remove(item.id)
+            await wishlist.remove(item.id, userToRemove._id)
           } else if (item.pledgedBy === userToRemove._id) {
             await wishlist.unpledge(item.id)
           }

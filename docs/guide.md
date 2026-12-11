@@ -2,9 +2,9 @@
 
 ## Getting in
 
-The first time, open the link the admin sent you and choose a password there. You're then logged in. Bookmark the page, or add it to your phone's home screen: that's the site from now on.
+The first time, open the link the admin sent you, in your browser, and choose a password there. You're then logged in. Bookmark the page you land on, or add it to your phone's home screen: the link you were sent only works once.
 
-Next time, log in with your username and that password. Type your username exactly as the admin wrote it, capitals included.
+Next time, log in with your username and that password.
 
 ## Finding your way
 
@@ -16,31 +16,27 @@ The menu at the top right (☰ on a phone) has your list, your profile and loggi
 
 ![Your own list](images/own-list.png)
 
-**To add a wish**, use the **Add a wish** box at the bottom of your list. In the first field, type what you'd like, paste the link to its page in a shop, or both, name first: "Wireless headphones https://…". With a link, the site fills in the price and picture from the shop's page, and the name too if you didn't type one. Put details such as the size or colour in the **Note**.
+**To add a wish**, use the **Add a wish** box at the bottom of your list. In the first field, type what you'd like, paste the link to its page in a shop, or both, with the link last: "Wireless headphones https://…". With a link, the site tries to fill in the price and picture from the shop's page, and the name too if you didn't type one. Put details such as the size or colour in the **Note**.
 
-Some shops don't let the site read their pages. The site then says so, and you can type the details yourself with the pencil button.
+Many shops don't give the site those details. The wish is added anyway, and you can fill them in yourself with the pencil button.
 
 **To change a wish**, use the pencil button; the bin deletes it. **To put your wishes in order**, drag a card (on a phone, hold it a moment first) or use the arrows. Others see your list in that order, so put what you'd like most at the top.
 
-### What you don't see, on purpose
-
-Your list never shows whether a wish has been reserved, nor the gifts others added for you.
-
-That's why deleting a wish tells nobody: if someone may already have bought it, tell them. When you change a wish's name, link or note, whoever reserved it sees what it was before, so they can check it's still right.
+Your list never shows whether a wish has been reserved, nor the gifts others added for you. Change or delete your wishes freely: when you delete a wish, or change its name, link or note, whoever reserved it is told the next time they open your list.
 
 ## Someone else's list
 
 ![Someone else's list](images/someone-elses-list.png)
 
-**To reserve a gift**, press **Reserve** on its card. The card turns green, and everyone except the list's owner now sees "Reserved by" with your name, so nobody buys it twice. **Cancel reservation** frees it again.
+**To reserve a gift**, press **Reserve** on its card. The card turns green, and everyone except the list's owner now sees "Reserved by" with your name, so nobody buys it twice. **Cancel reservation** frees it again. You buy the gift yourself, wherever you like; **Visit site** opens its shop's page when it has one.
 
-When a gift you reserved changes, its card shows what it was before. If it's still the right gift, press **Got it**; if not, cancel your reservation.
+The site sends no messages. When a gift you reserved has changed, or been removed, you see it the next time you open that list. A changed gift shows what it was before: if it's still the right one, press **Got it**; if not, cancel your reservation.
 
 ![A reserved gift that changed](images/changed-since-reserved.png)
 
 ### Adding a gift idea for them
 
-The **Suggest a gift for …** box at the bottom of their list adds a gift they will never see. Everyone else will, with your name on it.
+The **Suggest a gift for …** box at the bottom of their list adds a gift they will never see. The others will, marked "Added by" with your name.
 
 - **Reserve item** adds it and reserves it for you.
 - **Suggest item** leaves it free for anyone to take.
@@ -52,7 +48,7 @@ You can change or delete your idea until someone else reserves it.
 In the menu at the top right:
 
 - **Display name** is the name the others see, such as "Grandma" or "Uncle Leo". You still log in with your username.
-- **Shared Information** holds your sizes (shoes, clothes, rings…), shown at the top of your list. Any of the save buttons saves them all.
+- **Shared Information** holds your sizes (shoes, clothes, rings…), shown at the top of your list. The save button next to any size saves them all.
 - **Upload profile picture** changes your picture on the home page.
 - **Change Password** is under Security.
 

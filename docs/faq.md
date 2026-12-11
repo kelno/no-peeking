@@ -7,22 +7,19 @@ No, never. Nobody sees what's reserved on their own list, and nobody sees the gi
 There's no single page for it. On each person's list, your gifts say "Reserved by you".
 
 **We're giving a gift together. Who reserves it?**
-One of you. Only one name shows on it, so tell the others you're in on it.
+One of you, so only that name shows. If you're adding the gift to their list yourself, put both names in the note.
 
-**They deleted a gift I had already bought.**
-The site doesn't tell you when a gift is deleted, only when it changes. Ask them, or the others, before the big day.
+**A gift I already bought was removed from their list.**
+A note on their list tells you so. They didn't know you had reserved it, so ask the others whether to give it anyway.
 
 **I forgot my password.**
 Ask your admin for a reset link.
 
 **It says "Incorrect username".**
-Type your username exactly as the admin wrote it, capitals included. Your display name, the one others see, doesn't work here.
-
-**It says "Incorrect password".**
-Check the capitals, then ask your admin for a reset link.
+Use the username the admin gave you. Your display name, the one others see, doesn't work here.
 
 **My invitation link says it expired, or isn't valid.**
-Links work for 7 days. Ask your admin for a new one.
+A link works once, within 7 days. If you already chose your password with it, log in instead. Otherwise, ask your admin for a new one.
 
 **Why do I have to log in again?**
-A login lasts a set number of days, 7 unless your admin changed it.
+Logins last a number of days that your admin chooses, 7 unless they changed it.

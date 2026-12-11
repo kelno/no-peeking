@@ -61,15 +61,16 @@ services:
 networks:
   caddy:
     external: true
+    name: caddy_default
 ```
 
-with `caddy` being the network Caddy's own compose project is on. Caddy's config is then `reverse_proxy wishlist:80`.
+with `caddy_default` replaced by the network Caddy is on (`docker network ls` lists them). In Caddy's config, use `reverse_proxy wishlist:80` in place of `127.0.0.1:3000`, here and under a path below, then reload Caddy.
 
 </details>
 
 ## First visit
 
-Open the site's address right away, before telling anyone about it: the first visitor gets a **Setup** page that creates the admin account. Choose your username and password there, then log in. From there, the [admin guide](admin-guide.md) explains how to invite everyone.
+Open the site's address as soon as it answers: the first visitor gets a **Setup** page that creates the admin account, and anyone on the internet could be that visitor. Choose your username and password there, then log in. If someone else got there first, stop the site, empty `data`, and start again.
 
 ## Settings
 
@@ -79,9 +80,8 @@ Settings go in the `environment` part of `compose.yaml`. After changing one, run
 |---|---|
 | `ROOT_URL` | The site's full address. Invitation and password links are built from it, so set it, or the admin gets links without the domain. |
 | `SITE_TITLE` | The name in the top bar and the browser tab. "Christmas Community" by default. |
-| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
-| `LANGUAGE` | `en-us` (the default) or `fr-fr`. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
-| `PFP` | `"false"` turns off profile pictures. |
+| `LANGUAGE` | `en-us` (the default) or `fr-fr`; other codes in `src/languages` work but are partly untranslated. Visitors get their browser's language when the site offers it, and this one otherwise. Each visitor can also pick one at the bottom of any page. |
+| `PFP` | `"false"` turns off profile pictures. Keep the quotes, here and for the other `"true"` and `"false"` values. |
 
 The site options, such as the login duration, are set by the admin on the site itself: see [Site options](admin-guide.md#site-options).
 
@@ -90,9 +90,10 @@ The site options, such as the login duration, are set by the admin on the site i
 
 | Setting | What it does |
 |---|---|
-| `SINGLE_LIST` | `"true"` turns the site into one list, the admin's, for a wedding or birthday registry. |
-| `LISTS_PUBLIC` | `"true"` lets anyone with the address read the lists without logging in. Reserving still needs an account. |
-| `GUEST_PASSWORD` | Lets visitors without an account read the lists and reserve gifts, by adding `?pw=` and this password to the address of any page. Their reservations show as "a guest". It turns `LISTS_PUBLIC` off. The password ends up in addresses and logs, so don't reuse a real one. |
+| `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
+| `SINGLE_LIST` | `"true"` sends everyone to the admin's list, for a wedding or birthday registry. Keep a single admin with it. |
+| `LISTS_PUBLIC` | `"true"` lets anyone with the address read the lists without logging in. Reserving still needs an account. Visitors without an account see who reserved what, so a list's owner can too, by logging out. |
+| `GUEST_PASSWORD` | Lets visitors without an account read the lists and reserve gifts, by adding `?pw=` and this password to the address of any page; their browser then remembers it. All guests count as one person, "a guest". It turns `LISTS_PUBLIC` off. As with `LISTS_PUBLIC`, guests see who reserved what. The password ends up in addresses and logs, so don't reuse a real one. |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Adds a "Sign in with Google" button. Register `ROOT_URL` followed by `auth/oidc/redirect` and by `auth/oidc/link/redirect` as redirect addresses with Google. For another provider, also set `OIDC_PROVIDER_NAME`, `OIDC_ISSUER`, `OIDC_AUTHORIZATION_URL`, `OIDC_TOKEN_URL` and `OIDC_USERINFO_URL`. People link their account from their profile. |
 | `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
 | `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community has a newer version, checked on GitHub every hour. This fork doesn't follow its releases one by one, so it's off by default. |
@@ -111,17 +112,23 @@ handle /gifts/* {
 }
 ```
 
-Moving an existing site to a new address logs everyone out, and invitation links already sent stop working.
+Moving an existing site to a new domain logs everyone out. To keep bookmarks and invitation links working, have the old address redirect to the new one, for example `redir https://example.org/gifts{uri} permanent` in the old site's Caddy block.
 
 ## Your data
 
 Everything the site keeps is in the `data` folder: lists, accounts, uploaded pictures, and the key that keeps people logged in. The container writes it as root.
 
-**To back it up**, stop the site for the few seconds of the copy, then copy the folder somewhere else, ideally on another machine. For example, as a nightly cron job of root's:
+**To back it up**, stop the site for the few seconds of the copy, and copy the folder, ideally to another machine. As a script that cron can run each night as root:
 
 ```sh
-cd /path/to/wishlist && docker compose stop && cp --archive data "/backups/wishlist-$(date +%F)"; docker compose start
+#!/bin/sh
+cd /path/to/wishlist || exit 1
+docker compose stop
+cp --archive data "/backups/wishlist-$(date +%F-%H%M)"
+docker compose start
 ```
+
+Then send `/backups` off the machine with whatever you already use, and delete old copies now and then.
 
 **To restore**, on the same or a new machine: set up `app` and `compose.yaml` as above, put the saved folder in place as `data`, and only then start the site. If it started first with an empty `data`, stop it and replace the folder.
 
@@ -138,33 +145,12 @@ Your data stays in `data`.
 
 ## Without Docker
 
-The site runs on Node.js 24. In the repository's folder:
+The site runs on Node.js 24. In the repository's folder, as the user that will run it:
 
 ```sh
 npm install
 npm run build
-HOST=127.0.0.1 PORT=3000 ROOT_URL=https://wishlist.example.org/ npm start
+npm start
 ```
 
-`npm start` must run from the repository's folder. The data then lives in its `dbs` folder. Without `HOST`, the site listens on every network interface.
-
-<details>
-<summary>A systemd service</summary>
-
-```ini
-[Unit]
-Description=Family wishlists
-After=network.target
-
-[Service]
-WorkingDirectory=/opt/wishlist
-ExecStart=/usr/bin/npm start
-Environment=HOST=127.0.0.1 PORT=3000 ROOT_URL=https://wishlist.example.org/
-Restart=on-failure
-User=wishlist
-
-[Install]
-WantedBy=multi-user.target
-```
-
-</details>
+`npm start` must run from that folder, which also holds the data, in `dbs`. The site answers on port 3000 (`PORT` changes it). Settings go in a `.env` file there, one `NAME=value` per line, and `HOST=127.0.0.1` keeps the site off the network for a reverse proxy on the same machine; without it, it listens on every network interface. To back it up, stop it and copy `dbs`.

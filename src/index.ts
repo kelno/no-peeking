@@ -78,7 +78,9 @@ async function findAccount(username: string) {
 passport.use(
   'local',
   new LocalStrategy((username, password, done) => {
-    username = username.trim()
+    // Fork: as text, since a field sent twice arrives as a list, on which trim() threw and answered an error page
+    username = String(username).trim()
+    password = String(password)
     findAccount(username)
       .then((doc: any) => {
         // Fork: an account whose invite wasn't used yet has no password, and bcrypt failed on it without a word

@@ -67,14 +67,16 @@ export default function ({ db, ensurePfp }) {
     'hatSize',
     'phoneModel',
   ]
+  const INFO_MAX_LENGTH = 100
   router.post('/info', verifyAuth(), async (req, res) => {
     if (!req.user.info) {
       req.user.info = {}
     }
+    // Fork: as text of a sensible length, since a field sent twice arrived as a list and was saved as one; and not
+    // written to the log, as upstream did with everyone's sizes
     for (const [k, v] of Object.entries(req.body)) {
-      console.log({ k, v })
       if (!INFO_KEYS.includes(k)) continue
-      req.user.info[k] = v
+      req.user.info[k] = String(v ?? '').slice(0, INFO_MAX_LENGTH)
     }
     await db.put(req.user)
     req.flash('success', _CC.lang('PROFILE_UPDATE_INFO_SUCCESS'))

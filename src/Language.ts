@@ -71,11 +71,7 @@ export function isOfferedLanguage(code: string) {
 }
 
 function chosenLanguage(req) {
-  const match = /(?:^|;\s*)christmas_community\.lang=([^;]*)/.exec(
-    req.headers.cookie ?? '',
-  )
-  if (!match) return null
-  const code = match[1].toLowerCase()
+  const code = String(req.cookies?.[LANGUAGE_COOKIE] ?? '').toLowerCase()
   return isOfferedLanguage(code) ? code : null
 }
 

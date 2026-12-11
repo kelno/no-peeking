@@ -42,6 +42,8 @@ app.set('base', config.base)
 app.set('trust proxy', config.trustProxy)
 
 // Fork: first, so that everything after it runs in the visitor's language (Language.ts)
+// Fork: cookies first, since the language middleware reads the visitor's chosen language from one
+app.use(CookieParser())
 app.use((await import('./Language.js')).languageMiddleware)
 
 // https://github.com/Wingysam/Christmas-Community/issues/17#issuecomment-1824863081
@@ -260,7 +262,6 @@ app.use((_req, res, next) => {
 // form or link of the app uses nested fields
 app.set('query parser', 'simple')
 app.use(BodyParser.urlencoded({ extended: false }))
-app.use(CookieParser())
 // Fork: express-session gives each new session a copy of this object, so changing it changes how long logins made
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {

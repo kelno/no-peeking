@@ -76,7 +76,8 @@ export default function (db) {
         const compiledNotes = {}
         if (_CC.settings.get('markdownNotes')) {
           for (const item of items) {
-            compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note))
+            // Fork: gifts added without a note before add() stored one as text
+            compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note ?? ''))
           }
         }
 

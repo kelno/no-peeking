@@ -67,9 +67,10 @@ export class Wishlist {
   }
 
   async add({ itemUrlOrName, suggest, note, addedBy }) {
-    // Fork: a field sent twice arrives as a list, which broke the page that showed it
+    // Fork: a field sent twice arrives as a list, and a missing note was kept as nothing, which both broke the page
+    // that showed it
     itemUrlOrName = itemUrlOrName == null ? '' : `${itemUrlOrName}`
-    note = note == null ? undefined : `${note}`
+    note = note == null ? '' : `${note}`
     if (!itemUrlOrName) {
       throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
     }

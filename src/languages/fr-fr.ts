@@ -115,8 +115,9 @@ export const strings = {
     'Votre lien de confirmation a expiré. Veuillez en demander un nouveau.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de confirmation invalide`,
   CONFIRM_ACCOUNT_HEADER_VALID: 'Choisissez votre mot de passe', // Fork: says what the page is for
+  // Fork: says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
-    "Ce lien de confirmation n'est pas valide, peut-être que le compte a été supprimé ou que certains caractères à la fin ont été enlevés?",
+    "Ce lien n'est pas valide. Si vous avez déjà choisi votre mot de passe avec lui, connectez-vous avec votre nom et ce mot de passe. Sinon, la fin du lien a peut-être été coupée, ou le compte a été supprimé.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Enregistrer mon mot de passe',
   CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
@@ -125,6 +126,9 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,
   CONFIRM_ACCOUNT_SUCCESS: `Bienvenue à ${_CC.config.siteTitle}!`,
+  // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
+  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName) =>
+    `Ce lien est celui de ${linkName}, mais ce navigateur est connecté au compte de ${currentName}. Pour utiliser le compte de ${linkName}, déconnectez-vous, puis connectez-vous avec son nom et son mot de passe.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
     'Ce lien a déjà servi : connectez-vous avec votre nom et le mot de passe que vous avez choisi.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
@@ -245,7 +249,7 @@ export const strings = {
   RESET_PASSWORD_GREETING_EXPIRED:
     'Votre lien de réinitialisation a expiré. Veuillez en demander un nouveau.',
   RESET_PASSWORD_GREETING_INVALID:
-    "Ce lien de réinitialisation n'est pas valide, peut-être le lien a-t-il expriré ou certains caractères à la fin ont-ils été enlevés?",
+    "Ce lien de réinitialisation n'est pas valide. Si vous avez déjà choisi un nouveau mot de passe avec lui, connectez-vous avec ce mot de passe. Sinon, le lien a été annulé, ou la fin du lien a été coupée.", // Fork
   RESET_PASSWORD_GREETING_VALID: (name) =>
     `Bonjour ${name} ! Inventez ici un nouveau mot de passe : c'est avec lui que vous vous connecterez désormais.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de réinitialisation invalide`,

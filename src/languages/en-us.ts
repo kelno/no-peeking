@@ -103,8 +103,9 @@ export const strings = {
     'Your confirmation link has expired. Please ask for a new one.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Confirmation Link Invalid`,
   CONFIRM_ACCOUNT_HEADER_VALID: 'Choose your password', // Fork: says what the page is for
+  // Fork: says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
-    "This confirmation link isn't valid, perhaps the account was deleted or some characters at the end got cut off?",
+    "This link isn't valid. If you already chose your password with it, log in with your name and that password. Otherwise, some characters at the end may have been cut off, or the account was deleted.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
   CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
@@ -112,6 +113,9 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
+  // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
+  ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName) =>
+    `This link is ${linkName}'s, but this browser is logged in as ${currentName}. To use ${linkName}'s account, log out, then log in with ${linkName}'s name and password.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
     'This link was already used: log in with your name and the password you chose.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
@@ -229,7 +233,7 @@ export const strings = {
   RESET_PASSWORD_GREETING_EXPIRED:
     'Your reset link has expired. Please ask for a new one.',
   RESET_PASSWORD_GREETING_INVALID:
-    "This reset link isn't valid, perhaps the link was canceled or some characters at the end got cut off?",
+    "This reset link isn't valid. If you already chose a new password with it, log in with that password. Otherwise, the link was canceled, or some characters at the end got cut off.", // Fork
   RESET_PASSWORD_GREETING_VALID: (name) =>
     `Hello ${name}! Make up a new password here; you'll log in with it from now on.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Reset Link Invalid`,

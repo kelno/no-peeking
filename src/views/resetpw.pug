@@ -34,4 +34,7 @@ block content
   else
     //- Fork: upstream named a string no language has
     +icon('fas fa-frown-open', lang('RESET_PASSWORD_GREETING_INVALID'))
+    //- Fork: the likeliest reason is a link already used, so the way to the login is right there
+    if !req.isAuthenticated() || req.user._id === '_CCUNKNOWN'
+      a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')
           

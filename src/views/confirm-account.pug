@@ -33,4 +33,7 @@ block content
       +icon('fas fa-frown-open', lang('CONFIRM_ACCOUNT_EXPIRED'))
   else
     +icon('fas fa-frown-open', lang('CONFIRM_ACCOUNT_INVALID'))
+    //- Fork: the likeliest reason is a link already used, so the way to the login is right there
+    if !req.isAuthenticated() || req.user._id === '_CCUNKNOWN'
+      a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')
           

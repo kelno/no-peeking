@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt-nodejs'
+import { checkPassword, hashPassword } from '../../utils/passwords.js'
 import express from 'express'
 
 export default function (db) {
@@ -23,24 +23,30 @@ export default function (db) {
     if (doc.expiry < new Date().getTime())
       return res.redirect(`/confirm-account/${req.params.code}`)
 
-    bcrypt.hash(req.body.password, null, null, async (err, passwordHash) => {
-      if (err) throw err
+    doc.password = await hashPassword(req.body.password)
+    delete doc.signupToken
+    delete doc.expiry
 
-      doc.password = passwordHash
-      delete doc.signupToken
-      delete doc.expiry
-
+    try {
       await db.put(doc)
+    } catch {
+      // Fork: the same link posted twice at once (a double tap) loses to the first post. Upstream's failed save went
+      // unhandled inside bcrypt's callback and stopped the app. If the first post saved this same password, this one
+      // logs in too, since the browser shows the answer to the last tap.
+      const saved = await db.get(doc._id)
+      if (!(await checkPassword(req.body.password, saved.password))) {
+        return res.redirect(`/confirm-account/${req.params.code}`)
+      }
+    }
 
-      req.login({ _id: doc._id }, (err) => {
-        if (err) {
-          console.log(err)
-          req.flash('error', err.message)
-          return res.redirect('/')
-        }
-        req.flash('success', _CC.lang('CONFIRM_ACCOUNT_SUCCESS'))
-        res.redirect('/')
-      })
+    req.login({ _id: doc._id }, (err) => {
+      if (err) {
+        console.log(err)
+        req.flash('error', err.message)
+        return res.redirect('/')
+      }
+      req.flash('success', _CC.lang('CONFIRM_ACCOUNT_SUCCESS'))
+      res.redirect('/')
     })
   })
 

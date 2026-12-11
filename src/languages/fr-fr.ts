@@ -13,7 +13,7 @@ export const strings = {
     "<b>Attention</b>: Ces options <b>supprime les données</b>! Pensez à faire une sauvegarde avant d'utiliser cette option.",
   ADMIN_SETTINGS_CLEARDB_HEADER: 'Suppression des données',
   ADMIN_SETTINGS_CLEARDB_SUCCESS: "Suppression de toutes les listes d'envies.",
-  ADMIN_SETTINGS_HEADER: 'Paramètres Administrateurs',
+  ADMIN_SETTINGS_HEADER: 'Administration', // Fork: shorter, at the owner's request
   // Fork: the site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Options du site',
   ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists:
@@ -141,7 +141,7 @@ export const strings = {
   LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS:
     'Ce compte externe est déjà associé à un autre compte sur ce site !',
   LOGOUT_BUTTON: 'Deconnexion',
-  NAVBAR_ADMIN: 'Paramètres Administrateur',
+  NAVBAR_ADMIN: 'Administration', // Fork: as ADMIN_SETTINGS_HEADER
   NAVBAR_LOGIN: 'Connexion',
   NAVBAR_LOGOUT: 'Deconnexion',
   NAVBAR_PROFILE: 'Profil',

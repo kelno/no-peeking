@@ -212,6 +212,8 @@ app.use(CookieParser())
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {
   maxAge: _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY,
+  // Fork: no form of the app carries a token, so the browser must not send the login with another site's posts
+  sameSite: 'lax' as const,
 }
 _CC.settings.onChange(() => {
   sessionCookie.maxAge = _CC.settings.get('sessionMaxAgeDays') * SESSION_DAY

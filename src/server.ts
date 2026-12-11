@@ -271,6 +271,28 @@ _CC.settings.onChange(() => {
 const sessionStore = new SessionStore(
   new PouchDB('sessions', { auto_compaction: true }),
 )
+// Logins made before the store kept the cookie's options (before 2026-12-11) got a session cookie without a path,
+// which the browser files under the site's path ("/noel" for "/noel/"). Being more specific than the real one at "/",
+// it is sent first and read instead, so once its session has ended, by a logout or its expiry, every new login is
+// hidden behind it. A request carrying the session cookie more than once has those stale ones cleared, and uses the
+// last one, since browsers send cookies with longer paths first, so the one at "/" comes last.
+app.use((req, res, next) => {
+  const cookies = req.headers.cookie?.split(/;\s*/) ?? []
+  const isSession = (cookie: string) =>
+    cookie.startsWith('christmas_community.connect.sid=')
+  if (cookies.filter(isSession).length > 1) {
+    const last = cookies.findLast(isSession)
+    req.headers.cookie = cookies
+      .filter((cookie) => !isSession(cookie) || cookie === last)
+      .join('; ')
+    for (const path of new Set([config.base, config.base.replace(/\/$/, '')])) {
+      if (path && path !== '/') {
+        res.clearCookie('christmas_community.connect.sid', { path })
+      }
+    }
+  }
+  next()
+})
 app.use(
   session({
     secret: config.secret,

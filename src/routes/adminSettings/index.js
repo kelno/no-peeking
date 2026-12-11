@@ -314,7 +314,8 @@ export default function ({ db, ensurePfp }) {
       const { rows } = await db.allDocs()
       for (const row of rows) {
         const wishlist = await _CC.wishlistManager.get(row.id)
-        for (const item of wishlist.items) {
+        // Fork: over a copy, since remove() splices the list, which skipped the item after each removed one
+        for (const item of [...wishlist.items]) {
           if (item.addedBy === userToRemove._id) {
             await wishlist.remove(item.id)
           } else if (item.pledgedBy === userToRemove._id) {

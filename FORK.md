@@ -46,6 +46,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **Uploaded profile pictures load under a path** (`src/index.ts`): upstream served `uploads/` at the domain's root while pages asked for it under the site's path, so under `/noel/` every uploaded picture was missing. It's now served under the site's path. homepie has profile pictures off for that reason. Found by the docs session.
 - **`HOST` chooses the interface to listen on** (`src/index.ts`, `src/config/index.ts`): upstream always listened on every interface; without `HOST`, it still does. Found by the docs session.
 - **No self-updating dependency unless asked** (`src/manager.js`, the `npm start` entry): upstream ran `npm update get-product-name` every hour and restarted the app, so a server installed and ran new code by itself; it's now off unless `UPDATE_GPD=true`. homepie's deploy runs `built/index.js` directly, without the manager. Found by the docs session.
+- **Removing a user removes all their gifts** (`src/routes/adminSettings/index.js`): upstream walked a list while removing from it, so the gift after each removed one stayed, sometimes as a reservation nobody could cancel that still counted on the home page. Found by the docs session.
 
 ## Not differences
 

@@ -221,6 +221,7 @@ export const strings = {
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optional',
   WISHLIST_PLEDGE_DUPLICATE: 'Item already pledged for',
+  WISHLIST_PLEDGE_OWN_GUARD: 'You cannot pledge an item on your own wishlist',
   WISHLIST_PLEDGE_ITEM: 'Pledge item',
   WISHLIST_PLEDGE_SUCCESS: 'Successfully pledged for item!',
   WISHLIST_PLEDGE: 'Pledge',

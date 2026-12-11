@@ -234,6 +234,8 @@ export const strings = {
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
   WISHLIST_PLEDGE_DUPLICATE: 'Article déjà promis pour',
+  WISHLIST_PLEDGE_OWN_GUARD:
+    'Vous ne pouvez pas réserver un article de votre propre liste',
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
   WISHLIST_PLEDGE_SUCCESS: "L'article a été promis avec succès!",
   WISHLIST_PLEDGE: "Je l'offre",

@@ -113,6 +113,11 @@ export default function (db) {
 
   router.post('/:user/pledge/:itemId', verifyAuth(), async (req, res) => {
     try {
+      // Fork: no button leads here on one's own list, but a hand-made request would tell its owner whether the item is reserved
+      if (req.user._id === req.params.user) {
+        throw new Error(_CC.lang('WISHLIST_PLEDGE_OWN_GUARD'))
+      }
+
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.itemId)
 

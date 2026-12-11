@@ -59,11 +59,12 @@ export const strings = {
     'Vous ne pouvez pas vous supprimer vous même.',
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} n'est plus un administrateur.`,
+  ADMIN_SETTINGS_USERS_MISSING: (name) =>
+    `Il n'y a pas de compte nommé « ${name} ».`, // Fork
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED:
     "Aucun nom d'utilisateur fourni",
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'cet utilisateur est déjà administrateur',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'Utilisateur non trouvé.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} est maintenant un administrateur.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Utilisateur renommé!',

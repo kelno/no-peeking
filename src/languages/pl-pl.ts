@@ -33,8 +33,6 @@ export const strings = {
     'Nazwa użytkownika nie może być pusta',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'Użytkownik już jest administratorem',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND:
-    'Użytkownik nie został znaleziony',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} jest teraz administratorem`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Zmieniono nazwę użytkownika!',

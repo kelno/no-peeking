@@ -32,8 +32,6 @@ export const strings = {
     'Nu a fost completat numele de utilizator.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'utilizatorul este deja administrator',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND:
-    'Utilizatorul nu a putut fi găsit.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} este acum un administrator.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Utilizator redenumit!',

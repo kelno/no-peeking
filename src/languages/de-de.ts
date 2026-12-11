@@ -29,7 +29,6 @@ export const strings = {
     `${name} ist nun kein Admin mehr.`,
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'Kein Nutzername angegeben',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN: 'Nutzer ist bereits Admin',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'Nutzer nicht gefunden.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} ist nun ein Admin.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Nutzer umbenannt!',

@@ -27,8 +27,6 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'Brugernavn er påkrævet',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'Brugeren er allerede administrator',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND:
-    'Brugeren blev ikke fundet',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} er nu administrator.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Omdøb bruger',

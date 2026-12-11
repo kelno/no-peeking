@@ -30,8 +30,6 @@ export const strings = {
     'Geen gebruikersnaam opgegeven',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'gebruiker is al een administrator',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND:
-    'Gebruiker niet gevonden.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} is nu een administrator.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Gebruiker hernoemd!',

@@ -55,9 +55,9 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SELF: 'You cannot demote yourself.',
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} is no longer an admin.`,
+  ADMIN_SETTINGS_USERS_MISSING: (name) => `There's no account named "${name}".`, // Fork
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'No username provided',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN: 'user is already admin',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'User not found.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} is now an admin.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Renamed user!',

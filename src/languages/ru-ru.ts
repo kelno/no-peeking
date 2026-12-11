@@ -32,7 +32,6 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'Имя пользователя не указано',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'Пользователь уже является администратором',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'Пользователь не найден.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} теперь администратор.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Пользователь переименован!',

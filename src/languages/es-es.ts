@@ -31,8 +31,6 @@ export const strings = {
     'No se ha proporcionado un nombre de usuario.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'Este usuario ya es administrador.',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND:
-    'No se encuentra este usuario.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `${name} ahora es administrador.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: '¡Nombre cambiado!',

@@ -29,7 +29,6 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'Nevybrán žádný uživatel.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
     'Uživatel již má oprávnění správce.',
-  ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND: 'Uživatel nenalezen.',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name) =>
     `Oprávnění spravce přidělena ${name}.`,
   ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER: 'Uživatel přejmenován!',

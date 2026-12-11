@@ -18,8 +18,26 @@ const SECRET_TOKEN_LIFETIME =
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
 
-  router.get('/', verifyAuth(), (req, res) => {
+  // Fork: every page here is the admin's, checked once for all of them (upstream checked it in each route)
+  router.use(verifyAuth(), (req, res, next) => {
     if (!req.user.admin) return res.redirect('/')
+    next()
+  })
+
+  // Fork: the account a route names, read once. A name that matches no account goes back to the admin page with a
+  // message, where upstream answered a 404 page for some routes and PouchDB's raw error for others.
+  router.param('username', async (req, res, next, username) => {
+    try {
+      req.account = await db.get(username)
+      next()
+    } catch (error) {
+      if (error.status !== 404) return next(error)
+      req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_MISSING', username))
+      res.redirect('/admin-settings')
+    }
+  })
+
+  router.get('/', (_req, res) => {
     db.allDocs({ include_docs: true })
       .then((docs) => {
         res.render('adminSettings', {
@@ -33,8 +51,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   // Fork: the site's options (structures/Settings.js). An unchecked checkbox sends nothing, so absent means off.
-  router.post('/options', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
+  router.post('/options', async (req, res) => {
     try {
       const text = (value) =>
         String(value ?? '')
@@ -59,9 +76,7 @@ export default function ({ db, ensurePfp }) {
     res.redirect('/admin-settings')
   })
 
-  router.post('/add', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
-
+  router.post('/add', async (req, res) => {
     const username = cleanName(req.body.newUserUsername)
     if (!username) {
       return db
@@ -100,53 +115,40 @@ export default function ({ db, ensurePfp }) {
     res.redirect(`/admin-settings/edit/${username}`)
   })
 
-  router.get('/edit/:userToEdit', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
-    const doc = await db.get(req.params.userToEdit)
+  router.get('/edit/:username', async (req, res) => {
+    const doc = req.account
     delete doc.password
     res.render('admin-user-edit', { user: doc })
   })
 
-  router.post(
-    '/edit/refresh-signup-token/:userToEdit',
-    verifyAuth(),
-    async (req, res) => {
-      if (!req.user.admin) return res.redirect('/')
-      const doc = await db.get(req.params.userToEdit)
-      doc.signupToken = nanoid(SECRET_TOKEN_LENGTH)
-      doc.expiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
-      await db.put(doc)
-      return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
-    },
-  )
+  router.post('/edit/refresh-signup-token/:username', async (req, res) => {
+    const doc = req.account
+    doc.signupToken = nanoid(SECRET_TOKEN_LENGTH)
+    doc.expiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
+    await db.put(doc)
+    return res.redirect(`/admin-settings/edit/${req.params.username}`)
+  })
 
-  router.post('/edit/resetpw/:userToEdit', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
-    const doc = await db.get(req.params.userToEdit)
+  router.post('/edit/resetpw/:username', async (req, res) => {
+    const doc = req.account
     doc.pwToken = nanoid(SECRET_TOKEN_LENGTH)
     doc.pwExpiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
     await db.put(doc)
-    return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
+    return res.redirect(`/admin-settings/edit/${req.params.username}`)
   })
 
-  router.post(
-    '/edit/cancelresetpw/:userToEdit',
-    verifyAuth(),
-    async (req, res) => {
-      if (!req.user.admin) return res.redirect('/')
-      const doc = await db.get(req.params.userToEdit)
-      delete doc.pwToken
-      delete doc.pwExpiry
-      await db.put(doc)
-      return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
-    },
-  )
+  router.post('/edit/cancelresetpw/:username', async (req, res) => {
+    const doc = req.account
+    delete doc.pwToken
+    delete doc.pwExpiry
+    await db.put(doc)
+    return res.redirect(`/admin-settings/edit/${req.params.username}`)
+  })
 
-  router.post('/edit/rename/:userToRename', verifyAuth(), async (req, res) => {
-    // Fork: admins only. Upstream let anyone rename themself by a hand-made post, which no page offers, and which
+  router.post('/edit/rename/:username', async (req, res) => {
+    // Fork: admins only, as every route here. Upstream let anyone rename themself by a hand-made post, which no page offers, and which
     // changes their login and their list's address; the name others see is the display name (profile).
-    if (!req.user.admin) return res.redirect('/')
-    const oldName = req.params.userToRename
+    const oldName = req.params.username
     // Fork: the checks below look at the name as it will be saved, since "Papi " answered PouchDB's raw errors
     const newName = cleanName(req.body.newUsername)
     if (!newName) {
@@ -167,7 +169,7 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${oldName}`)
     }
 
-    const userDoc = await db.get(oldName)
+    const userDoc = req.account
     userDoc._id = newName
     delete userDoc._rev
     try {
@@ -200,81 +202,52 @@ export default function ({ db, ensurePfp }) {
     }
   })
 
-  router.post(
-    '/edit/impersonate/:userToEdit',
-    verifyAuth(),
-    async (req, res) => {
-      if (!req.user.admin) return res.redirect('/')
-      const target = req.params.userToEdit
-      try {
-        await db.get(target)
-      } catch {
-        req.flash('error', _CC.lang('WISHLIST_FETCH_FAIL'))
-        return res.redirect('/admin-settings')
+  router.post('/edit/impersonate/:username', async (req, res) => {
+    const target = req.params.username
+    if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
+    // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
+    req.login(actingAs(req, target), (err) => {
+      if (err) {
+        req.flash('error', errorText(err))
+        return res.redirect(`/admin-settings/edit/${target}`)
       }
-      if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
-      // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
-      req.login(actingAs(req, target), (err) => {
-        if (err) {
-          req.flash('error', errorText(err))
-          return res.redirect(`/admin-settings/edit/${target}`)
-        }
-        res.redirect(`/wishlist/${target}`)
-      })
-    },
-  )
+      res.redirect(`/wishlist/${target}`)
+    })
+  })
 
-  router.post(
-    '/edit/promote/:userToPromote',
-    verifyAuth(),
-    async (req, res) => {
-      if (!req.user.admin) return res.redirect('/')
-      const user = await db.get(req.params.userToPromote)
-      if (!user) {
-        req.flash(
-          'error',
-          _CC.lang('ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND'),
-        )
-        return res.redirect(`/admin-settings/edit/${req.params.userToPromote}`)
-      }
-      if (user.admin) {
-        req.flash(
-          'error',
-          _CC.lang('ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN'),
-        )
-        return res.redirect(`/admin-settings/edit/${req.params.userToPromote}`)
-      }
-
-      user.admin = true
-      await db.put(user)
-
-      req.flash(
-        'success',
-        _CC.lang('ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS', user._id),
-      )
-      return res.redirect(`/admin-settings/edit/${req.params.userToPromote}`)
-    },
-  )
-
-  router.post('/edit/demote/:userToDemote', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
-    if (req.user._id === req.params.userToDemote) {
-      req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SELF'))
-      return res.redirect(`/admin-settings/edit/${req.params.userToDemote}`)
-    }
-
-    const user = await db.get(req.params.userToDemote)
-
-    if (!user) {
+  router.post('/edit/promote/:username', async (req, res) => {
+    const user = req.account
+    if (user.admin) {
       req.flash(
         'error',
-        _CC.lang('ADMIN_SETTINGS_USERS_EDIT_PROMOTE_DEMOTE_NOT_FOUND'),
+        _CC.lang('ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN'),
       )
-      return res.redirect(`/admin-settings/edit/${req.params.userToDemote}`)
+      return res.redirect(`/admin-settings/edit/${req.params.username}`)
     }
+
+    user.admin = true
+    await db.put(user)
+
+    req.flash(
+      'success',
+      _CC.lang(
+        'ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS',
+        _CC.displayNames.get(user._id),
+      ),
+    )
+    return res.redirect(`/admin-settings/edit/${req.params.username}`)
+  })
+
+  router.post('/edit/demote/:username', async (req, res) => {
+    if (req.user._id === req.params.username) {
+      req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SELF'))
+      return res.redirect(`/admin-settings/edit/${req.params.username}`)
+    }
+
+    const user = req.account
     if (!user.admin) {
       req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DEMOTE_NOT_ADMIN'))
-      return res.redirect(`/admin-settings/edit/${req.params.userToDemote}`)
+      return res.redirect(`/admin-settings/edit/${req.params.username}`)
     }
 
     user.admin = false
@@ -282,17 +255,18 @@ export default function ({ db, ensurePfp }) {
 
     req.flash(
       'success',
-      _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS', user._id),
+      _CC.lang(
+        'ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS',
+        _CC.displayNames.get(user._id),
+      ),
     )
-    return res.redirect(`/admin-settings/edit/${req.params.userToDemote}`)
+    return res.redirect(`/admin-settings/edit/${req.params.username}`)
   })
 
-  router.post('/edit/remove/:userToRemove', verifyAuth(), async (req, res) => {
+  router.post('/edit/remove/:username', async (req, res) => {
     let walking = false
     try {
-      if (!req.user.admin) return res.redirect('/')
-
-      const userToRemove = await db.get(req.params.userToRemove)
+      const userToRemove = req.account
       if (userToRemove.admin) {
         req.flash(
           'error',
@@ -335,7 +309,7 @@ export default function ({ db, ensurePfp }) {
         'success',
         _CC.lang(
           'ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS',
-          req.params.userToRemove,
+          _CC.displayNames.get(req.params.username),
         ),
       )
     } catch (error) {
@@ -346,7 +320,7 @@ export default function ({ db, ensurePfp }) {
         walking
           ? _CC.lang(
               'ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED',
-              _CC.displayNames.get(req.params.userToRemove),
+              _CC.displayNames.get(req.params.username),
               errorText(error),
             )
           : errorText(error),
@@ -356,14 +330,11 @@ export default function ({ db, ensurePfp }) {
     res.redirect('/admin-settings')
   })
 
-  router.get('/clear-wishlists', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
+  router.get('/clear-wishlists', async (_req, res) => {
     res.render('admin-clear-wishlists')
   })
 
-  router.post('/clear-wishlists', verifyAuth(), async (req, res) => {
-    if (!req.user.admin) return res.redirect('/')
-
+  router.post('/clear-wishlists', async (req, res) => {
     await changeEveryUser(db, (user) => {
       user.wishlist = []
       // Fork: and the season's notes about removed gifts (Wishlist.remove), which would show next season

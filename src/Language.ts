@@ -1,4 +1,5 @@
 import fs from 'fs/promises'
+import { AsyncLocalStorage } from 'async_hooks'
 
 import * as nativeLanguage from './languages/en-us.js'
 import config from './config/index.js'
@@ -14,16 +15,71 @@ if (!validLanguages.includes(config.language)) {
   process.exit(1)
 }
 
-const language = await import(`./languages/${config.language}.js`)
+// Fork: every language is loaded, and each request is served in its visitor's language when the site has all of
+// it (languageMiddleware); `LANGUAGE` is the default, for every other visitor and outside requests. Upstream
+// served everyone in `LANGUAGE`.
+const languages = new Map()
+for (const code of validLanguages) {
+  languages.set(code, await import(`./languages/${code}.js`))
+}
 
-if (_CC.moment.locale(language.momentLocale) !== language.momentLocale) {
+const defaultLanguage = languages.get(config.language)
+if (
+  _CC.moment.locale(defaultLanguage.momentLocale) !==
+  defaultLanguage.momentLocale
+) {
   console.error(
     `${_CC.moment.locale()} Failed to load language ${config.language}, moment locale missing. Valid locales: ${_CC.moment.locales().join(', ')}`,
   )
   process.exit(1)
 }
 
+// A language is offered to visitors only when it has every string, since a missing one shows in English with a
+// "not yet translated" note; most of upstream's translations lack the fork's strings.
+const nativeKeys = Object.keys(nativeLanguage.strings)
+const offeredLanguages = [...languages.keys()].filter(
+  (code) =>
+    code === config.language ||
+    (_CC.moment.locales().includes(languages.get(code).momentLocale) &&
+      nativeKeys.every((key) => key in languages.get(code).strings)),
+)
+
+// The browser's languages, most wanted first: the first one the site offers, exactly ("fr-fr") or by its main
+// language ("fr-be" gets "fr-fr", the default first if it shares it)
+export function pickLanguage(accepted: string[]) {
+  for (const tag of accepted.map((tag) => tag.toLowerCase())) {
+    if (tag === '*') return config.language
+    if (offeredLanguages.includes(tag)) return tag
+    const primary = tag.split('-')[0]
+    const sameLanguage = offeredLanguages.filter(
+      (code) => code.split('-')[0] === primary,
+    )
+    if (sameLanguage.includes(config.language)) return config.language
+    if (sameLanguage.length) return sameLanguage[0]
+  }
+  return config.language
+}
+
+const requestLanguage = new AsyncLocalStorage<string>()
+
+export function languageMiddleware(req, res, next) {
+  res.vary('Accept-Language')
+  const code = pickLanguage(req.acceptsLanguages())
+  res.locals.language = code
+  requestLanguage.run(code, next)
+}
+
+function currentLanguage() {
+  return languages.get(requestLanguage.getStore() ?? config.language)
+}
+
+// A date in the current request's language
+export function localMoment(date) {
+  return _CC.moment(date).locale(currentLanguage().momentLocale)
+}
+
 export default function lang(key, ...args) {
+  const language = currentLanguage()
   const lang = language.strings[key]
   if (!lang) {
     const nativeString = nativeLanguage.strings[key] ?? key

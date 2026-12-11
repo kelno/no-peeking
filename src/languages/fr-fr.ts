@@ -140,6 +140,9 @@ export const strings = {
   LOGIN_SSO_UNLINK_FAILURE: 'Impossible de dissocier le compte',
   LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS:
     'Ce compte externe est déjà associé à un autre compte sur ce site !',
+  // Fork: the one string French lacked, so that French counts as complete (Language.ts)
+  LOGIN_SSO_CREATED_USER: (username) =>
+    `Bienvenue, ${username} ! Votre compte a été créé et votre session est ouverte.`,
   LOGOUT_BUTTON: 'Deconnexion',
   NAVBAR_ADMIN: 'Administration', // Fork: as ADMIN_SETTINGS_HEADER
   NAVBAR_LOGIN: 'Connexion',

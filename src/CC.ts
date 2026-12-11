@@ -14,7 +14,9 @@ const CC = {
 CC.packageJson = JSON.parse(await fs.readFile('package.json', 'utf-8'))
 
 CC.config = (await import('./config/index.js')).default
-CC.lang = (await import('./Language.js')).default
+const Language = await import('./Language.js')
+CC.lang = Language.default
+CC.localMoment = Language.localMoment
 
 const PouchDB = (await import('./PouchDB.js')).default
 CC.usersDb = new PouchDB('users')

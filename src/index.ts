@@ -38,6 +38,9 @@ const app = express()
 app.set('base', config.base)
 app.set('trust proxy', config.trustProxy)
 
+// Fork: first, so that everything after it runs in the visitor's language (Language.ts)
+app.use((await import('./Language.js')).languageMiddleware)
+
 // https://github.com/Wingysam/Christmas-Community/issues/17#issuecomment-1824863081
 app.use((req, res, next) => {
   if (

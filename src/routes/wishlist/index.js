@@ -137,7 +137,7 @@ export default function (db) {
       }
 
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
+      const item = await wishlist.get(req.params.itemId, req.user)
 
       if (item.pledgedBy !== undefined) {
         throw new Error(_CC.lang('WISHLIST_PLEDGE_DUPLICATE'))
@@ -154,7 +154,7 @@ export default function (db) {
   router.post('/:user/unpledge/:itemId', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
+      const item = await wishlist.get(req.params.itemId, req.user)
 
       const pledgedByUser = item.pledgedBy === req.user._id
       if (!pledgedByUser) {
@@ -174,7 +174,7 @@ export default function (db) {
   router.post('/:user/remove/:itemId', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
+      const item = await wishlist.get(req.params.itemId, req.user)
 
       const addedByUser = item.addedBy === req.user._id
       if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
@@ -201,6 +201,7 @@ export default function (db) {
         if (!wishlist.canBeManagedBy(req.user)) {
           throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
         }
+        await wishlist.get(req.params.itemId, req.user)
 
         if (req.params.direction === 'top') {
           await wishlist.moveTop(req.params.itemId)
@@ -226,7 +227,7 @@ export default function (db) {
   router.get('/:user/note/:id', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
+      const item = await wishlist.get(req.params.id, req.user)
       res.render('note', { item })
     } catch (error) {
       req.flash('error', `${error}`)
@@ -237,7 +238,7 @@ export default function (db) {
   router.post('/:user/note/:id', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
+      const item = await wishlist.get(req.params.id, req.user)
 
       const addedByUser = req.user._id === item.addedBy
       if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {
@@ -257,7 +258,7 @@ export default function (db) {
   router.post('/:user/refresh/:id', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
+      const item = await wishlist.get(req.params.id, req.user)
 
       const addedByUser = req.user._id === item.addedBy
       if (!wishlist.canBeManagedBy(req.user) && !addedByUser) {

@@ -31,10 +31,18 @@ export class Wishlist {
     }
   }
 
-  async get(id) {
+  // Fork: `viewer` is who asks. The list's owner must not learn that others added items to it, so for them those
+  // items don't exist, whichever route asks.
+  async get(id, viewer) {
     const item = this.items.find((item) => item.id === id)
-    if (!item) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+    if (!item || !this.isVisibleTo(item, viewer)) {
+      throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+    }
     return item
+  }
+
+  isVisibleTo(item, viewer) {
+    return viewer?._id !== this.username || item.addedBy === this.username
   }
 
   // Fork, after upstream PR #192: who may edit, delete and reorder this list's items, beyond those who added them
@@ -150,13 +158,15 @@ export class Wishlist {
 
   // Fork: drag and drop. `ids` are the items one group of the page shows (see move), in their new order. They take
   // the places those items already held in the list, so the items the page doesn't show keep theirs.
-  async reorder(ids) {
+  async reorder(ids, viewer) {
     if (!Array.isArray(ids) || new Set(ids).size !== ids.length) {
       throw new Error(_CC.lang('WISHLIST_MOVE_INVALID'))
     }
     const places = ids.map((id) => {
       const index = this.items.findIndex((item) => item.id === id)
-      if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+      if (index === -1 || !this.isVisibleTo(this.items[index], viewer)) {
+        throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+      }
       return index
     })
     const isOwners = (item) => item.addedBy === this.username

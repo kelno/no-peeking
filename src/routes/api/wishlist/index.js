@@ -24,7 +24,7 @@ export default function () {
       } catch {
         throw new Error(_CC.lang('WISHLIST_MOVE_INVALID'))
       }
-      await wishlist.reorder(ids)
+      await wishlist.reorder(ids, req.user)
     } catch (error) {
       return res.send({ error: error.message })
     }

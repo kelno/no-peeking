@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 # leveldown's install script only looks for its prebuilt binary, which it finds again when it loads
 RUN npm ci --ignore-scripts
 COPY tsconfig.json ./
+COPY scripts ./scripts
 COPY src ./src
 RUN npm run build && npm prune --omit=dev --ignore-scripts
 

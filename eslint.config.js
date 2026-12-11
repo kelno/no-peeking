@@ -35,7 +35,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.js', '*.cjs'],
+    files: ['*.js', '*.cjs', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   {

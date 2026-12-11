@@ -1,7 +1,8 @@
 doctype html
-html(lang='en')
+//- Fork: the page's language from LANGUAGE, so screen readers read French as French (upstream: always English)
+html(lang=_CC.config.language.split('-')[0])
   head
-    meta(name='viewport', content='width=device-width, initial-scale=1, user-scalable=no')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
 
     link(rel='manifest', href=`${_CC.config.base}manifest.json`)
     link(rel='apple-touch-icon', href=`${_CC.config.base}img/logo.png`, sizes='1280x1280')

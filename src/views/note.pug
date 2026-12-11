@@ -8,11 +8,11 @@ block content
   form(id='refreshform', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/refresh/${req.params.id}`)
   form.box(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/note/${req.params.id}`, style='max-width: 40rem; margin-top: 1rem;')
     .field
-      label.label= lang('NOTE_NAME')
+      label.label(for='noteName')= lang('NOTE_NAME')
       .control
-        input.input(name='name', value=item.name)
+        input.input#noteName(name='name', value=item.name)
     .field
-      label.label= lang('NOTE_URL')
+      label.label(for='noteUrl')= lang('NOTE_URL')
       .field.has-addons(style='margin-bottom: 0;')
         .control.is-expanded
           input.input#noteUrl(name='url', value=item.url, data-saved=item.url || '')
@@ -23,20 +23,20 @@ block content
             span= lang('NOTE_REFRESH_DATA')
       p.help#noteRefreshHelp(data-saved-help=lang('NOTE_REFRESH_HELP'), data-unsaved-help=lang('NOTE_REFRESH_SAVE_FIRST'))= item.url ? lang('NOTE_REFRESH_HELP') : lang('NOTE_REFRESH_SAVE_FIRST')
     .field
-      label.label= lang('NOTE_PRICE')
+      label.label(for='notePrice')= lang('NOTE_PRICE')
       .control
-        input.input(name='price', value=item.price)
+        input.input#notePrice(name='price', value=item.price)
     .field
-      label.label= lang('NOTE_IMAGE_URL')
+      label.label(for='noteImage')= lang('NOTE_IMAGE_URL')
       .control
-        input.input(name='image', value=item.image)
+        input.input#noteImage(name='image', value=item.image)
       if item.image
         figure.image(style='width: 96px; margin-top: 0.5rem;')
           img(src=item.image, alt='', style='max-height: 96px; object-fit: contain;')
     .field
-      label.label= lang('NOTE_NOTE')
+      label.label(for='noteNote')= lang('NOTE_NOTE')
       .control
-        textarea.textarea(
+        textarea.textarea#noteNote(
           name='note'
         )= item.note
     .field.is-grouped

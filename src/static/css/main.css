@@ -190,7 +190,7 @@ body {
 .navbar-brand .navbar-item {
   font-weight: 800;
   font-size: 1.15rem;
-  color: var(--bulma-primary);
+  color: var(--bulma-link-text);
 }
 h1,
 .content h1 {
@@ -351,4 +351,19 @@ a.box:hover {
 .wishlist-card-name {
   color: var(--bulma-text-strong);
   font-weight: 700;
+}
+/* Link colours with enough contrast on both page backgrounds (axe, WCAG AA) */
+:root {
+  --bulma-link-text: hsl(350, 60%, 36%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bulma-link-text: hsl(350, 85%, 78%);
+  }
+}
+/* Links inside text are underlined, not told apart by colour alone */
+.label a,
+.help a,
+p a {
+  text-decoration: underline;
 }

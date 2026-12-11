@@ -23,8 +23,17 @@ block title
               
 
 block content
-  //- Fork, after upstream PR #192: canManage comes from the route (Wishlist.canBeManagedBy): one's own list, or any list for an admin when ADMIN_CAN_EDIT_ALL_WISHLISTS is on
+  //- Fork: canManage comes from the route (Wishlist.canBeManagedBy): one's own list
   - const ownList = req.params.user === req.user._id
+  //- Fork: an admin acting as someone sees their own real list as its owner would, without reservations
+  - const secretList = ownList || hideReservations
+  //- Fork: an admin manages someone's list by acting as them (routes/impersonate)
+  if req.user.admin && !ownList
+    form(method='POST', action=`${_CC.config.base}admin-settings/edit/impersonate/${req.params.user}`, style='margin-bottom: 1rem;')
+      button.button(type='submit')
+        span.icon
+          i.fas.fa-user-edit
+        span= lang('WISHLIST_ACT_AS', displayName(req.params.user))
   //- Fork: where drag and drop posts the new order, under the base path and on the list shown
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
   table.table(style='width: fit-content;')
@@ -45,7 +54,7 @@ block content
     p.has-text-grey= lang('WISHLIST_EMPTY')
   ul.wish-list(class=canManage ? 'is-sortable' : '')
     each item in items
-      - const reserved = !ownList && item.pledgedBy
+      - const reserved = !secretList && item.pledgedBy
       - const reservedByMe = reserved && item.pledgedBy === req.user._id
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
       //- Fork: only web addresses become links, since any member can store any text as an item's address
@@ -111,7 +120,7 @@ block content
               span.icon
                 i.fas.fa-external-link-alt
               span= lang('WISHLIST_VISIT_SITE')
-          if !ownList && !item.pledgedBy
+          if !secretList && !item.pledgedBy
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
               button.button.is-primary(type='submit')= lang('WISHLIST_PLEDGE')
           else if reservedByMe
@@ -141,9 +150,6 @@ block content
   form.box(method='POST')#addWishlistItem
     if req.user._id === req.params.user
       h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
-    else if canManage
-      h2.title.is-5= lang('WISHLIST_ADD_SECTION_MANAGE', displayName(req.params.user))
-      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_MANAGE_HELP', displayName(req.params.user))
     else
       h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
       p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', displayName(req.params.user))
@@ -165,10 +171,6 @@ block content
           placeholder=lang('WISHLIST_OPTIONAL')
         )
     .field.is-grouped.is-grouped-multiline
-      //- Fork: an admin managing someone else's list adds the gift as that person's own wish, unreserved; first, so Enter does that
-      if canManage && req.user._id !== req.params.user
-        .control
-          input.button.is-primary(type='submit', value=lang('WISHLIST_ADD_AS_OWNER'), name='asOwner')
       .control
         input.button(type='submit' value=(req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')))
       if req.user._id !== req.params.user

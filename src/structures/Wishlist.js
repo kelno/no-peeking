@@ -45,12 +45,10 @@ export class Wishlist {
     return viewer?._id !== this.username || item.addedBy === this.username
   }
 
-  // Fork, after upstream PR #192: who may edit, delete and reorder this list's items, beyond those who added them
+  // Fork: who may edit, delete and reorder this list's items, beyond those who added them: its owner. An admin
+  // manages someone's list by acting as them (routes/impersonate).
   canBeManagedBy(user) {
-    return (
-      user._id === this.username ||
-      (user.admin === true && _CC.settings.get('adminCanEditAllWishlists'))
-    )
+    return user._id === this.username
   }
 
   async itemsVisibleToUser(username) {

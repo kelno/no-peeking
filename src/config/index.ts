@@ -44,7 +44,6 @@ const config = {
   base: '', // automatically set below
   oidcAutoCreateUser: process.env.OIDC_AUTO_CREATE_USER || false,
   // Fork, after upstream PR #192: admins edit, delete and reorder the items of every list
-  adminCanEditAllWishlists: process.env.ADMIN_CAN_EDIT_ALL_WISHLISTS === 'true',
 }
 
 if (config.guestPassword) config.wishlist.public = false

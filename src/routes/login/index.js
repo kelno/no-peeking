@@ -1,6 +1,8 @@
 import passport from 'passport'
 import express from 'express'
 
+import { endImpersonation } from '../../impersonation.js'
+
 export default function ({ config }) {
   const router = express.Router()
 
@@ -14,7 +16,9 @@ export default function ({ config }) {
 
   router.post(
     '/',
-    (_req, _res, next) => {
+    (req, _res, next) => {
+      // Fork: a login on this browser ends any acting as someone (impersonation.js)
+      endImpersonation(req)
       next()
     },
     passport.authenticate('local', {

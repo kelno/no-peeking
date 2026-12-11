@@ -38,7 +38,7 @@ block content
   //- only this form changes them
   h3= lang('ADMIN_SETTINGS_OPTIONS_HEADER')
   form.box(action=`${_CC.config.base}admin-settings/options`, method='POST', style='max-width: 40rem;')
-    each key in ['adminCanEditAllWishlists', 'showSharedInfo', 'markdownNotes']
+    each key in ['showSharedInfo', 'markdownNotes']
       .field
         .control
           label.checkbox

@@ -37,6 +37,12 @@ html(lang=(language || _CC.config.language).split('-')[0])
       include includes/navbar.pug
       div.content.has-navbar-fixed-top#pageContent
         div.notprint-padding(style='margin-top: 1.5em;')
+        //- Fork: an admin acting as someone sees it on every page, with the way back to their own account
+        if impersonator
+          .impersonation-bar(role='status')
+            span= lang('IMPERSONATING_BANNER', displayName(req.user._id))
+            form(method='POST', action=`${_CC.config.base}impersonate/stop`)
+              button.button.is-small(type='submit')= lang('IMPERSONATE_STOP')
         section.section
           div.container.is-marginless.fullwidth
             block title

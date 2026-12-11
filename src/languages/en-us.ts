@@ -16,9 +16,6 @@ export const strings = {
   ADMIN_SETTINGS_HEADER: 'Admin Settings',
   // Fork: the site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Site options',
-  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists: 'Admins manage every list',
-  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists_HELP:
-    'Edit, delete and reorder the items of any list, and "Add to their list" for someone.',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo: 'Show sizes (shoes, clothes…)',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo_HELP:
     'The sizes table at the top of each wishlist, and its fields on the profile page. When off, sizes already filled in stay saved but are not shown.',
@@ -113,6 +110,10 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
+  // Fork: the bar an admin acting as someone sees (routes/impersonate)
+  IMPERSONATING_BANNER: (name) =>
+    `You're acting as ${name}: what you do here counts as done by ${name}.`,
+  IMPERSONATE_STOP: 'Back to my account',
   LOGIN_BUTTON: 'Log In',
   LOGIN_OIDC_BUTTON: `Sign in with ${_CC.config.oidcProviderName}`,
   LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',
@@ -240,15 +241,10 @@ export const strings = {
   WISHLIST_ADD_SECTION_OTHER: (user) => `Suggest a gift for ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
     `"Pledge item" reserves it for you, "Suggest item" leaves it free for others. ${user} won't see it.`,
-  WISHLIST_ADD_SECTION_MANAGE: (user) => `Add a gift for ${user}`,
-  WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
-    `"Add to their list" makes it one of ${user}'s own wishes, which ${user} sees. With the other two buttons, ${user} won't see it.`,
-  WISHLIST_ADD_AS_OWNER: 'Add to their list',
   // Fork: the list page's cards
   WISHLIST_EMPTY: 'No items on this wishlist yet.',
   WISHLIST_PLEDGED_BY_YOU: 'Pledged by you',
   WISHLIST_VISIT_SITE: 'Visit site',
-  WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Added to ${user}'s wishlist.`,
   WISHLIST_ADD_NEW: 'Add item',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Added by: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Guest User',
@@ -261,6 +257,8 @@ export const strings = {
   WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note before: ${note}`,
   WISHLIST_CHANGE_SEEN: 'Got it',
   WISHLIST_CHANGE_SEEN_GUARD: "You didn't reserve this item",
+  // Fork: acting as someone (routes/impersonate)
+  WISHLIST_ACT_AS: (name) => `Act as ${name}`,
   WISHLIST_CONFLICT: 'Items are being added too quickly. Please try again.',
   WISHLIST_DELETE: 'Delete',
   WISHLIST_EDIT_ITEM: 'Edit Item',

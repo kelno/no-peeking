@@ -10,8 +10,6 @@ const DAY = 24 * 60 * 60 * 1000
 // The options and their first values, from the environment (config/index.ts)
 export function initialValuesFromConfig(config) {
   return {
-    // Admins edit, delete and reorder the items of every list (ADMIN_CAN_EDIT_ALL_WISHLISTS)
-    adminCanEditAllWishlists: config.adminCanEditAllWishlists,
     // The sizes panel at the top of each list, and its fields on the profile page (SHARED_INFO)
     showSharedInfo: config.showSharedInfo,
     // Markdown in item notes (MARKDOWN)

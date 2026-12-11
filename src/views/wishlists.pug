@@ -52,7 +52,12 @@ block content
       +wishlistCard(req.user._id, req.user.pfp)
         span.tag= ownTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', ownTotal)
     each user in users
-      if req.user._id !== user.id
+      //- Fork: an admin acting as someone sees their own real card as its owner would (routes/impersonate)
+      if impersonator === user.id && req.user._id !== user.id
+        - const realTotal = user.doc.wishlist.filter(item => item.addedBy === user.id).length
+        +wishlistCard(user.id, user.doc.pfp)
+          span.tag= realTotal === 0 ? lang('WISHLISTS_COUNT_EMPTY') : lang('WISHLISTS_COUNT_TOTAL', realTotal)
+      else if req.user._id !== user.id
         - const counts = totals(user.doc.wishlist)
         +wishlistCard(user.id, user.doc.pfp)
           if user.doc.wishlist.length === 0

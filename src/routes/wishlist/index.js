@@ -5,6 +5,7 @@ import marked from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
+import { impersonatorOf } from '../../impersonation.js'
 
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
@@ -66,7 +67,11 @@ export default function (db) {
       try {
         const wishlist = await wishlistManager.get(req.params.user)
         await wishlist.fetch()
-        const items = await wishlist.itemsVisibleToUser(req.user._id)
+        // Fork: an admin acting as someone sees their own real list as its owner would (routes/impersonate)
+        const hideReservations = impersonatorOf(req) === wishlist.username
+        const items = await wishlist.itemsVisibleToUser(
+          hideReservations ? wishlist.username : req.user._id,
+        )
 
         const compiledNotes = {}
         if (_CC.settings.get('markdownNotes')) {
@@ -84,6 +89,7 @@ export default function (db) {
           items,
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
+          hideReservations,
           // Fork: the sizes panel only when the admin's option is on
           sharedInfo: _CC.settings.get('showSharedInfo')
             ? (wishlist.doc?.info ?? {})
@@ -100,17 +106,11 @@ export default function (db) {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
 
-      // Fork: an admin managing someone else's list may add the gift as that person's own wish, unreserved
-      const asOwner =
-        req.body.asOwner !== undefined &&
-        req.user._id !== wishlist.username &&
-        wishlist.canBeManagedBy(req.user)
-
       const { nonFatalErrors } = await wishlist.add({
         itemUrlOrName: req.body.itemUrlOrName,
         suggest: req.body.suggest,
         note: req.body.note,
-        addedBy: asOwner ? wishlist.username : req.user._id,
+        addedBy: req.user._id,
       })
 
       for (const error of nonFatalErrors) {
@@ -121,9 +121,7 @@ export default function (db) {
         'success',
         req.user._id === req.params.user
           ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
-          : asOwner
-            ? _CC.lang('WISHLIST_ADDED_ITEM_AS_OWNER', req.params.user)
-            : _CC.lang('WISHLIST_PLEDGED_ITEM_FOR_USER', req.params.user),
+          : _CC.lang('WISHLIST_PLEDGED_ITEM_FOR_USER', req.params.user),
       )
     } catch (error) {
       req.flash('error', `${error}`)

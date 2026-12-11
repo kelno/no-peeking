@@ -243,6 +243,23 @@ a.box:hover {
 .wish-card:hover .wish-grip {
   color: var(--bulma-text);
 }
+/* Fork: the bar an admin acting as someone sees on every page */
+.impersonation-bar {
+  position: sticky;
+  top: var(--bulma-navbar-height, 3.25rem);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  background: hsl(38, 95%, 55%);
+  color: hsl(30, 60%, 12%);
+  font-weight: 600;
+  text-align: center;
+}
+
 /* Fork: the warning a reserver sees when the gift changed since they reserved it */
 .wish-changed {
   margin: 0.5rem 0;

@@ -16,10 +16,6 @@ export const strings = {
   ADMIN_SETTINGS_HEADER: 'Administration', // Fork: shorter, at the owner's request
   // Fork: the site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Options du site',
-  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists:
-    'Les administrateurs gèrent toutes les listes',
-  ADMIN_SETTINGS_OPTIONS_adminCanEditAllWishlists_HELP:
-    "Modifier, supprimer et réordonner les cadeaux de n'importe quelle liste, et « Ajouter à sa liste » pour quelqu'un.",
   ADMIN_SETTINGS_OPTIONS_showSharedInfo:
     'Afficher les tailles (chaussures, vêtements…)',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo_HELP:
@@ -91,9 +87,8 @@ export const strings = {
   ADMIN_USER_EDIT_EDITING_USER: (name) =>
     `Modification de l'utilisateur "${name}"`,
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Générer un nouveau lien',
-  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) =>
-    `Se connecter en tant que ${name}`,
-  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'se faire passer pour',
+  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Agir en tant que ${name}`,
+  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Agir en tant que', // Fork: as WISHLIST_ACT_AS
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
     `Le lien suivant expire le ${fromNow}`, // fromNow is localized by moment
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
@@ -128,6 +123,10 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,
   CONFIRM_ACCOUNT_SUCCESS: `Bienvenue à ${_CC.config.siteTitle}!`,
+  // Fork: the bar an admin acting as someone sees (routes/impersonate)
+  IMPERSONATING_BANNER: (name) =>
+    `Vous agissez en tant que ${name} : ce que vous faites ici compte comme fait par ${name}.`,
+  IMPERSONATE_STOP: 'Revenir à mon compte',
   LOGIN_BUTTON: 'Connexion',
   LOGIN_OIDC_BUTTON: `Se connecter avec ${_CC.config.oidcProviderName}`,
   LOGIN_PASSWORD_PLACEHOLDER: 'pa$$word!',
@@ -259,15 +258,10 @@ export const strings = {
   WISHLIST_ADD_SECTION_OTHER: (user) => `Proposer un cadeau pour ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
     `« Je l'offre » le réserve pour vous, « Suggérer un cadeau » le laisse libre pour les autres. ${user} ne le verra pas.`,
-  WISHLIST_ADD_SECTION_MANAGE: (user) => `Ajouter un cadeau pour ${user}`,
-  WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
-    `« Ajouter à sa liste » en fait une envie de ${user}, que ${user} voit. Avec les deux autres boutons, ${user} ne le verra pas.`,
-  WISHLIST_ADD_AS_OWNER: 'Ajouter à sa liste',
   // Fork: the list page's cards
   WISHLIST_EMPTY: "Pas encore d'envies sur cette liste.",
   WISHLIST_PLEDGED_BY_YOU: 'Réservé par vous',
   WISHLIST_VISIT_SITE: 'Voir le site',
-  WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Ajouté à la liste de ${user}.`,
   WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // Fork: on the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
@@ -280,6 +274,8 @@ export const strings = {
   WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note avant : ${note}`,
   WISHLIST_CHANGE_SEEN: "C'est noté",
   WISHLIST_CHANGE_SEEN_GUARD: "Vous n'avez pas réservé cet article",
+  // Fork: acting as someone (routes/impersonate)
+  WISHLIST_ACT_AS: (name) => `Agir en tant que ${name}`,
   WISHLIST_CONFLICT:
     'Les éléments ont été ajoutés trop rapidement. Veuillez réessayer.',
   WISHLIST_DELETE: 'Supprimer',

@@ -1,6 +1,7 @@
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
+import { endImpersonation, startImpersonation } from '../../impersonation.js'
 
 const SECRET_TOKEN_LENGTH = 32
 const SECRET_TOKEN_LIFETIME =
@@ -42,7 +43,6 @@ export default function ({ db, ensurePfp }) {
         throw new Error(_CC.lang('ADMIN_SETTINGS_OPTIONS_DAYS_INVALID'))
       }
       await _CC.settings.update({
-        adminCanEditAllWishlists: req.body.adminCanEditAllWishlists === 'on',
         showSharedInfo: req.body.showSharedInfo === 'on',
         markdownNotes: req.body.markdownNotes === 'on',
         homeMessage: text(req.body.homeMessage),
@@ -189,19 +189,24 @@ export default function ({ db, ensurePfp }) {
     verifyAuth(),
     async (req, res) => {
       if (!req.user.admin) return res.redirect('/')
-      req.login({ _id: req.params.userToEdit }, (err) => {
+      const target = req.params.userToEdit
+      try {
+        await db.get(target)
+      } catch {
+        req.flash('error', _CC.lang('WISHLIST_FETCH_FAIL'))
+        return res.redirect('/admin-settings')
+      }
+      if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
+      // Fork: the session keeps who the admin really is, so the bar on every page can take them back
+      // (impersonation.js); acting as another admin and then as someone else still goes back to the first
+      startImpersonation(req, target)
+      req.login({ _id: target }, (err) => {
         if (err) {
+          endImpersonation(req)
           req.flash('error', err.message)
-          return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
+          return res.redirect(`/admin-settings/edit/${target}`)
         }
-        req.flash(
-          'success',
-          _CC.lang(
-            'ADMIN_SETTINGS_USERS_EDIT_IMPERSONATE_SUCCESS',
-            req.params.userToEdit,
-          ),
-        )
-        res.redirect('/')
+        res.redirect(`/wishlist/${target}`)
       })
     },
   )

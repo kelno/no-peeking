@@ -7,6 +7,7 @@ import Api from './api/index.js'
 import Setup from './setup/index.js'
 import Login from './login/index.js'
 import Logout from './logout/index.js'
+import Impersonate from './impersonate/index.js'
 import ResetPw from './resetpw/index.js'
 import ConfirmAccount from './confirm-account/index.js'
 import Wishlist from './wishlist/index.js'
@@ -53,6 +54,7 @@ export default ({ db, config }) => {
 
   router.use('/login', Login({ config }))
   router.use('/logout', Logout())
+  router.use('/impersonate', Impersonate(db))
   router.use('/resetpw', ResetPw(db))
   router.use('/confirm-account', ConfirmAccount(db))
 

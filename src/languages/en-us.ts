@@ -254,6 +254,13 @@ export const strings = {
   WISHLIST_ADDED_BY_GUEST: 'Guest User',
   WISHLIST_ADDED_BY: 'Added By',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Added item to wishlist.',
+  // Fork: the warning a reserver sees when the gift changed since they reserved it
+  WISHLIST_CHANGED_SINCE_PLEDGE: 'Changed since you reserved it',
+  WISHLIST_CHANGED_BEFORE_NAME: (name) => `Before: ${name}`,
+  WISHLIST_CHANGED_BEFORE_URL: (url) => `Link before: ${url}`,
+  WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note before: ${note}`,
+  WISHLIST_CHANGE_SEEN: 'Got it',
+  WISHLIST_CHANGE_SEEN_GUARD: "You didn't reserve this item",
   WISHLIST_CONFLICT: 'Items are being added too quickly. Please try again.',
   WISHLIST_DELETE: 'Delete',
   WISHLIST_EDIT_ITEM: 'Edit Item',

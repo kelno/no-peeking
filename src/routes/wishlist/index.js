@@ -174,6 +174,20 @@ export default function (db) {
     res.redirect(`/wishlist/${req.params.user}`)
   })
 
+  // Fork: the reserver has seen that the gift changed since they reserved it
+  router.post('/:user/seen/:itemId', verifyAuth(), async (req, res) => {
+    try {
+      const wishlist = await wishlistManager.get(req.params.user)
+      await wishlist.markChangeSeen(
+        (await wishlist.get(req.params.itemId, req.user)).id,
+        req.user._id,
+      )
+    } catch (error) {
+      req.flash('error', `${error}`)
+    }
+    res.redirect(`/wishlist/${req.params.user}`)
+  })
+
   router.post('/:user/remove/:itemId', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
@@ -248,7 +262,7 @@ export default function (db) {
         throw new Error(_CC.lang('NOTE_GUARD'))
       }
 
-      await wishlist.setItemData(req.params.id, req.body)
+      await wishlist.setItemData(req.params.id, req.body, req.user._id)
 
       req.flash('success', _CC.lang('NOTE_SUCCESS'))
       res.redirect(`/wishlist/${req.params.user}`)
@@ -268,7 +282,7 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
       }
 
-      await wishlist.refreshItemData(item.id)
+      await wishlist.refreshItemData(item.id, req.user._id)
 
       req.flash('success', _CC.lang('WISHLIST_REFRESH_SUCCESS'))
     } catch (error) {

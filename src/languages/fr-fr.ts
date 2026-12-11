@@ -273,6 +273,13 @@ export const strings = {
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
   WISHLIST_ADDED_BY: 'Ajouté par',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: "Article ajouté à la listes d'envies.",
+  // Fork: the warning a reserver sees when the gift changed since they reserved it
+  WISHLIST_CHANGED_SINCE_PLEDGE: 'Modifié depuis votre réservation',
+  WISHLIST_CHANGED_BEFORE_NAME: (name) => `Avant : ${name}`,
+  WISHLIST_CHANGED_BEFORE_URL: (url) => `Lien avant : ${url}`,
+  WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note avant : ${note}`,
+  WISHLIST_CHANGE_SEEN: "C'est noté",
+  WISHLIST_CHANGE_SEEN_GUARD: "Vous n'avez pas réservé cet article",
   WISHLIST_CONFLICT:
     'Les éléments ont été ajoutés trop rapidement. Veuillez réessayer.',
   WISHLIST_DELETE: 'Supprimer',

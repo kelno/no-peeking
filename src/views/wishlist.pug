@@ -73,6 +73,19 @@ block content
               .wish-note.ugc!= compiledNotes[item.id]
             else
               p.wish-note.ugc= item.note
+          //- Fork: someone changed the gift since this viewer reserved it (Wishlist.setItemData); only they see it
+          if reservedByMe && item.beforeChange
+            .notification.is-warning.is-light.wish-changed
+              p
+                strong= lang('WISHLIST_CHANGED_SINCE_PLEDGE')
+              if (item.beforeChange.name || '') !== (item.name || '')
+                p.ugc= lang('WISHLIST_CHANGED_BEFORE_NAME', item.beforeChange.name || item.beforeChange.url || '')
+              if (item.beforeChange.url || '') !== (item.url || '')
+                p.ugc= lang('WISHLIST_CHANGED_BEFORE_URL', item.beforeChange.url || '—')
+              if (item.beforeChange.note || '') !== (item.note || '')
+                p.ugc= lang('WISHLIST_CHANGED_BEFORE_NOTE', item.beforeChange.note || '—')
+              form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/seen/${item.id}`)
+                button.button.is-small(type='submit')= lang('WISHLIST_CHANGE_SEEN')
           .tags.wish-meta
             if reserved
               span.tag.is-success

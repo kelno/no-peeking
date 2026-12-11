@@ -113,12 +113,37 @@ export class Wishlist {
   async pledge(id, user) {
     const item = await this.get(id)
     item.pledgedBy = user
+    delete item.beforeChange
     await this.save()
   }
 
   async unpledge(id) {
     const item = await this.get(id)
     item.pledgedBy = undefined
+    delete item.beforeChange
+    await this.save()
+  }
+
+  // Fork: when someone other than its reserver changes what a reserved gift is (its name, link or note), the item
+  // keeps the version the reserver saw, so the list warns them (wishlist.pug) until they say they've seen it. The
+  // list's owner can't be stopped from editing, since refusing would tell them the item is reserved.
+  #keepVersionForReserver(item, before, editor) {
+    if (!item.pledgedBy || item.pledgedBy === editor) return
+    const same = (a, b) =>
+      CHANGE_KEYS.every((key) => (a[key] || '') === (b[key] || ''))
+    if (!item.beforeChange && !same(before, item)) {
+      item.beforeChange = before
+    } else if (item.beforeChange && same(item.beforeChange, item)) {
+      delete item.beforeChange
+    }
+  }
+
+  async markChangeSeen(id, user) {
+    const item = await this.get(id)
+    if (item.pledgedBy !== user) {
+      throw new Error(_CC.lang('WISHLIST_CHANGE_SEEN_GUARD'))
+    }
+    delete item.beforeChange
     await this.save()
   }
 
@@ -199,8 +224,11 @@ export class Wishlist {
     await this.save()
   }
 
-  async setItemData(id, data) {
+  async setItemData(id, data, editor) {
     const item = await this.get(id)
+    const before = Object.fromEntries(
+      CHANGE_KEYS.map((key) => [key, item[key]]),
+    )
 
     for (const key of ['name', 'note', 'url', 'price', 'image']) {
       if (!Object.prototype.hasOwnProperty.call(data, key)) {
@@ -208,12 +236,16 @@ export class Wishlist {
       }
       item[key] = data[key]
     }
+    this.#keepVersionForReserver(item, before, editor)
 
     await this.save()
   }
 
-  async refreshItemData(id) {
+  async refreshItemData(id, editor) {
     const item = await this.get(id)
+    const before = Object.fromEntries(
+      CHANGE_KEYS.map((key) => [key, item[key]]),
+    )
 
     if (!item.url) {
       throw new Error(_CC.lang('WISHLIST_REFRESH_NO_URL'))
@@ -225,10 +257,14 @@ export class Wishlist {
     for (const key of ['name', 'price', 'image']) {
       if (productData[key]) item[key] = productData[key]
     }
+    this.#keepVersionForReserver(item, before, editor)
 
     await this.save()
   }
 }
+
+// What the gift is, as opposed to its price or picture
+const CHANGE_KEYS = ['name', 'url', 'note']
 
 function parseURL(string) {
   try {

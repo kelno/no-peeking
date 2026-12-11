@@ -43,5 +43,4 @@ log.txt
 sessions/
 src/config/secret/secret.txt
 
-src/static/libraries/bulmaswatch
 built/

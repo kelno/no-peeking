@@ -8,9 +8,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node built/manager.js",
     "dev": "nodemon --watch src -e ts,js --exec 'npm run build && node built/index.js'",
-    "postinstall": "node postinstall.cjs",
-    "build": "tsc && node scripts/prune-built.js",
-    "release": "docker buildx build . --platform linux/amd64,linux/arm64 -t wingysam/christmas-community -t wingysam/christmas-community:$(./node_modules/node-jq/bin/jq -r .version < package.json) --push"
+    "build": "tsc && node scripts/prune-built.js"
   },
   "author": "Wingysam <wingysam+git@gmail.com>",
   "license": "AGPL-3.0",
@@ -21,7 +19,6 @@
   "dependencies": {
     "bcrypt-nodejs": "^0.0.3",
     "body-parser": "^1.18.3",
-    "bulmaswatch": "^0.8.1",
     "chalk": "^4.1.2",
     "child-process-promise": "^2.2.1",
     "connect-flash": "^0.1.1",
@@ -36,7 +33,6 @@
     "jsdom": "^17.0.0",
     "lodash": "^4.17.20",
     "marked": "^3.0.3",
-    "memdown": "^6.0.0",
     "mkdirp": "^1.0.4",
     "moment": "^2.29.1",
     "nanoid": "^3.1.25",
@@ -59,7 +55,6 @@
     "@types/pouchdb": "^6.4.2",
     "eslint": "^9.19.0",
     "globals": "^15.14.0",
-    "node-jq": "^4.2.2",
     "nodemon": "^2.0.12",
     "prettier": "^3.4.2",
     "typescript": "^6.0.3",

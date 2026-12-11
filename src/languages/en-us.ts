@@ -108,7 +108,7 @@ export const strings = {
   CONFIRM_ACCOUNT_HEADER_VALID: 'Choose your password', // Fork: says what the page is for
   // Fork: says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
-    "This link isn't valid. If you already chose your password with it, log in with your name and that password. Otherwise, some characters at the end may have been cut off, or the account was deleted.",
+    "This link isn't valid. If you already chose your password with it, log in with your username and that password. Otherwise, some characters at the end may have been cut off, or the account was deleted.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'New password',
@@ -119,7 +119,7 @@ export const strings = {
   ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName, username) =>
     `This link is ${linkName}'s, but this browser is logged in as ${currentName}. To use ${linkName}'s account, log out, then log in with the username "${username}" and its password.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
-    'This link was already used: log in with your name and the password you chose.', // Fork
+    'This link was already used: log in with your username and the password you chose.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name) =>
     `You're acting as ${name}: what you do here counts as done by ${name}.`,
@@ -144,7 +144,7 @@ export const strings = {
   LOGIN_USERNAME: 'Username',
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
-  LOGIN_MISSING_CREDENTIALS: 'Type your name and your password.', // Fork
+  LOGIN_MISSING_CREDENTIALS: 'Type your username and your password.', // Fork
   LOGIN_NO_PASSWORD_YET:
     'This account has no password yet: open the link you were sent to choose one.', // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',
@@ -175,7 +175,7 @@ export const strings = {
   NOTE_CANCEL: 'Cancel',
   NOTE_SAVE_BUTTON: 'Save Item',
   NOTE_SUCCESS: 'Successfully saved!',
-  NOTE_URL: 'URL',
+  NOTE_URL: 'Link', // Fork: as its button and help, "Fill from link"
   PROFILE_COAT_SIZE: 'Suit/Blazer/Coat Size',
   PROFILE_DRESS_SIZE: 'Dress Size',
   PROFILE_HAT_SIZE: 'Hat Size',
@@ -256,8 +256,8 @@ export const strings = {
     <br>
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">This message is only visible to admins</span>`,
-  WISHLIST_ADD: 'Add item to wishlist',
-  // Fork: the add form's section, and the button an admin uses on a list they manage
+  WISHLIST_ADD: 'Add', // Fork: short, so it fits a phone with large text
+  // Fork: the add form's section: its title, and on someone else's list, what its buttons do
   WISHLIST_ADD_SECTION_OWN: 'Add a wish',
   WISHLIST_ADD_SECTION_OTHER: (user) => `Suggest a gift for ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
@@ -266,8 +266,8 @@ export const strings = {
   WISHLIST_EMPTY: 'No items on this wishlist yet.',
   WISHLIST_PLEDGED_BY_YOU: 'Reserved by you',
   WISHLIST_VISIT_SITE: 'Visit site',
-  WISHLIST_ADD_NEW: 'Add item',
-  WISHLIST_ADDED_BY_USER: (addedBy) => `Added by: ${addedBy}`,
+  WISHLIST_ADD_NEW: 'Add a wish', // Fork: the page's button only scrolls to the form, on phones
+  WISHLIST_ADDED_BY_USER: (addedBy) => `Suggested by ${addedBy}`, // Fork: on the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Guest User',
   WISHLIST_ADDED_BY: 'Added By',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Added item to wishlist.',
@@ -316,13 +316,13 @@ export const strings = {
   WISHLIST_REFRESH_FAILED:
     "The gift's page couldn't be read, so nothing was updated.", // Fork: instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
-    "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the item.", // Fork
+    "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the gift.", // Fork
   WISHLIST_REMOVE_GUARD:
     "Only the list's owner, or whoever added this item, can change it.", // Fork: was 'Invalid user'
   WISHLIST_REMOVE_SUCCESS: 'Successfully removed from wishlist',
   WISHLIST_SUGGEST: 'Suggest item',
   WISHLIST_TITLE: (name) => `${name}'s wishlist`, // Fork: the tab and the bar already name the site
-  WISHLIST_UNPLEDGE_GUARD: 'You did not reserve this', // should never happen unless someone makes their own http requests
+  WISHLIST_UNPLEDGE_GUARD: "You didn't reserve this item.", // only a hand-made request gets here
   WISHLIST_UNPLEDGE_SUCCESS: 'Reservation cancelled.',
   WISHLIST_UNPLEDGE: 'Cancel reservation',
   WISHLIST_URL_LABEL: `Item URL or Name (<a href="${_CC.config.base}supported-sites">Supported Sites</a>)`,

@@ -121,7 +121,7 @@ export const strings = {
   CONFIRM_ACCOUNT_HEADER_VALID: 'Choisissez votre mot de passe', // Fork: says what the page is for
   // Fork: says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
-    "Ce lien n'est pas valide. Si vous avez déjà choisi votre mot de passe avec lui, connectez-vous avec votre nom et ce mot de passe. Sinon, la fin du lien a peut-être été coupée, ou le compte a été supprimé.",
+    "Ce lien n'est pas valide. Si vous avez déjà choisi votre mot de passe avec lui, connectez-vous avec votre nom d'utilisateur et ce mot de passe. Sinon, la fin du lien a peut-être été coupée, ou le compte a été supprimé.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Enregistrer mon mot de passe',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
   // read as one they had been sent
@@ -133,7 +133,7 @@ export const strings = {
   ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName, username) =>
     `Ce lien est celui de ${linkName}, mais ce navigateur est connecté au compte de ${currentName}. Pour utiliser le compte de ${linkName}, déconnectez-vous, puis connectez-vous avec le nom d'utilisateur « ${username} » et son mot de passe.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
-    'Ce lien a déjà servi : connectez-vous avec votre nom et le mot de passe que vous avez choisi.', // Fork
+    "Ce lien a déjà servi : connectez-vous avec votre nom d'utilisateur et le mot de passe que vous avez choisi.", // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name) =>
     `Vous agissez en tant que ${name} : ce que vous faites ici compte comme fait par ${name}.`,
@@ -157,7 +157,8 @@ export const strings = {
   LOGIN_USERNAME: "Nom d'utilisateur",
   LOGIN_INCORRECT_USERNAME: 'Nom d’utilisateur incorrect',
   LOGIN_INCORRECT_PASSWORD: 'Mot de passe incorrect',
-  LOGIN_MISSING_CREDENTIALS: 'Tapez votre nom et votre mot de passe.', // Fork
+  LOGIN_MISSING_CREDENTIALS:
+    "Tapez votre nom d'utilisateur et votre mot de passe.", // Fork
   LOGIN_NO_PASSWORD_YET:
     "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.", // Fork
   LOGIN_SSO_UNKNOWN_USER: 'Utilisateur inconnu',
@@ -273,7 +274,7 @@ export const strings = {
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">Ce message n'est visible que par les administrateurs</span>`,
   WISHLIST_ADD: 'Ajouter', // Fork: short, so it fits a phone with large text
-  // Fork: the add form's section, and the button an admin uses on a list they manage
+  // Fork: the add form's section: its title, and on someone else's list, what its buttons do
   WISHLIST_ADD_SECTION_OWN: 'Ajouter une envie',
   WISHLIST_ADD_SECTION_OTHER: (user) => `Proposer un cadeau pour ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
@@ -316,7 +317,7 @@ export const strings = {
   WISHLIST_MOVE_UP: 'Monter', // Fork: one place up, as WISHLIST_MOVE_DOWN (upstream read as "to the top")
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
-  WISHLIST_PLEDGE_DUPLICATE: 'Article déjà promis pour',
+  WISHLIST_PLEDGE_DUPLICATE: 'Cet article est déjà réservé.', // Fork: was a fragment, and said « promis »
   WISHLIST_PLEDGE_OWN_GUARD:
     'Vous ne pouvez pas réserver un article de votre propre liste',
   WISHLIST_OWN_LIST_WHILE_ACTING:
@@ -338,14 +339,14 @@ export const strings = {
   WISHLIST_REFRESH_FAILED:
     "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Fork: instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
-    "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant l'article.", // Fork
+    "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant le cadeau.", // Fork
   WISHLIST_REMOVE_GUARD:
     'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',
   WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site
-  WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
-  WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès !",
+  WISHLIST_UNPLEDGE_GUARD: "Vous n'avez pas réservé cet article.", // Fork: only a hand-made request gets here
+  WISHLIST_UNPLEDGE_SUCCESS: 'Réservation annulée.', // Fork: said the item was cancelled
   WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: was « Se désengager »
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',

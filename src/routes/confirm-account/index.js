@@ -13,9 +13,12 @@ export default function (db) {
   })
 
   router.post('/:code', async (req, res) => {
-    const { doc } = (await db.allDocs({ include_docs: true })).rows.find(
+    const row = (await db.allDocs({ include_docs: true })).rows.find(
       ({ doc }) => doc.signupToken === req.params.code,
     )
+    // Fork: an unknown code used to crash the whole app. The page itself says the link is invalid.
+    if (!row) return res.redirect(`/confirm-account/${req.params.code}`)
+    const { doc } = row
 
     if (doc.expiry < new Date().getTime())
       return res.redirect(`/confirm-account/${req.params.code}`)

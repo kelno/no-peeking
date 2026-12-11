@@ -1,11 +1,17 @@
 {
   "compilerOptions": {
+    "rootDir": "./src",
     "outDir": "./built",
     "allowJs": true,
-    "target": "es2022",
-    "module": "Node16",
-    "moduleResolution": "Node16",
+    "checkJs": false,
+    "strict": false,
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "types": ["node"],
+    "noEmitOnError": true,
     "skipLibCheck": true
   },
-  "include": ["./src/**/*"]
+  "include": ["./src/**/*"],
+  "exclude": ["./src/static"]
 }

@@ -95,6 +95,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 ### Build, dependencies and tooling
 
 - **The lockfile is committed** (`package-lock.json`, `.gitignore`). Upstream ignores it, so each build resolves the dependencies afresh. The fork's first lockfile is the one in upstream's published 1.42.1 image, which is what runs in the owner's deploy, so a clean install (`npm ci`) gives the dependencies that run there.
+- **TypeScript 6** (`package.json`, `tsconfig.json`). Upstream used TypeScript 5. TypeScript 6 changed its defaults, so the config sets what the code relies on: `rootDir` (otherwise the output moves to `built/src/`), `strict` off for now, Node's module system and types, ES2024, and no output when there are errors. The browser's scripts in `src/static`, which Express serves as they are, are no longer compiled into an unused `built/static`. TypeScript 7 is out, but typescript-eslint, which the lint's typed rules need, supports only up to 6.0.
 
 ### Environment variables whose meaning changed
 

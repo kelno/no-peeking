@@ -16,7 +16,7 @@ const config = {
       ? true
       : process.env.TRUST_PROXY || 'loopback',
   pfp: process.env.PFP !== 'false',
-  // Fork: the first value of the admin's "sizes panel" option (structures/Settings.js)
+  // Fork: the first value of the admin's "sizes table" option (structures/Settings.js)
   showSharedInfo: process.env.SHARED_INFO !== 'false',
   language: process.env.LANGUAGE?.toLowerCase() || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,

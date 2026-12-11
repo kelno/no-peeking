@@ -1,7 +1,7 @@
 /* global Sortable */
 
-// Fork: the list page's script, rewritten for its cards. Upstream's up and down arrows and its price sort went
-// with the table they worked on.
+// Fork: the list page's script, rewritten for its cards. Upstream's price sort went with its table; the cards' up
+// and down buttons are plain forms, with no script.
 
 // The cards are dragged whole to reorder them (SortableJS, src/static/js/vendor). On a touch screen a short hold
 // starts the drag, so that swiping still scrolls. A drag stays within its group (the owner's own items, or those

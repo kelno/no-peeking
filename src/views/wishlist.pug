@@ -13,7 +13,7 @@ block title
   //- the form in view it looked like the form's own button and did nothing. Outside the heading, so it isn't read
   //- as part of it.
   //- Fork: no add form while acting as someone on one's own list (below)
-  unless hideReservations
+  unless ownListWhileActing
     div.is-hidden-tablet(style='margin-top: -0.5rem; margin-bottom: 1rem;')
       a#addWishlistItemJump(href="#addWishlistItem").button.is-primary.is-rounded
         span.icon
@@ -22,10 +22,11 @@ block title
 
 
 block content
-  //- Fork: canManage comes from the route (Wishlist.canBeManagedBy): one's own list
+  //- Fork: canManage (Wishlist.canBeManagedBy) is the list's owner, the same as ownList today; buttons about managing
+  //- the list use canManage
   - const ownList = req.params.user === req.user._id
   //- Fork: an admin acting as someone sees their own real list as its owner would, without reservations
-  - const secretList = ownList || hideReservations
+  - const reservationsHidden = ownList || ownListWhileActing
   //- Fork: an admin manages someone's list by acting as them (routes/impersonate)
   if req.user.admin && !ownList
     form(method='POST', action=`${_CC.config.base}admin-settings/edit/impersonate/${req.params.user}`, style='margin-bottom: 1rem;')
@@ -37,7 +38,7 @@ block content
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
   //- Fork: gifts this viewer had reserved here and someone else removed (Wishlist.remove); only they see these
   //- Not while an admin acts as the reserver on the admin's own list, where it would tell the admin who reserved what
-  each removed in (hideReservations ? [] : (req.user.removedReservations || [])).filter(note => note.list === req.params.user)
+  each removed in (ownListWhileActing ? [] : (req.user.removedReservations || [])).filter(note => note.list === req.params.user)
     .notification.is-warning.is-light.wish-changed
       p.ugc
         strong= lang('WISHLIST_REMOVED_RESERVED', removed.name)
@@ -55,8 +56,8 @@ block content
         +sharedInfoProp('hatSize', 'PROFILE_HAT_SIZE')
         +sharedInfoProp('phoneModel', 'PROFILE_PHONE_MODEL')
   //- Fork: the gifts are cards, dragged whole to reorder them (wishlist.js, SortableJS), in place of upstream's
-  //- table and its move buttons. Reservations show only on someone else's list: on one's own, nothing on the
-  //- page tells whether an item is reserved.
+  //- table; the up and down buttons on each card are plain forms for those who can't drag. Reservations show only on
+  //- someone else's list: on one's own, nothing on the page tells whether an item is reserved.
   if items.length === 0
     p.has-text-grey= lang('WISHLIST_EMPTY')
   //- Fork: role=list, since Safari drops a list's meaning once its bullets are hidden
@@ -66,7 +67,7 @@ block content
       - const itemLabel = item.name || item.url || ''
       - const sameGroup = items.filter(other => (other.addedBy === req.params.user) === (item.addedBy === req.params.user))
       - const place = sameGroup.indexOf(item)
-      - const reserved = !secretList && item.pledgedBy
+      - const reserved = !reservationsHidden && item.pledgedBy
       - const reservedByMe = reserved && item.pledgedBy === req.user._id
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
       //- Fork: only web addresses become links, since any member can store any text as an item's address
@@ -136,7 +137,7 @@ block content
                 i.fas.fa-external-link-alt(aria-hidden='true')
               span= lang('WISHLIST_VISIT_SITE')
               span.is-sr-only= ` – ${itemLabel} (${lang('NEW_TAB')})`
-          if !secretList && !item.pledgedBy
+          if !reservationsHidden && !item.pledgedBy
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
               button.button.is-primary(type='submit')
                 = lang('WISHLIST_PLEDGE')
@@ -170,7 +171,7 @@ block content
   //- Fork: the form is a section of its own, titled by whose list it is, and says who will see the gift
   //- Fork: not while an admin acts as someone and looks at their own real list: what they added there would be a gift
   //- from the person they act as, who'd then see a reservation they never made
-  unless hideReservations
+  unless ownListWhileActing
     form.box(method='POST')#addWishlistItem
       if req.user._id === req.params.user
         h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')

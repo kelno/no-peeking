@@ -31,8 +31,9 @@ export class Wishlist {
     }
   }
 
-  // Fork: `viewer` is who asks. The list's owner must not learn that others added items to it, so for them those
-  // items don't exist, whichever route asks.
+  // Fork: `viewer` is who asks, a user document. The list's owner must not learn that others added items to it, so
+  // for them those items don't exist, whichever route asks. Without `viewer`, every item is found: routes pass
+  // req.user, and the methods below call it without one once the route has checked.
   async get(id, viewer) {
     const item = this.items.find((item) => item.id === id)
     if (!item || !this.isVisibleTo(item, viewer)) {
@@ -111,7 +112,7 @@ export class Wishlist {
     return { nonFatalErrors }
   }
 
-  // `remover` is who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval). That isn't
+  // `remover` is the username of who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval). That isn't
   // awaited here, so the owner's removal answers as fast whether the gift was reserved or not; `telling` is for
   // callers that must wait for it, such as removing an account.
   async remove(id, remover) {
@@ -184,7 +185,8 @@ export class Wishlist {
 
   // Fork: when someone other than its reserver changes what a reserved gift is (its name, link or note), the item
   // keeps the version the reserver saw, so the list warns them (wishlist.pug) until they say they've seen it. The
-  // list's owner can't be stopped from editing, since refusing would tell them the item is reserved.
+  // list's owner can't be stopped from editing, since refusing would tell them the item is reserved. `editor` is the
+  // username of who changes it.
   #keepVersionForReserver(item, before, editor) {
     if (!item.pledgedBy || item.pledgedBy === editor) return
     const same = (a, b) =>

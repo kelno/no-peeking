@@ -8,5 +8,6 @@ if successes
     .notification.is-info.is-light.flash-message(role='status')= (success.toString().startsWith('[object ') ? JSON.stringify(success) : success.toString())
 if errors
   each error in errors
-    //- Fork: routes flash `${error}`, so messages began with "Error: ", which says nothing to the person reading
+    //- Fork: routes flash an error's words (utils/errorText.js); a leading "Error: ", which says nothing to the
+    //- person reading, is dropped from anything else that flashes one
     .notification.is-danger.is-light.flash-message(role='alert')= (error.toString().startsWith('[object ') ? JSON.stringify(error) : error.toString().replace(/^Error: /, ''))

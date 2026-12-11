@@ -10,7 +10,7 @@ const DAY = 24 * 60 * 60 * 1000
 // The options and their first values, from the environment (config/index.ts)
 export function initialValuesFromConfig(config) {
   return {
-    // The sizes panel at the top of each list, and its fields on the profile page (SHARED_INFO)
+    // The sizes table at the top of each list, and its fields on the profile page (SHARED_INFO)
     showSharedInfo: config.showSharedInfo,
     // Markdown in item notes (MARKDOWN)
     markdownNotes: config.wishlist.note.markdown,

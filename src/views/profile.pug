@@ -55,7 +55,7 @@ block content
         .control
           button.button.is-primary(type='submit')= lang('PROFILE_DISPLAY_NAME_SAVE')
       p.help#displayNameHelp= lang('PROFILE_DISPLAY_NAME_HELP', req.user._id)
-  //- Fork: only when the admin's option shows the sizes panel
+  //- Fork: only when the admin's option shows the sizes table
   if showSharedInfo
     h2= lang('PROFILE_SHARED_INFORMATION')
     form(action=`${_CC.config.base}profile/info`, method='POST')

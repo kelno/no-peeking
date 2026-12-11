@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt-nodejs'
 
 // Fork: bcrypt-nodejs answers through callbacks, where a throw (a failed save after it, a form field sent twice)
-// escaped Express and stopped the app. As promises, a route's failure reaches Express, which answers 500
+// escaped Express and stopped the app. As promises, a route's failure reaches Express's error handling
 // (asyncRouteErrors.js). Fields are made strings, since a field sent twice arrives as a list.
 
 export function hashPassword(password) {

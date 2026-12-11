@@ -107,7 +107,7 @@ export default function ({ db, ensurePfp }) {
 
   router.post(
     '/upload-pfp',
-    // Fork: not when profile pictures are off (PFP=false), which only hid the form
+    // Fork: not when profile pictures are off (PFP=false); upstream only hid the form
     (_req, res, next) => (_CC.config.pfp ? next() : res.redirect('/profile')),
     fileUpload(),
     verifyAuth(),

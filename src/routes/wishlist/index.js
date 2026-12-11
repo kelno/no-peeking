@@ -69,15 +69,15 @@ export default function (db) {
         const wishlist = await wishlistManager.get(req.params.user)
         await wishlist.fetch()
         // Fork: an admin acting as someone sees their own real list as its owner would (routes/impersonate)
-        const hideReservations = isActingOnOwnList(req, wishlist.username)
+        const ownListWhileActing = isActingOnOwnList(req, wishlist.username)
         const items = await wishlist.itemsVisibleToUser(
-          hideReservations ? wishlist.username : req.user._id,
+          ownListWhileActing ? wishlist.username : req.user._id,
         )
 
         const compiledNotes = {}
         if (_CC.settings.get('markdownNotes')) {
           for (const item of items) {
-            // Fork: gifts added without a note before add() stored one as text
+            // Fork: older gifts may have no note, since add() stores an empty one only since the fork
             compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note ?? ''))
           }
         }
@@ -91,8 +91,8 @@ export default function (db) {
           items,
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
-          hideReservations,
-          // Fork: the sizes panel only when the admin's option is on
+          ownListWhileActing,
+          // Fork: the sizes table only when the admin's option is on
           sharedInfo: _CC.settings.get('showSharedInfo')
             ? (wishlist.doc?.info ?? {})
             : {},
@@ -165,7 +165,7 @@ export default function (db) {
       }
 
       await wishlist.pledge(item.id, req.user._id)
-      // Fork: reserving showed no message, only a card turning green after the page reloaded
+      // Fork: say it's reserved; otherwise only the card's colour tells
       req.flash(
         'success',
         _CC.lang('WISHLIST_PLEDGE_DONE', item.name || item.url || ''),
@@ -231,7 +231,8 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
       }
 
-      // Not waiting for the reserver's note, so the answer takes as long whether the gift was reserved or not
+      // remove() resolves once the gift is saved, without waiting for the reserver's note (Wishlist.remove), so the
+      // answer takes as long whether the gift was reserved or not
       await wishlist.remove(item.id, req.user._id)
 
       req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))

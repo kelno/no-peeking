@@ -10,7 +10,7 @@ block content
     .field
       label.label(for='loginUsername')= lang('LOGIN_USERNAME')
       .control.has-icons-left
-        input.input#loginUsername(type='text', name='username', autocomplete='username', value=username, autofocus=!username)
+        input.input#loginUsername(type='text', name='username', autocomplete='username', autocorrect='off', spellcheck='false', value=username, autofocus=!username)
         span.icon.is-small.is-left
           i.fas.fa-user
     .field

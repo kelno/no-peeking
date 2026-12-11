@@ -24,13 +24,9 @@ block title
 
 block content
   //- Fork, after upstream PR #192: canManage comes from the route (Wishlist.canBeManagedBy): one's own list, or any list for an admin when ADMIN_CAN_EDIT_ALL_WISHLISTS is on
-  //- Fork: where drag and drop posts the new order, under the base path and on the list shown (upstream's arrows used the viewer's name at the site's root)
+  - const ownList = req.params.user === req.user._id
+  //- Fork: where drag and drop posts the new order, under the base path and on the list shown
   script(type='data/order_api')= `${_CC.config.base}api/wishlist/${encodeURIComponent(req.params.user)}/order`
-  style.
-    .drag-handle { cursor: grab; touch-action: none; color: #b5b5b5; margin-right: 0.25rem; }
-    .drag-handle:hover { color: #4a4a4a; }
-    .sortable-ghost { opacity: 0.4; }
-    .sortable-chosen { background-color: rgba(0, 209, 178, 0.12); }
   table.table(style='width: fit-content;')
     tbody
         +sharedInfoProp('shoeSize', 'PROFILE_SHOE_SIZE')
@@ -42,216 +38,77 @@ block content
         +sharedInfoProp('coatSize', 'PROFILE_COAT_SIZE')
         +sharedInfoProp('hatSize', 'PROFILE_HAT_SIZE')
         +sharedInfoProp('phoneModel', 'PROFILE_PHONE_MODEL')
-  if global._CC.config.wishlist.table
-    .box
-      table.table.has-mobile-cards#wishlist-table
-        thead
-          th #
-          th(style='width: 10%;')= lang('WISHLIST_IMAGE')
-          th= lang('WISHLIST_NAME')
-          th(style='width: 40%;')= lang('WISHLIST_NOTE')
-          th(style='width: 7%; cursor: pointer')
-            a(href="#", id="sort-price")= lang('WISHLIST_PRICE')
-            |&nbsp;
-            span#price-arrow
-          th(style='width: 7%;')= lang('WISHLIST_ADDED_BY')
-          //- Unlabled header to cover action buttons (pledge/unpledge, move, edit, delete)
-          th(style='width: 10%')
-        tbody.wishlist-items
-          each item, index in items
-            //- Fork: data-group keeps a drag within the owner's own items or within the others', as the page shows them
-            tr(id=item.id, data-group=(item.addedBy === req.params.user ? 'own' : 'other'))
-              td
-                if canManage
-                  span.icon.drag-handle(title=lang('WISHLIST_DRAG_HANDLE'))
-                    i.fas.fa-grip-vertical
-                span.rank= index + 1
-              td
-                figure(style='width: 100%; margin: 0;')
-                  img(src=item.image, style='width: 100%; max-height: 20em; object-fit: contain;')
-              if item.url
-                td.ugc(data-label=lang('WISHLIST_NAME'))
-                  if item.pledgedBy && item.addedBy != req.user._id
-                    strike
-                      a(
-                        href=item.url,
-                        rel='noopener noreferrer',
-                        target='_blank'
-                      )= (item.name ? item.name : item.url)
-                  else
-                      a(
-                        href=item.url,
-                        rel='noopener noreferrer',
-                        target='_blank'
-                      )= (item.name ? item.name : item.url)
-              else
-                td.ugc(data-label='Name')
-                  if item.pledgedBy && item.addedBy != req.user._id
-                    strike
-                      span= item.name
-                  else 
-                    span= item.name
-              if _CC.config.wishlist.note.markdown
-                td.ugc(data-label=lang('WISHLIST_NOTE'))
-                  div!= compiledNotes[item.id]
-              else
-                td.ugc(data-label=lang('WISHLIST_NOTE'))= item.note
-              td.price.ugc(data-label=lang('WISHLIST_PRICE'))= item.price
-              if item.addedBy === '_CCUNKNOWN'
-                td.ugc(data-label=lang('WISHLIST_ADDED_BY'))= lang('WISHLIST_ADDED_BY_GUEST')
-              else
-                td.ugc(data-label=lang('WISHLIST_ADDED_BY'))= item.addedBy
-              //- === Unified action button section ===
-              //- A couple of scenarios here:
-              //- 1. This is not our list and is an item pledged for by someone else. Only display "Pledged for by [xyz]"
-              //- 2. This is not our list and
-              //-   a. Is suggested by us. Display "pledge/unpledge" and edit + delete
-              //-   b. Is not suggested by us. Display "pledge/unpledge"
-              //- 3. This is our list. we will only see items added by us. Display all action buttons (move + edit + delete)
-              if !canManage && item.pledgedBy && (item.pledgedBy !== req.user._id)
-                //- Not our list and item is pledged for by somebody else.
-                td(style='text-align: center;')
-                  if item.pledgedBy === '_CCUNKNOWN'
-                    span.ugc(style='width: 100%;')=lang('WISHLIST_PLEDGED_GUEST')
-                  else
-                    span.ugc(style='width: 100%;')=lang('WISHLIST_PLEDGED', item.pledgedBy)
-              else
-                td
-                  div(style='display: grid; grid-template-columns: repeat(2, auto); width: 100%;')
-                    div(style='display: flex; justify-content: flex-start;')
-                      //- Fork: no move buttons here, since the rows are dragged by their handle (wishlist.js)
-                      if canManage || item.addedBy === req.user._id
-                        //- Our list, an admin, or we added this. Show edit/delete
-                        //- Edit
-                        form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`)
-                          .field.inline
-                            .control.inline
-                                button.button.is-text(
-                                  type='submit',
-                                  style='text-decoration: none;'
-                                )
-                                  span.icon
-                                    i.far.fa-edit
-                        //- Delete
-                        form.inline(
-                          method='POST',
-                          action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`
-                        )
-                          .field.inline
-                            .control.inline
-                              button.button.is-text(
-                                type='submit',
-                                style='text-decoration: none;',
-                              )
-                                span.icon
-                                  i.fas.fa-trash
-                    if req.params.user !== req.user._id
-                      //- Not our list
-                      if !item.pledgedBy
-                        //- Pledge
-                        form.inline(style='justify-self: end;', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
-                          .field.inline
-                            .control.inline
-                              input.inline.button.is-primary(type='submit' value=lang('WISHLIST_PLEDGE'))
-                      else if item.pledgedBy === req.user._id
-                        //- Unpledge
-                        form.inline(style='justify-self: end;', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
-                          .field.inline
-                            .control.inline
-                              input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
-                      else
-                        //- An admin managing someone's list, on an item someone else pledged for
-                        if item.pledgedBy === '_CCUNKNOWN'
-                          span.ugc(style='justify-self: end;')=lang('WISHLIST_PLEDGED_GUEST')
-                        else
-                          span.ugc(style='justify-self: end;')=lang('WISHLIST_PLEDGED', item.pledgedBy)
-  else
-    each item, index in items
-      if req.user._id === item.addedBy || req.params.user !== req.user._id
-        .box
-          if item.price
-            .tag
-              i.fas.fa-tag(style='margin-right: .5em;')
-              span= item.price
-          span.overflowWrap
-            if item.price
-              span= ' '
+  //- Fork: the gifts are cards, dragged whole to reorder them (wishlist.js, SortableJS), in place of upstream's
+  //- table and its move buttons. Reservations show only on someone else's list: on one's own, nothing on the
+  //- page tells whether an item is reserved.
+  if items.length === 0
+    p.has-text-grey= lang('WISHLIST_EMPTY')
+  else if canManage && items.length > 1
+    p.help.is-size-6.wish-hint
+      span.is-hidden-touch= lang('WISHLIST_DRAG_HINT')
+      span.is-hidden-desktop= lang('WISHLIST_DRAG_HINT_TOUCH')
+  ul.wish-list(class=canManage ? 'is-sortable' : '')
+    each item in items
+      - const reserved = !ownList && item.pledgedBy
+      - const reservedByMe = reserved && item.pledgedBy === req.user._id
+      - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
+      //- data-group keeps a drag within the owner's own items or within the others', as the page shows them
+      li.wish-card(id=item.id, data-group=(item.addedBy === req.params.user ? 'own' : 'other'), class=reserved ? 'is-reserved' : '')
+        if item.image
+          .wish-image
+            img(src=item.image, alt='', loading='lazy')
+        .wish-body
+          p.wish-name.ugc
             if item.url
-              if item.pledgedBy && item.addedBy != req.user._id
-                strike
-                  a(
-                    href=item.url,
-                    rel='noopener noreferrer',
-                    target='_blank'
-                  )= (item.name ? item.name : item.url)
-              else
-                a(
-                  href=item.url,
-                  rel='noopener noreferrer',
-                  target='_blank'
-                )= (item.name ? item.name : item.url)
+              a(href=item.url, rel='noopener noreferrer', target='_blank')
+                = item.name ? item.name : item.url
+                span.icon.is-small.wish-link-icon
+                  i.fas.fa-external-link-alt
             else
-              if item.pledgedBy && item.addedBy != req.user._id
-                strike
-                  span= item.name
-              else
-                span= item.name
-          hr
-          if item.note || item.image
-            .columns
-              if item.image
-                .column
-                  figure(style='width: 100%; padding: 2em;')
-                    img(src=item.image, style='width: 100%;')
-              .column.is-three-quarters
-                if item.note
-                  textarea.textarea.has-fixed-size(
-                    style='height: 100%;'
-                    readonly
-                  )= item.note
-          span.overflowWrap=lang('WISHLIST_ADDED_BY_USER', item.addedBy)
-          hr
-          div
-            if req.params.user !== req.user._id && !item.pledgedBy
-              form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
-                .field.inline
-                  .control.inline
-                    input.inline.button.is-primary(type='submit' value=lang('WISHLIST_PLEDGE'))
-            if item.pledgedBy === req.user._id
-              form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
-                .field.inline
-                  .control.inline
-                    input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE_ITEM'))
-            if canManage || req.user._id === item.addedBy
-              form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`)
-                .field.inline
-                  .control.inline
-                    input.inline.button.is-warning(type='submit' value=lang('WISHLIST_DELETE'))
-            if canManage || req.user._id === item.addedBy
-              form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`)
-                .field.inline
-                  .control.inline
-                    input.inline.button(type='submit', value=lang('WISHLIST_EDIT_ITEM'))
-              if index !== 0 && canManage
-                form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/up/${item.id}`)
-                  .field.inline
-                    .control.inline
-                      input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_UP'))
-              if index !== items.length - 1 && canManage
-                form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/down/${item.id}`)
-                  .field.inline
-                    .control.inline
-                      input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_DOWN'))
-              if index !== items.length - 1 && canManage
-                form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/bottom/${item.id}`)
-                  .field.inline
-                    .control.inline
-                      input.inline.button(type='submit' value=lang('WISHLIST_MOVE_ITEM_BOTTOM'))
+              = item.name
+          if item.note
+            if _CC.config.wishlist.note.markdown
+              .wish-note.ugc!= compiledNotes[item.id]
+            else
+              p.wish-note.ugc= item.note
+          .tags.wish-meta
+            if reserved
+              span.tag.is-success
+                span.icon.is-small
+                  i.fas.fa-check
+                if reservedByMe
+                  span= lang('WISHLIST_PLEDGED_BY_YOU')
+                else if item.pledgedBy === '_CCUNKNOWN'
+                  span= lang('WISHLIST_PLEDGED_GUEST')
+                else
+                  span= lang('WISHLIST_PLEDGED', item.pledgedBy)
+            if item.price
+              span.tag.is-light
+                span.icon.is-small
+                  i.fas.fa-tag
+                span.ugc= item.price
+            if item.addedBy !== req.params.user
+              span.tag.is-light= item.addedBy === '_CCUNKNOWN' ? lang('WISHLIST_ADDED_BY_GUEST') : lang('WISHLIST_ADDED_BY_USER', item.addedBy)
+        .wish-actions
+          if !ownList && !item.pledgedBy
+            form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/pledge/${item.id}`)
+              button.button.is-primary(type='submit')= lang('WISHLIST_PLEDGE')
+          else if reservedByMe
+            form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/unpledge/${item.id}`)
+              button.button(type='submit')= lang('WISHLIST_UNPLEDGE')
+          if mayEdit
+            a.button.is-white(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=lang('WISHLIST_EDIT_ITEM'))
+              span.icon
+                i.far.fa-edit
+            form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`)
+              button.button.is-white(type='submit', title=lang('WISHLIST_DELETE'), aria-label=lang('WISHLIST_DELETE'))
+                span.icon
+                  i.fas.fa-trash
   //- Fork: the flash the phone button gives the form when it scrolls there (wishlist.js)
   style.
     @keyframes add-form-flash {
-      from { box-shadow: 0 0 0 6px rgba(0, 209, 178, 0.6); }
-      to { box-shadow: 0 0 0 0 rgba(0, 209, 178, 0); }
+      from { box-shadow: 0 0 0 6px rgba(50, 115, 220, 0.6); }
+      to { box-shadow: 0 0 0 0 rgba(50, 115, 220, 0); }
     }
     #addWishlistItem.flash {
       animation: add-form-flash 1.2s ease-out;

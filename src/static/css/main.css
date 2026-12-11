@@ -112,3 +112,125 @@ img.logo-image {
 .print-gift:last-child {
   margin-bottom: 0;
 }
+
+/* Fork: green means "reserved" and nothing else, so the theme's turquoise-green main buttons become blue
+   (Bulma's link blue), and reserved cards get a light green tint (Bulma's success colours). */
+.button.is-primary,
+.button.is-primary[disabled] {
+  background-color: #3273dc;
+  border-color: transparent;
+  color: #fff;
+}
+.button.is-primary:hover,
+.button.is-primary.is-hovered {
+  background-color: #276cda;
+  border-color: transparent;
+  color: #fff;
+}
+.button.is-primary:active,
+.button.is-primary.is-active {
+  background-color: #2366d1;
+}
+.button.is-primary:focus:not(:active),
+.button.is-primary.is-focused:not(:active) {
+  box-shadow: 0 0 0 0.125em rgba(50, 115, 220, 0.25);
+}
+
+/* Fork: the list page's gifts as cards, dragged whole to reorder them (wishlist.pug, wishlist.js) */
+.wish-hint {
+  margin-bottom: 0.75rem;
+}
+.wish-list {
+  list-style: none;
+  margin: 0 0 1.5rem 0 !important;
+}
+.wish-list li + li {
+  margin-top: 0 !important;
+}
+.wish-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+  background-color: #fff;
+  border: 1px solid #e8e8e8;
+  border-left: 4px solid transparent;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.06);
+  transition: box-shadow 0.15s;
+}
+.wish-list.is-sortable .wish-card {
+  cursor: grab;
+}
+.wish-list.is-sortable .wish-card:hover {
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.1);
+}
+.wish-card.is-reserved {
+  background-color: #effaf3;
+  border-left-color: #48c774;
+}
+.wish-image {
+  flex: 0 0 64px;
+  height: 64px;
+}
+.wish-image img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.wish-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wish-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem !important;
+}
+.wish-link-icon {
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+  vertical-align: middle;
+}
+.wish-note {
+  color: #4a4a4a;
+  white-space: pre-line;
+  margin-bottom: 0.4rem !important;
+}
+.wish-meta,
+.wish-meta .tag {
+  margin-bottom: 0 !important;
+}
+.wish-meta .tag .icon:first-child {
+  margin-right: 0.3em;
+}
+.wish-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+.wish-actions form {
+  display: inline;
+}
+.wish-card.sortable-ghost {
+  opacity: 0.35;
+}
+.wish-card.sortable-chosen {
+  box-shadow: 0 8px 20px rgba(50, 115, 220, 0.25);
+}
+@media screen and (max-width: 768px) {
+  .wish-card {
+    flex-wrap: wrap;
+  }
+  .wish-body {
+    flex-basis: calc(100% - 64px - 1rem);
+  }
+  .wish-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

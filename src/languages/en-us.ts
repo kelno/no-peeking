@@ -203,6 +203,11 @@ export const strings = {
   WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
     `"Add to their list" makes it one of ${user}'s own wishes, which ${user} sees. With the other two buttons, ${user} won't see it.`,
   WISHLIST_ADD_AS_OWNER: 'Add to their list',
+  // Fork: the list page's cards
+  WISHLIST_EMPTY: 'No items on this wishlist yet.',
+  WISHLIST_DRAG_HINT: 'Drag a card to change the order.',
+  WISHLIST_DRAG_HINT_TOUCH: 'Hold a card, then drag it to change the order.',
+  WISHLIST_PLEDGED_BY_YOU: 'Pledged by you',
   WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Added to ${user}'s wishlist.`,
   WISHLIST_ADD_NEW: 'Add item',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Added by: ${addedBy}`,

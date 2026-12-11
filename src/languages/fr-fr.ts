@@ -214,9 +214,15 @@ export const strings = {
   WISHLIST_ADD_SECTION_MANAGE_HELP: (user) =>
     `« Ajouter à sa liste » en fait une envie de ${user}, que ${user} voit. Avec les deux autres boutons, ${user} ne le verra pas.`,
   WISHLIST_ADD_AS_OWNER: 'Ajouter à sa liste',
+  // Fork: the list page's cards
+  WISHLIST_EMPTY: "Pas encore d'envies sur cette liste.",
+  WISHLIST_DRAG_HINT: "Glissez une carte pour changer l'ordre.",
+  WISHLIST_DRAG_HINT_TOUCH:
+    "Maintenez une carte puis glissez-la pour changer l'ordre.",
+  WISHLIST_PLEDGED_BY_YOU: 'Réservé par vous',
   WISHLIST_ADDED_ITEM_AS_OWNER: (user) => `Ajouté à la liste de ${user}.`,
   WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
-  WISHLIST_ADDED_BY_USER: (addedBy) => `Ajouté par: ${addedBy}`,
+  WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // Fork: on the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
   WISHLIST_ADDED_BY: 'Ajouté par',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: "Article ajouté à la listes d'envies.",
@@ -249,8 +255,9 @@ export const strings = {
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
   WISHLIST_PLEDGE_SUCCESS: "L'article a été promis avec succès!",
   WISHLIST_PLEDGE: "Je l'offre",
-  WISHLIST_PLEDGED: (pledgedBy) => `Promis par ${pledgedBy}`,
-  WISHLIST_PLEDGED_GUEST: 'Promis par un invité',
+  // Fork: "réservé", the word the home page uses
+  WISHLIST_PLEDGED: (pledgedBy) => `Réservé par ${pledgedBy}`,
+  WISHLIST_PLEDGED_GUEST: 'Réservé par un invité',
   WISHLIST_PLEDGED_ITEM_FOR_USER: (user) => `Article proposé pour ${user}.`,
   WISHLIST_PRICE: 'Prix',
   WISHLIST_REFRESH_GUARD: 'Utilisateur invalide',
@@ -262,7 +269,7 @@ export const strings = {
   WISHLIST_TITLE: (name) => `${_CC.config.siteTitle} - Liste d'envie - ${name}`,
   WISHLIST_UNPLEDGE_GUARD: 'Vous ne vous êtes pas engagé pour cela', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: "L'article a été annulé avec succès !",
-  WISHLIST_UNPLEDGE: 'Se désengager',
+  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: as WISHLIST_UNPLEDGE_ITEM
   WISHLIST_UNPLEDGE_ITEM: 'Annuler la réservation',
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',

@@ -202,7 +202,10 @@ app.use((_req, res, next) => {
   next()
 })
 
-app.use(BodyParser.urlencoded({ extended: true }))
+// Fork: the qs parser that express and body-parser bundle here can be hung by a crafted query (CVE-2022-24999), and no
+// form or link of the app uses nested fields
+app.set('query parser', 'simple')
+app.use(BodyParser.urlencoded({ extended: false }))
 app.use(CookieParser())
 app.use(
   session({

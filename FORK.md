@@ -43,6 +43,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **A home-screen icon opens the site** (`src/routes/manifest.json/index.js`): the manifest's `start_url` is the site's path rather than `/`, which opened the domain's root for a site under `/noel/`. Found by the docs session.
 - **No update notice unless asked** (`src/config/index.ts`): the notice compares with upstream's version on GitHub, so it told a fork's admin to update whenever upstream released; it's now off unless `UPDATE_CHECK=true`. Found by the docs session.
 - **Docker defaults that keep the data** (`Dockerfile`, `docker-compose.yml`, `.dockerignore`): upstream's Dockerfile set `DB_EXPOSE_PORT=8080`, serving the raw database (every list, reservation and password hash) without a login to anyone who could reach that port; the fork's leaves it off. `docker-compose.yml` keeps `/data` in a named volume, so recreating the container keeps the lists, and a `data` or `dbs` folder in the repo stays out of the image. homepie's deploy builds over upstream's image and sets its own environment, so this only concerns someone building the fork themselves. Found by the docs session.
+- **Uploaded profile pictures load under a path** (`src/index.ts`): upstream served `uploads/` at the domain's root while pages asked for it under the site's path, so under `/noel/` every uploaded picture was missing. It's now served under the site's path. homepie has profile pictures off for that reason. Found by the docs session.
 
 ## Not differences
 

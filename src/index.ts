@@ -53,7 +53,8 @@ app.use((req, res, next) => {
   next()
 })
 
-app.use('/uploads', express.static(_CC.uploadDir))
+// Fork: under the site's path, where CC.getUrlForPfp points; at the domain's root, a site under /noel/ never found them
+app.use(`${config.base}uploads`, express.static(_CC.uploadDir))
 
 const db = _CC.usersDb
 

@@ -46,9 +46,9 @@ export const strings = {
     'A username can\'t start with "_".', // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     'Failed to remove: user is admin.',
-  // Fork: a removal stopped by an error (routes/adminSettings)
   ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED: (oldName, newName, error) =>
-    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Both accounts exist now. Remove ${oldName} to finish the rename, not ${newName}, which holds their list.`, // Fork
+    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Both accounts exist now, and some gifts and reservations may name one and some the other. Don't remove either: removing an account also removes the gifts and reservations under its name.`, // Fork
+  // Fork: a removal stopped by an error (routes/adminSettings)
   ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name, error) =>
     `Removing ${name} stopped partway (${error}). Some of their gifts and reservations are already gone. Remove ${name} again to finish.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>

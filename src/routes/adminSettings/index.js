@@ -182,7 +182,7 @@ export default function ({ db, ensurePfp }) {
           await changeEveryUser(db, renameReferences(newName, oldName))
           await db.remove(await db.get(newName))
         } catch (undoError) {
-          // Both accounts are left, the references mostly naming the new one: removing the old one finishes the rename
+          // Both accounts are left, and the references may name either, depending on where the undo stopped
           console.log('Rename stopped partway, not undone:', error, undoError)
           req.flash(
             'error',

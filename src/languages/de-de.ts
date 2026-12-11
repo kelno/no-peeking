@@ -162,7 +162,6 @@ export const strings = {
   WISHLIST_ADD: 'Eintrag zur Wunschliste hinzufügen',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Hinzugefügt von: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Gastbenutzer',
-  WISHLIST_ADDED_BY: 'Hinzugefügt von',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST:
     'Eintrag wurde zur Wunschliste hinzugefügt.',
   WISHLIST_CONFLICT:

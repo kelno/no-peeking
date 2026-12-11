@@ -176,7 +176,7 @@ export const strings = {
   NAVBAR_WISHLIST: "Ma liste d'envies",
   NOTE_BACK: (name) => `Retour à la liste d'envie de ${name}`,
   NOTE_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
   NOTE_IMAGE_URL: "URL de l'Image",
   NOTE_MISSING_PROP: (prop) => `Propriété manquante ${prop}`, // not really possible to localize this unfortunately
   NOTE_NAME: 'Nom',
@@ -286,7 +286,6 @@ export const strings = {
   WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // Fork: on the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
-  WISHLIST_ADDED_BY: 'Ajouté par',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: "Article ajouté à la listes d'envies.",
   // Fork: the warning a reserver sees when the gift changed since they reserved it
   WISHLIST_CHANGED_SINCE_PLEDGE: 'Modifié depuis votre réservation',
@@ -310,7 +309,7 @@ export const strings = {
   WISHLIST_ITEM_MISSING: "Impossible de trouver l'article",
   WISHLIST_MOVE_DOWN: 'Descendre',
   WISHLIST_MOVE_GUARD:
-    'Seul le propriétaire de la liste peut changer son ordre.', // Fork: was « Utilisateur incorrect »
+    'Seul le propriétaire de la liste peut changer son ordre.', // Fork
   WISHLIST_MOVE_INVALID: 'Déplacement Invalide',
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
@@ -333,21 +332,25 @@ export const strings = {
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
     `Cadeau proposé pour ${user} : les autres peuvent le réserver.`, // Fork
   WISHLIST_REFRESH_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",
   WISHLIST_REFRESH_SUCCESS: 'Données actualisées avec succès!',
+  WISHLIST_REFRESH_NO_DATA:
+    "La page du cadeau n'avait rien à remplir, donc rien n'a été mis à jour.", // Fork
+  WISHLIST_REFRESH_LINK_CHANGED:
+    "Le lien a changé pendant que sa page était lue, donc rien n'a été mis à jour.", // Fork
   WISHLIST_REFRESH_FAILED:
     "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Fork: instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
     "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant le cadeau.", // Fork
   WISHLIST_REMOVE_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork: was « Utilisateur invalide »
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',
   WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site
   WISHLIST_UNPLEDGE_GUARD: "Vous n'avez pas réservé cet article.", // Fork: only a hand-made request gets here
   WISHLIST_UNPLEDGE_SUCCESS: 'Réservation annulée.', // Fork: said the item was cancelled
-  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork: was « Se désengager »
+  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",

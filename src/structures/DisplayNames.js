@@ -16,6 +16,8 @@ export class DisplayNames {
         if (change.deleted) this.names.delete(change.id)
         else this.#set(change.doc)
       })
+      // Without the feed, names changed from now on wouldn't show until a restart
+      .on('error', (error) => console.log('Display names feed stopped:', error))
   }
 
   #set(doc) {
@@ -43,8 +45,10 @@ export class DisplayNames {
   }
 
   // Why `name` can't be a new username, or null: the admin's add and rename, the setup page, an OIDC account. Takes a
-  // name already through cleanName, and not empty.
+  // name already through cleanName.
   async usernameError(name, ownUsername = null) {
+    // An identity provider's username can be blank
+    if (!name) return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY')
     // PouchDB keeps names starting with "_" for itself, and refused them with its own raw error
     if (name.startsWith('_')) {
       return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE')

@@ -41,8 +41,8 @@ const app = express()
 app.set('base', config.base)
 app.set('trust proxy', config.trustProxy)
 
-// Fork: first, so that everything after it runs in the visitor's language (Language.ts)
-// Fork: cookies first, since the language middleware reads the visitor's chosen language from one
+// Fork: the visitor's language first, so that everything after it runs in that language (Language.ts), and cookies
+// just before it, since a language the visitor chose is kept in one
 app.use(CookieParser())
 app.use((await import('./Language.js')).languageMiddleware)
 

@@ -151,7 +151,6 @@ export const strings = {
   WISHLIST_ADD: 'Přidat položku na seznam přání',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Přidáno: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Hostující Uživatel',
-  WISHLIST_ADDED_BY: 'Přidáno',
   WISHLIST_CONFLICT:
     'Položky byly přidány příliš rychle po sobě. Zkuste to znovu.',
   WISHLIST_DELETE: 'Odstranit',

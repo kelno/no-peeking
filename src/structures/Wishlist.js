@@ -21,7 +21,18 @@ export class Wishlist {
     this.items = this.doc.wishlist
   }
 
-  async save() {
+  // Fork: one save at a time, each with the revision the one before left. Requests changing the same list share this
+  // object, so two saves at once (two people reserving in the same instant) sent the same revision, and the second
+  // conflicted and said "too quickly".
+  #saving = Promise.resolve()
+
+  save() {
+    const saving = this.#saving.then(() => this.#put())
+    this.#saving = saving.catch(() => {})
+    return saving
+  }
+
+  async #put() {
     try {
       const { rev } = await _CC.usersDb.put(this.doc)
       this.doc._rev = rev
@@ -299,13 +310,15 @@ export class Wishlist {
       console.log('Product lookup failed:', JSON.stringify(`${url}`), `${err}`)
       throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'))
     }
-    if (!productData) return // short-circuit when there's no data
+    if (!productData) throw new Error(_CC.lang('WISHLIST_REFRESH_NO_DATA'))
 
     // Fork: the item as the list is now, since the lookup takes seconds and someone opening the list meanwhile
     // replaces the cached document, so changes to the item read before it were saved nowhere. A link changed
     // meanwhile wins over this lookup.
     const item = await this.get(id)
-    if (item.url !== url) return
+    if (item.url !== url) {
+      throw new Error(_CC.lang('WISHLIST_REFRESH_LINK_CHANGED'))
+    }
     const before = Object.fromEntries(
       CHANGE_KEYS.map((key) => [key, item[key]]),
     )

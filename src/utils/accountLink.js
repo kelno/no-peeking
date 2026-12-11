@@ -95,7 +95,7 @@ async function showLink(db, req, res, { fields, strings, greeting }) {
   )
   res.render('accountLink', {
     doc,
-    expired: doc && doc[fields.expiry] < Date.now(),
+    expired: doc && !(doc[fields.expiry] > Date.now()),
     greeting: doc && greeting(doc),
     text,
   })
@@ -149,7 +149,7 @@ async function setPasswordFromLink(db, req, res, { fields, page, success }) {
     return back()
   }
   // The form's field is required; a hand-made post with no password would lock the person out
-  if (!password || doc[fields.expiry] < Date.now()) return back()
+  if (!password || !(doc[fields.expiry] > Date.now())) return back()
 
   const hash = await hashPassword(password)
   for (let tries = 1; ; tries++) {

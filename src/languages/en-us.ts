@@ -162,7 +162,7 @@ export const strings = {
   NAVBAR_WISHLIST: 'My Wishlist',
   NOTE_BACK: (name) => `Back to ${name}'s wishlist`,
   NOTE_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork: was 'Invalid user'
+    "Only the list's owner, or whoever added this item, can change it.", // Fork
   NOTE_IMAGE_URL: 'Image URL',
   NOTE_MISSING_PROP: (prop) => `Missing property ${prop}`, // not really possible to localize this unfortunately
   NOTE_NAME: 'Name',
@@ -269,7 +269,6 @@ export const strings = {
   WISHLIST_ADD_NEW: 'Add a wish', // Fork: the page's button only scrolls to the form, on phones
   WISHLIST_ADDED_BY_USER: (addedBy) => `Suggested by ${addedBy}`, // Fork: on the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Guest User',
-  WISHLIST_ADDED_BY: 'Added By',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Added item to wishlist.',
   // Fork: the warning a reserver sees when the gift changed since they reserved it
   WISHLIST_CHANGED_SINCE_PLEDGE: 'Changed since you reserved it',
@@ -290,7 +289,7 @@ export const strings = {
   WISHLIST_FETCH_FAIL: 'Failed to fetch the wishlist -- does the user exist?',
   WISHLIST_ITEM_MISSING: 'Failed to find item',
   WISHLIST_MOVE_DOWN: 'Move Down',
-  WISHLIST_MOVE_GUARD: "Only the list's owner can reorder it.", // Fork: was 'Not correct user'
+  WISHLIST_MOVE_GUARD: "Only the list's owner can reorder it.", // Fork
   WISHLIST_MOVE_INVALID: 'Invalid move',
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',
@@ -310,15 +309,19 @@ export const strings = {
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
     `Suggested a gift for ${user}: anyone can reserve it.`, // Fork
   WISHLIST_REFRESH_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork: was 'Invalid user'
+    "Only the list's owner, or whoever added this item, can change it.", // Fork
   WISHLIST_REFRESH_NO_URL: 'Item has no URL.',
   WISHLIST_REFRESH_SUCCESS: 'Successfully refreshed data!',
+  WISHLIST_REFRESH_NO_DATA:
+    "The gift's page had nothing to fill in, so nothing was updated.", // Fork
+  WISHLIST_REFRESH_LINK_CHANGED:
+    'The link changed while its page was being read, so nothing was updated.', // Fork
   WISHLIST_REFRESH_FAILED:
     "The gift's page couldn't be read, so nothing was updated.", // Fork: instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
     "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the gift.", // Fork
   WISHLIST_REMOVE_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork: was 'Invalid user'
+    "Only the list's owner, or whoever added this item, can change it.", // Fork
   WISHLIST_REMOVE_SUCCESS: 'Successfully removed from wishlist',
   WISHLIST_SUGGEST: 'Suggest item',
   WISHLIST_TITLE: (name) => `${name}'s wishlist`, // Fork: the tab and the bar already name the site

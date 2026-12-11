@@ -155,7 +155,6 @@ export const strings = {
   WISHLIST_ADD: 'Adăugați articol la lista de dorințe',
   WISHLIST_ADDED_BY_USER: (addedBy) => `Adăugat de: ${addedBy}`,
   WISHLIST_ADDED_BY_GUEST: 'Utilizator Invitat',
-  WISHLIST_ADDED_BY: 'Adăugat de',
   WISHLIST_CONFLICT:
     'Prea multe articole sunt adăugate în același timp. Vă rugăm încercați mai târziu.',
   WISHLIST_DELETE: 'Ștergeți',

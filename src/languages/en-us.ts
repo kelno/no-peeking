@@ -109,8 +109,6 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
   CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
-  CONFIRM_ACCOUNT_SET_PW_HELP:
-    "Pick one you'll remember and that isn't easy to guess, since the site is open on the internet.",
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'New password',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,

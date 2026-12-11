@@ -124,8 +124,6 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
   // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
   // read as one they had been sent
-  CONFIRM_ACCOUNT_SET_PW_HELP:
-    'Choisissez-en un dont vous vous souviendrez, et pas trop facile à deviner, car le site est ouvert sur internet.',
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'Nouveau mot de passe',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,

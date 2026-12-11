@@ -8,26 +8,33 @@ export default function ({ config }) {
     if (req.isAuthenticated()) {
       res.redirect('/')
     } else {
-      res.render('login', { oidcEnabled: config.oidcEnabled })
+      res.render('login', {
+        oidcEnabled: config.oidcEnabled,
+        // Fork: the name typed at a failed login, kept in the session rather than in the address (below)
+        username: req.flash('loginUsername')[0] ?? '',
+      })
     }
   })
 
   router.post(
     '/',
-    // Fork: on failure, the strategy's own message, in the site's language, and the login page keeps the name typed
+    // Fork: on failure, the strategy's own message, in the site's language, and the login page keeps the name typed.
+    // Passport calls this from the strategy's own callbacks, outside the route, where a throw would stop the app, so
+    // one goes to Express instead.
     (req, res, next) => {
       passport.authenticate('local', (err, user, info) => {
-        if (err) return next(err)
-        if (!user) {
-          if (info?.message) req.flash('error', info.message)
-          const username = String(req.body.username ?? '').slice(0, 100)
-          return res.redirect(
-            username
-              ? `/login?username=${encodeURIComponent(username)}`
-              : '/login',
-          )
+        try {
+          if (err) return next(err)
+          if (!user) {
+            if (info?.message) req.flash('error', info.message)
+            const username = String(req.body.username ?? '').slice(0, 100)
+            if (username) req.flash('loginUsername', username)
+            return res.redirect('/login')
+          }
+          req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
+        } catch (err) {
+          next(err)
         }
-        req.logIn(user, (err) => (err ? next(err) : res.redirect('/')))
       })(req, res, next)
     },
   )

@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint'
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
-  { ignores: ['src/static/libraries/**', 'built/**'] },
+  { ignores: ['src/static/libraries/**', 'src/static/js/vendor/**', 'built/**'] },
   {
     files: ['**/*.{js,mjs,cjs,ts}'],
   },

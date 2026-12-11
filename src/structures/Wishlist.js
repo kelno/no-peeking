@@ -148,6 +148,29 @@ export class Wishlist {
     await this.save()
   }
 
+  // Fork: drag and drop. `ids` are the items one group of the page shows (see move), in their new order. They take
+  // the places those items already held in the list, so the items the page doesn't show keep theirs.
+  async reorder(ids) {
+    if (!Array.isArray(ids) || new Set(ids).size !== ids.length) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_INVALID'))
+    }
+    const places = ids.map((id) => {
+      const index = this.items.findIndex((item) => item.id === id)
+      if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+      return index
+    })
+    const isOwners = (item) => item.addedBy === this.username
+    if (new Set(places.map((index) => isOwners(this.items[index]))).size > 1) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_INVALID'))
+    }
+    const moved = ids.map((id) => this.items.find((item) => item.id === id))
+    places.sort((a, b) => a - b)
+    places.forEach((index, i) => {
+      this.items[index] = moved[i]
+    })
+    await this.save()
+  }
+
   async moveTop(id) {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))

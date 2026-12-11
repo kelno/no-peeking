@@ -1,118 +1,43 @@
 /* eslint-env browser */
-async function animateCSS(node, animationName, duration) {
-  return await new Promise((resolve) => {
-    const oldStyle = node.style
-    node.classList.add('animated', animationName)
-    if (duration) {
-      node.style.animationDuration = duration
-      node.style.faAnimationDuration = duration
-    }
+/* global Sortable */
 
-    function handleAnimationEnd() {
-      node.classList.remove('animated', animationName)
-      node.removeEventListener('animationend', handleAnimationEnd)
-      node.style = oldStyle
-
-      resolve()
-    }
-
-    node.addEventListener('animationend', handleAnimationEnd)
-  })
-}
-
-// These move function are stolen from
-// https://stackoverflow.com/a/34914096
-function moveUp(element) {
-  if (element.previousElementSibling) {
-    element.parentNode.insertBefore(element, element.previousElementSibling)
-  }
-}
-function moveDown(element) {
-  if (element.nextElementSibling) {
-    element.parentNode.insertBefore(element.nextElementSibling, element)
-  }
-}
-
-function listen(element, upOrDown) {
-  element.addEventListener('submit', async (event) => {
-    try {
-      event.preventDefault()
-
-      const tr = event.currentTarget.closest('tr')
-      const otherTr = upOrDown === 'up' ? tr.previousSibling : tr.nextSibling
-      const numItems = tr.parentElement.rows.length
-      const animationDuration = '0.45s'
-
-      const res = fetch(
-        // Fork: under the base path, and on the list shown rather than the viewer's own
-        `${document.querySelector('[type="data/move_api"]').textContent}${tr.id}/move/${upOrDown}`,
-        {
+// Fork: the rows are dragged by their handle (SortableJS, src/static/js/vendor), replacing upstream's up and down
+// arrows. A drag stays within its group (the owner's own items, or those others added), as the server orders them.
+const wishlistRows = document.querySelector('tbody.wishlist-items')
+const orderApi = document.querySelector('[type="data/order_api"]')?.textContent
+let wishlistSortable = null
+if (wishlistRows && orderApi && wishlistRows.querySelector('.drag-handle')) {
+  wishlistSortable = Sortable.create(wishlistRows, {
+    handle: '.drag-handle',
+    animation: 150,
+    onMove: (event) =>
+      event.related.dataset.group === event.dragged.dataset.group,
+    onEnd: async (event) => {
+      if (event.oldIndex === event.newIndex) return
+      const rows = [...wishlistRows.children]
+      rows.forEach((row, index) => {
+        row.querySelector('.rank').textContent = index + 1
+      })
+      const group = event.item.dataset.group
+      const order = rows
+        .filter((row) => row.dataset.group === group)
+        .map((row) => row.id)
+      try {
+        const res = await fetch(orderApi, {
           method: 'post',
           credentials: 'include',
-        },
-      )
-
-      await Promise.all([
-        animateCSS(tr, 'zoomOut', animationDuration),
-        animateCSS(otherTr, 'zoomOut', animationDuration),
-      ])
-
-      tr.style.visibility = 'hidden'
-      otherTr.style.visibility = 'hidden'
-
-      const data = await (await res).json()
-      if (data.error) throw new Error(data.error)
-
-      const rankEl1 = tr.querySelector('.rank')
-      const rankNum1 = Number(rankEl1.textContent)
-      const rankEl2 = otherTr.querySelector('.rank')
-      const rankNum2 = Number(rankEl2.textContent)
-      if (upOrDown === 'up') {
-        moveUp(tr)
-        rankEl1.textContent = rankNum1 - 1
-        rankEl2.textContent = rankNum2 + 1
-      } else if (upOrDown === 'down') {
-        moveDown(tr)
-        rankEl1.textContent = rankNum1 + 1
-        rankEl2.textContent = rankNum2 - 1
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ order: JSON.stringify(order) }),
+        })
+        const data = await res.json()
+        if (data.error) throw new Error(data.error)
+      } catch (error) {
+        alert(error.message)
+        location.reload()
       }
-
-      for (const tr of document.querySelector('tbody.wishlist-items')
-        .children) {
-        const rank = Number(tr.querySelector('.rank').textContent)
-        tr.querySelector('.upForm > div > div > button').disabled = rank === 1
-        tr.querySelector('.topForm > div > div > button').disabled = rank === 1
-        tr.querySelector('.downForm > div > div > button').disabled =
-          rank === numItems
-        tr.querySelector('.bottomForm > div > div > button').disabled =
-          rank === numItems
-      }
-
-      tr.style.visibility = 'visible'
-      otherTr.style.visibility = 'visible'
-
-      await Promise.all([
-        animateCSS(tr, 'zoomIn', animationDuration),
-        animateCSS(otherTr, 'zoomIn', animationDuration),
-      ])
-
-      return false
-    } catch (error) {
-      alert(error.message)
-      location.reload()
-      throw error // probably useless but just in case reload doesn't do anything
-    }
+    },
   })
 }
-
-setTimeout(() => {
-  document.querySelectorAll('.upForm').forEach((element) => {
-    listen(element, 'up')
-  })
-  document.querySelectorAll('.downForm').forEach((element) => {
-    listen(element, 'down')
-  })
-}, 0)
 
 // Fork: the phone-only button scrolls to the add form and makes it flash, so one sees where it landed
 document
@@ -181,5 +106,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = ''
     sortedRows.forEach((row) => tbody.appendChild(row))
     updateArrow('price', sortBy)
+    wishlistSortable?.option('disabled', sortBy === 'price')
   })
 })

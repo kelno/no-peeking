@@ -93,7 +93,7 @@ export class Wishlist {
       if (url) productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
       // Fork: the lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
-      console.log('Product lookup failed:', JSON.stringify(url.href), `${err}`)
+      console.log('Product lookup failed:', JSON.stringify(url?.href), `${err}`)
       nonFatalErrors.push(_CC.lang('WISHLIST_LOOKUP_FAILED'))
     }
 

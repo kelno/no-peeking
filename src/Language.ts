@@ -116,7 +116,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 export function fromNow(date) {
   const ms = new Date(date).getTime() - Date.now()
   const [unit, size] =
-    UNITS.find(([, size]) => Math.abs(ms) >= size) ?? UNITS.at(-1)
+    UNITS.find(([, size]) => Math.abs(ms) >= size) ?? UNITS[UNITS.length - 1]
   return new Intl.RelativeTimeFormat(currentCode()).format(
     Math.round(ms / size),
     unit,

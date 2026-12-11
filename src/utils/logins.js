@@ -3,12 +3,12 @@
 // handling instead.
 export function logIn(req, user) {
   return new Promise((resolve, reject) =>
-    req.logIn(user, (error) => (error ? reject(error) : resolve())),
+    req.logIn(user, (error) => (error ? reject(error) : resolve(undefined))),
   )
 }
 
 export function logOut(req) {
   return new Promise((resolve, reject) =>
-    req.logout((error) => (error ? reject(error) : resolve())),
+    req.logout((error) => (error ? reject(error) : resolve(undefined))),
   )
 }

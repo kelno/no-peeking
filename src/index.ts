@@ -207,13 +207,20 @@ app.use((_req, res, next) => {
 app.set('query parser', 'simple')
 app.use(BodyParser.urlencoded({ extended: false }))
 app.use(CookieParser())
+// Fork: session-pouchdb-store's set replaces the session's cookie with a plain copy, so express-session then wrote
+// the cookie of a new login without its options: no expiry (the login ended with the browser), no HttpOnly. The
+// store now gets a shallow copy of the session, and the live one keeps its cookie.
+const sessionStore = new PouchSession(new PouchDB('sessions'))
+const storeSet = sessionStore.set.bind(sessionStore)
+sessionStore.set = (sid, sess, callback) =>
+  storeSet(sid, { ...sess }, callback)
 app.use(
   session({
     secret: config.secret,
     resave: false,
     // Fork: no stored session for visitors who never log in, which the store never deletes
     saveUninitialized: false,
-    store: new PouchSession(new PouchDB('sessions')),
+    store: sessionStore,
     cookie: {
       maxAge: config.sessionMaxAge,
     },

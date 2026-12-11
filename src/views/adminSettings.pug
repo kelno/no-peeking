@@ -14,7 +14,9 @@ block content
           //- Fork: the display name after the username, when there is one
           td= user.doc.displayName ? `${user.id} (${user.doc.displayName})` : user.id
           td=user.doc.admin ? lang('YES') : lang('NO')
-          td=Object.keys(user.doc.wishlist).length
+          //- Fork: only what the person added, as on the home page; counting others' gifts showed an admin, on
+          //- their own row, that someone had added one to their list
+          td= user.doc.wishlist.filter(item => item.addedBy === user.id).length
           td
             a(href=`${_CC.config.base}admin-settings/edit/${user.id}`)
               span.is-size-7.icon.has-text-info

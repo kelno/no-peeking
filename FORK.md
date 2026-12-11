@@ -47,6 +47,7 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **`HOST` chooses the interface to listen on** (`src/index.ts`, `src/config/index.ts`): upstream always listened on every interface; without `HOST`, it still does. Found by the docs session.
 - **No self-updating dependency unless asked** (`src/manager.js`, the `npm start` entry): upstream ran `npm update get-product-name` every hour and restarted the app, so a server installed and ran new code by itself; it's now off unless `UPDATE_GPD=true`. homepie's deploy runs `built/index.js` directly, without the manager. Found by the docs session.
 - **Removing a user removes all their gifts** (`src/routes/adminSettings/index.js`): upstream walked a list while removing from it, so the gift after each removed one stayed, sometimes as a reservation nobody could cancel that still counted on the home page. Found by the docs session.
+- **The admin's users table counts each person's own wishes** (`src/views/adminSettings.pug`): it counted every gift on the list, so an admin's own row grew when someone suggested a gift for them. It now counts what the person added, as the home page does. Found by the docs session.
 
 ## Not differences
 

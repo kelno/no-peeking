@@ -112,6 +112,8 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
+  CONFIRM_ACCOUNT_ALREADY_USED:
+    'This link was already used: log in with your name and the password you chose.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name) =>
     `You're acting as ${name}: what you do here counts as done by ${name}.`,
@@ -235,6 +237,8 @@ export const strings = {
   RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
   RESET_PASSWORD_PASSWORD: 'New password',
   RESET_PASSWORD_SUCCESS: 'Password reset successfully!',
+  RESET_PASSWORD_ALREADY_USED:
+    'This link was already used: log in with your new password.', // Fork
   SETUP_ADMIN_USER: 'Admin User',
   SETUP_BUTTON: 'Set up!',
   SETUP_HEADER: 'Setup',

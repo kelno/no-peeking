@@ -125,6 +125,8 @@ export const strings = {
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,
   CONFIRM_ACCOUNT_SUCCESS: `Bienvenue à ${_CC.config.siteTitle}!`,
+  CONFIRM_ACCOUNT_ALREADY_USED:
+    'Ce lien a déjà servi : connectez-vous avec votre nom et le mot de passe que vous avez choisi.', // Fork
   // Fork: the bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name) =>
     `Vous agissez en tant que ${name} : ce que vous faites ici compte comme fait par ${name}.`,
@@ -251,6 +253,8 @@ export const strings = {
   RESET_PASSWORD_PASSWORD_PLACEHOLDER: 'pa$$word!',
   RESET_PASSWORD_PASSWORD: 'Nouveau mot de passe', // Fork: was English
   RESET_PASSWORD_SUCCESS: 'Réinitialisation du mot de passe avec succès!',
+  RESET_PASSWORD_ALREADY_USED:
+    'Ce lien a déjà servi : connectez-vous avec votre nouveau mot de passe.', // Fork
   SETUP_ADMIN_USER: 'Utilisateur administrateur',
   SETUP_BUTTON: 'Configurer!',
   SETUP_HEADER: 'Configurer',

@@ -5,9 +5,19 @@ export default function (db) {
   const router = express.Router()
 
   router.get('/:code', async (req, res) => {
-    const row = (await db.allDocs({ include_docs: true })).rows.find(
-      ({ doc }) => doc.pwToken === req.params.code,
-    )
+    const { rows } = await db.allDocs({ include_docs: true })
+    const row = rows.find(({ doc }) => doc.pwToken === req.params.code)
+
+    // Fork: a link already used is the only address some people keep, so it leads to the login, with their name
+    // filled in, rather than to a page saying the account may have been deleted
+    const used =
+      !row && rows.find(({ doc }) => doc.usedPwToken === req.params.code)
+    if (used) {
+      if (req.user) return res.redirect('/')
+      req.flash('success', _CC.lang('RESET_PASSWORD_ALREADY_USED'))
+      req.flash('loginUsername', used.doc._id)
+      return res.redirect('/login')
+    }
 
     res.render('resetpw', { doc: row ? row.doc : undefined })
   })
@@ -25,6 +35,7 @@ export default function (db) {
       return res.redirect(`/resetpw/${req.params.code}`)
 
     doc.password = await hashPassword(req.body.password)
+    doc.usedPwToken = doc.pwToken // Fork: see the page above
     delete doc.pwToken
     delete doc.pwExpiry
 

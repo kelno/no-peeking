@@ -1,7 +1,9 @@
 name: CI
 
-# Every push and pull request is checked and its image built; pushes to main and version tags publish the image to
-# ghcr.io/kelno/no-peeking, which the owner's deploy pulls by its sha tag.
+# Every push is checked, and its image built for amd64 and arm64, published to ghcr.io/kelno/no-peeking under the
+# commit's full hash, and started on both platforms. Once both start, main's image is also tagged latest, and a v* tag
+# adds its version. The owner's deploy pulls an image by its hash, after its run passed. Pull requests are checked and
+# built only.
 on:
   push:
     branches: ['**']
@@ -11,6 +13,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
   check:
@@ -30,13 +35,11 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      PUBLISH: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
-        if: env.PUBLISH == 'true'
+        if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -44,34 +47,63 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=sha,format=long
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=semver,pattern={{version}}
-      - name: Build the amd64 image to try it
-        uses: docker/build-push-action@v7
+          images: ${{ env.IMAGE }}
+          tags: type=sha,format=long
+      - uses: docker/build-push-action@v7
         with:
           context: .
-          load: true
-          tags: no-peeking:smoke
+          # No emulation: the Dockerfile builds on the runner's platform and the last stage only copies
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # The published image itself, on a machine of each platform, since the arm64 one was put together on amd64
+  smoke:
+    needs: image
+    if: github.event_name != 'pull_request'
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
       - name: Start it on fresh data and open the setup page
         run: |
-          docker run --detach --name smoke --publish 8080:80 no-peeking:smoke
+          docker run --detach --name smoke --publish 8080:80 "$IMAGE:sha-$GITHUB_SHA"
           for attempt in $(seq 30); do
             if curl --fail --silent --show-error --location --output page.html http://127.0.0.1:8080/; then break; fi
             sleep 2
           done
           docker logs smoke
           grep --quiet 'name="adminPassword"' page.html
-      - uses: docker/build-push-action@v7
+
+  tag:
+    needs: smoke
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
-          context: .
-          # No emulation: the Dockerfile builds on the runner's platform and the last stage only copies
-          platforms: linux/amd64,linux/arm64
-          push: ${{ env.PUBLISH == 'true' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+      - name: Tag the image that started
+        run: |
+          for tag in $TAGS; do
+            docker buildx imagetools create --tag "$tag" "$IMAGE:sha-$GITHUB_SHA"
+          done
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}

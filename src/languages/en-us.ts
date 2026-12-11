@@ -277,7 +277,7 @@ export const strings = {
   WISHLIST_REMOVE_GUARD: 'Not correct user',
   WISHLIST_REMOVE_SUCCESS: 'Successfully removed from wishlist',
   WISHLIST_SUGGEST: 'Suggest item',
-  WISHLIST_TITLE: (name) => `${_CC.config.siteTitle} - Wishlist - ${name}`,
+  WISHLIST_TITLE: (name) => `${name}'s wishlist`, // Fork: the tab and the bar already name the site
   WISHLIST_UNPLEDGE_GUARD: 'You did not pledge for this', // should never happen unless someone makes their own http requests
   WISHLIST_UNPLEDGE_SUCCESS: 'Successfully unpledged for item!',
   WISHLIST_UNPLEDGE: 'Unpledge',
@@ -292,7 +292,7 @@ export const strings = {
   WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
   WISHLISTS_COUNT_PLEDGED: (n) => `${n} reserved`,
   WISHLISTS_COUNT_UNPLEDGED: (n) => `${n} available`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Wishlists`,
+  WISHLISTS_TITLE: 'Wishlists', // Fork: as WISHLIST_TITLE
   YES: 'Yes',
   NO: 'No',
 } as const

@@ -2,7 +2,7 @@ import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
-import { isMisleadingName } from '../../structures/DisplayNames.js'
+import { cleanName } from '../../structures/DisplayNames.js'
 import { errorText } from '../../utils/errorText.js'
 import { changeEveryUser } from '../../utils/changeEveryUser.js'
 
@@ -17,27 +17,6 @@ const SECRET_TOKEN_LIFETIME =
 
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
-
-  // Fork: a new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
-  async function usernameError(name, ownUsername) {
-    // PouchDB keeps names starting with "_" for itself, and refused them with its own raw error
-    if (name.startsWith('_')) {
-      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE')
-    }
-    // The username is a part of its list's address, where these would cut it or change it
-    if (/[/?#%\\]/.test(name) || name === '.' || name === '..') {
-      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS')
-    }
-    if (isMisleadingName(name)) {
-      return _CC.lang('PROFILE_DISPLAY_NAME_MISLEADING')
-    }
-    const { rows } = await db.allDocs()
-    const usernames = rows.map((row) => row.id)
-    if (_CC.displayNames.isTaken(name, ownUsername, usernames)) {
-      return _CC.lang('PROFILE_DISPLAY_NAME_TAKEN', name)
-    }
-    return null
-  }
 
   router.get('/', verifyAuth(), (req, res) => {
     if (!req.user.admin) return res.redirect('/')
@@ -83,9 +62,7 @@ export default function ({ db, ensurePfp }) {
   router.post('/add', verifyAuth(), async (req, res) => {
     if (!req.user.admin) return res.redirect('/')
 
-    const username = String(req.body.newUserUsername ?? '')
-      .replace(/\s+/g, ' ')
-      .trim()
+    const username = cleanName(req.body.newUserUsername)
     if (!username) {
       return db
         .allDocs({ include_docs: true })
@@ -103,7 +80,8 @@ export default function ({ db, ensurePfp }) {
         })
     }
 
-    const nameError = await usernameError(username, null)
+    // Fork: a new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
+    const nameError = await _CC.displayNames.usernameError(username)
     if (nameError) {
       req.flash('error', nameError)
       return res.redirect('/admin-settings')
@@ -169,11 +147,8 @@ export default function ({ db, ensurePfp }) {
     // changes their login and their list's address; the name others see is the display name (profile).
     if (!req.user.admin) return res.redirect('/')
     const oldName = req.params.userToRename
-    // Fork: spaces as the display name has them, so " Papi" isn't a second Papi; the checks below look at the name
-    // as it will be saved, since "Papi " answered PouchDB's raw errors
-    const newName = String(req.body.newUsername ?? '')
-      .replace(/\s+/g, ' ')
-      .trim()
+    // Fork: the checks below look at the name as it will be saved, since "Papi " answered PouchDB's raw errors
+    const newName = cleanName(req.body.newUsername)
     if (!newName) {
       req.flash(
         'error',
@@ -186,7 +161,7 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${oldName}`)
     }
 
-    const nameError = await usernameError(newName, oldName)
+    const nameError = await _CC.displayNames.usernameError(newName, oldName)
     if (nameError) {
       req.flash('error', nameError)
       return res.redirect(`/admin-settings/edit/${oldName}`)

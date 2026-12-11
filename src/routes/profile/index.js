@@ -7,7 +7,7 @@ import fs from 'fs'
 
 import {
   DISPLAY_NAME_MAX_LENGTH,
-  isMisleadingName,
+  cleanName,
 } from '../../structures/DisplayNames.js'
 import { errorText } from '../../utils/errorText.js'
 
@@ -27,22 +27,12 @@ export default function ({ db, ensurePfp }) {
   // Fork: one's display name; empty shows the username again
   router.post('/display-name', verifyAuth(), async (req, res) => {
     try {
-      const name = String(req.body.displayName ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (name.length > DISPLAY_NAME_MAX_LENGTH) {
-        throw new Error(
-          _CC.lang('PROFILE_DISPLAY_NAME_TOO_LONG', DISPLAY_NAME_MAX_LENGTH),
-        )
-      }
-      if (isMisleadingName(name)) {
-        throw new Error(_CC.lang('PROFILE_DISPLAY_NAME_MISLEADING'))
-      }
-      const { rows } = await db.allDocs()
-      const usernames = rows.map((row) => row.id)
-      if (name && _CC.displayNames.isTaken(name, req.user._id, usernames)) {
-        throw new Error(_CC.lang('PROFILE_DISPLAY_NAME_TAKEN', name))
-      }
+      const name = cleanName(req.body.displayName)
+      const nameError = await _CC.displayNames.displayNameError(
+        name,
+        req.user._id,
+      )
+      if (nameError) throw new Error(nameError)
       // Through the list's cached document, so the list's next save doesn't conflict
       const wishlist = await _CC.wishlistManager.get(req.user._id)
       await wishlist.fetch()

@@ -23,7 +23,7 @@ import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
 import { SESSION_DAY } from './structures/Settings.js'
 import { SessionStore, markAuthChange } from './sessionStore.js'
-import { nameKey } from './structures/DisplayNames.js'
+import { cleanName, nameKey } from './structures/DisplayNames.js'
 import { IMPERSONATED_BY } from './impersonation.js'
 
 // from https://github.com/ai/nanoid/blob/main/url-alphabet/index.js
@@ -132,15 +132,24 @@ if (config.oidcEnabled) {
             return done(null, docs.docs[0])
           } else if (config.oidcAutoCreateUser) {
             // Auto-create user if enabled
-            const username =
+            const username = cleanName(
               profile.username ||
-              profile.displayName ||
-              profile.emails?.[0]?.value ||
-              oidcId
+                profile.displayName ||
+                profile.emails?.[0]?.value ||
+                oidcId,
+            )
+            // Fork: the same rules as accounts the admin makes, and the identity provider's display name only when
+            // it would pass on the profile, since the fork shows it everywhere (structures/DisplayNames.js)
+            const nameError = await _CC.displayNames.usernameError(username)
+            if (nameError) return done(null, false, { message: nameError })
+            const displayName = cleanName(profile.displayName)
             const newUser = {
               _id: username,
               username,
-              displayName: profile.displayName || username,
+              ...(displayName &&
+              !(await _CC.displayNames.displayNameError(displayName, username))
+                ? { displayName }
+                : {}),
               emails: profile.emails || [],
               oauthConnections: { oidc: oidcId },
               createdAt: new Date().toISOString(),

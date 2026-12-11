@@ -41,6 +41,49 @@ export class DisplayNames {
           same(other) || (this.names.has(other) && same(this.names.get(other))),
       )
   }
+
+  // Why `name` can't be a new username, or null: the admin's add and rename, the setup page, an OIDC account. Takes a
+  // name already through cleanName, and not empty.
+  async usernameError(name, ownUsername = null) {
+    // PouchDB keeps names starting with "_" for itself, and refused them with its own raw error
+    if (name.startsWith('_')) {
+      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE')
+    }
+    // The username is a part of its list's address, where these would cut it or change it
+    if (/[/?#%\\]/.test(name) || name === '.' || name === '..') {
+      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS')
+    }
+    return this.#sharedError(name, ownUsername)
+  }
+
+  // Why `name` can't be `username`'s display name, or null. Empty is fine: the username shows again.
+  async displayNameError(name, username) {
+    if (!name) return null
+    if (name.length > DISPLAY_NAME_MAX_LENGTH) {
+      return _CC.lang('PROFILE_DISPLAY_NAME_TOO_LONG', DISPLAY_NAME_MAX_LENGTH)
+    }
+    return this.#sharedError(name, username)
+  }
+
+  // What both kinds of names must not be: passing for another one, or someone else's
+  async #sharedError(name, ownUsername) {
+    if (isMisleadingName(name)) {
+      return _CC.lang('PROFILE_DISPLAY_NAME_MISLEADING')
+    }
+    const { rows } = await this.usersDb.allDocs()
+    const usernames = rows.map((row) => row.id)
+    if (this.isTaken(name, ownUsername, usernames)) {
+      return _CC.lang('PROFILE_DISPLAY_NAME_TAKEN', name)
+    }
+    return null
+  }
+}
+
+// A name as typed, made text, with runs of spaces as one and none at its ends, so " Papi" isn't a second Papi
+export function cleanName(value) {
+  return String(value ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export function nameKey(name) {

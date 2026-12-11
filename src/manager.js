@@ -22,6 +22,8 @@ let cc = null
 // Fork: an app that stops within its first seconds won't start by retrying (a locked database, a bad setting), so the
 // manager stops too, and systemd or Docker see the failure, rather than restarting it in a tight loop forever
 const QUICK_EXIT_MS = 10 * 1000
+// The children the manager stopped itself, to update
+const stoppedByManager = new WeakSet()
 
 function spawnCC() {
   const started = Date.now()
@@ -29,7 +31,7 @@ function spawnCC() {
   cc = child
   cc.on('exit', (code) => {
     // The manager's own restart after an update isn't a failed start, however soon it comes
-    if (!child.stoppedByManager && Date.now() - started < QUICK_EXIT_MS) {
+    if (!stoppedByManager.has(child) && Date.now() - started < QUICK_EXIT_MS) {
       console.error(`Christmas Community stopped while starting (code ${code})`)
       process.exit(code || 1)
     }
@@ -49,7 +51,7 @@ if (process.env.UPDATE_GPD === 'true') {
         // Failing to update is fine, probably means NPM down or something
       }
       if (cc) {
-        cc.stoppedByManager = true
+        stoppedByManager.add(cc)
         cc.kill('sigint')
       }
       cc.once('exit', () => {

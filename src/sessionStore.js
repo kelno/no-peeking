@@ -31,7 +31,7 @@ export class SessionStore extends PouchSession {
   }
 
   #withoutStaleLogin(sid, session, callback, write) {
-    this.get(sid, (err, stored) => {
+    super.get(sid, (err, stored) => {
       if (err) return callback?.(err)
       const copy = { ...session }
       if ((copy.authGen ?? 0) < (stored?.authGen ?? 0)) {

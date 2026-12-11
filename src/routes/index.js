@@ -73,7 +73,6 @@ export default ({ db, config }) => {
     '/profile',
     Profile({
       db,
-      config,
       ensurePfp: (username) => ensurePfp(db, config, username),
     }),
   )

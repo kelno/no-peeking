@@ -28,7 +28,7 @@ export default function (db) {
 
   router.get('/', publicRoute(), async (_req, res) => {
     const docs = await db.allDocs({ include_docs: true })
-    if (global._CC.config.wishlist.singleList) {
+    if (_CC.config.wishlist.singleList) {
       for (const row of docs.rows) {
         if (row.doc.admin) return res.redirect(`/wishlist/${row.doc._id}`)
       }

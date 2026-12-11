@@ -3,7 +3,7 @@
     "rootDir": "./src",
     "outDir": "./built",
     "allowJs": true,
-    "checkJs": false,
+    "checkJs": true,
     "strict": false,
     "target": "es2024",
     "lib": ["es2024"],

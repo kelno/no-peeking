@@ -12,11 +12,13 @@ block title
   //- Fork: only on phones, where the form is usually off-screen, and with a down arrow, since on a wide screen with
   //- the form in view it looked like the form's own button and did nothing. Outside the heading, so it isn't read
   //- as part of it.
-  div.is-hidden-tablet(style='margin-top: -0.5rem; margin-bottom: 1rem;')
-    a#addWishlistItemJump(href="#addWishlistItem").button.is-primary.is-rounded
-      span.icon
-        i.fas.fa-arrow-down(aria-hidden='true')
-      span= lang('WISHLIST_ADD_NEW')
+  //- Fork: no add form while acting as someone on one's own list (below)
+  unless hideReservations
+    div.is-hidden-tablet(style='margin-top: -0.5rem; margin-bottom: 1rem;')
+      a#addWishlistItemJump(href="#addWishlistItem").button.is-primary.is-rounded
+        span.icon
+          i.fas.fa-arrow-down(aria-hidden='true')
+        span= lang('WISHLIST_ADD_NEW')
 
 
 block content
@@ -182,36 +184,39 @@ block content
       margin-top: 2rem;
     }
   //- Fork: the form is a section of its own, titled by whose list it is, and says who will see the gift
-  form.box(method='POST')#addWishlistItem
-    if req.user._id === req.params.user
-      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
-    else
-      h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
-      p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', displayName(req.params.user))
-    .field
-      label.label(for='addItemUrlOrName')!=lang('WISHLIST_URL_LABEL')
-      .control.has-icons-left
-        input.input#addItemUrlOrName(
-          type='text',
-          name='itemUrlOrName',
-          placeholder=lang('WISHLIST_URL_PLACEHOLDER')
-        )
-        span.icon.is-small.is-left
-          i.fas.fa-gift
-    .field
-      label.label(for='addItemNote')= lang('WISHLIST_NOTE')
-      .control
-        textarea.textarea#addItemNote(
-          name='note',
-          placeholder=lang('WISHLIST_OPTIONAL')
-        )
-    .field.is-grouped.is-grouped-multiline
-      //- Fork: buttons rather than inputs, so a long label wraps on a phone with large text
-      .control
-        button.button.wish-wrap(type='submit')= req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')
-      if req.user._id !== req.params.user
+  //- Fork: not while an admin acts as someone and looks at their own real list: what they added there would be a gift
+  //- from the person they act as, who'd then see a reservation they never made
+  unless hideReservations
+    form.box(method='POST')#addWishlistItem
+      if req.user._id === req.params.user
+        h2.title.is-5= lang('WISHLIST_ADD_SECTION_OWN')
+      else
+        h2.title.is-5= lang('WISHLIST_ADD_SECTION_OTHER', displayName(req.params.user))
+        p.help.is-size-6(style='margin-bottom: 1rem;')= lang('WISHLIST_ADD_SECTION_OTHER_HELP', displayName(req.params.user))
+      .field
+        label.label(for='addItemUrlOrName')!=lang('WISHLIST_URL_LABEL')
+        .control.has-icons-left
+          input.input#addItemUrlOrName(
+            type='text',
+            name='itemUrlOrName',
+            placeholder=lang('WISHLIST_URL_PLACEHOLDER')
+          )
+          span.icon.is-small.is-left
+            i.fas.fa-gift
+      .field
+        label.label(for='addItemNote')= lang('WISHLIST_NOTE')
         .control
-          button.button.wish-wrap(type='submit', name='suggest', value='1')= lang('WISHLIST_SUGGEST')
+          textarea.textarea#addItemNote(
+            name='note',
+            placeholder=lang('WISHLIST_OPTIONAL')
+          )
+      .field.is-grouped.is-grouped-multiline
+        //- Fork: buttons rather than inputs, so a long label wraps on a phone with large text
+        .control
+          button.button.wish-wrap(type='submit')= req.user._id === req.params.user ? lang('WISHLIST_ADD') : lang('WISHLIST_PLEDGE_ITEM')
+        if req.user._id !== req.params.user
+          .control
+            button.button.wish-wrap(type='submit', name='suggest', value='1')= lang('WISHLIST_SUGGEST')
   script(src=`${_CC.config.base}js/vendor/Sortable.min.js`)
   script(src=`${_CC.config.base}js/wishlist.js`)
 

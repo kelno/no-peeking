@@ -14,6 +14,13 @@ export const strings = {
   ADMIN_SETTINGS_CLEARDB_HEADER: 'Data Destruction',
   ADMIN_SETTINGS_CLEARDB_SUCCESS: 'Cleared all wishlists.',
   ADMIN_SETTINGS_HEADER: 'Admin Settings',
+  // Fork: the site's options
+  ADMIN_SETTINGS_OPTIONS_HEADER: 'Site options',
+  ADMIN_SETTINGS_OPTIONS_SHARED_INFO: 'Show sizes (shoes, clothes…)',
+  ADMIN_SETTINGS_OPTIONS_SHARED_INFO_HELP:
+    'The sizes table at the top of each wishlist, and its fields on the profile page. When off, sizes already filled in stay saved but are not shown.',
+  ADMIN_SETTINGS_OPTIONS_SAVE: 'Save options',
+  ADMIN_SETTINGS_OPTIONS_SAVED: 'Options saved.',
   ADMIN_SETTINGS_USERS_ADD_BUTTON: 'Add User',
   ADMIN_SETTINGS_USERS_ADD_HEADER: 'Add user',
   ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER: 'john',

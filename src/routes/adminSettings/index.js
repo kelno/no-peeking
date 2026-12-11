@@ -16,16 +16,31 @@ export default function ({ db, ensurePfp }) {
 
   router.get('/', verifyAuth(), (req, res) => {
     if (!req.user.admin) return res.redirect('/')
-    db.allDocs({ include_docs: true })
-      .then((docs) => {
+    Promise.all([db.allDocs({ include_docs: true }), _CC.settings.get()])
+      .then(([docs, settings]) => {
         res.render('adminSettings', {
           title: _CC.lang('ADMIN_SETTINGS_HEADER'),
           users: docs.rows,
+          settings,
         })
       })
       .catch((err) => {
         throw err
       })
+  })
+
+  // Fork: the site's options (structures/Settings.js). An unchecked checkbox sends nothing, so absent means off.
+  router.post('/options', verifyAuth(), async (req, res) => {
+    if (!req.user.admin) return res.redirect('/')
+    try {
+      await _CC.settings.set({
+        showSharedInfo: req.body.showSharedInfo === 'on',
+      })
+      req.flash('success', _CC.lang('ADMIN_SETTINGS_OPTIONS_SAVED'))
+    } catch (error) {
+      req.flash('error', `${error}`)
+    }
+    res.redirect('/admin-settings')
   })
 
   router.post('/add', verifyAuth(), async (req, res) => {

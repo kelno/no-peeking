@@ -19,6 +19,10 @@ CC.lang = (await import('./Language.js')).default
 const PouchDB = (await import('./PouchDB.js')).default
 CC.usersDb = new PouchDB('users')
 
+// Fork: the admin's settings, in a database of their own (structures/Settings.js)
+const { Settings } = await import('./structures/Settings.js')
+CC.settings = new Settings(new PouchDB('settings'))
+
 const { WishlistManager } = await import('./structures/WishlistManager.js')
 CC.wishlistManager = new WishlistManager()
 

@@ -74,7 +74,10 @@ export default function (db) {
           items,
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
-          sharedInfo: wishlist.doc?.info ?? {},
+          // Fork: the sizes panel only when the admin's option is on
+          sharedInfo: (await _CC.settings.get()).showSharedInfo
+            ? (wishlist.doc?.info ?? {})
+            : {},
         })
       } catch (error) {
         req.flash('error', error)

@@ -33,6 +33,18 @@ block content
     .field
       .control
         input.button.is-primary(type='submit' value=lang('ADMIN_SETTINGS_USERS_ADD_BUTTON'))
+  //- Fork: the site's options, stored by structures/Settings.js
+  h3= lang('ADMIN_SETTINGS_OPTIONS_HEADER')
+  form(action=`${_CC.config.base}admin-settings/options`, method='POST')
+    .field
+      .control
+        label.checkbox
+          input(type='checkbox', name='showSharedInfo', checked=settings.showSharedInfo)
+          |  #{lang('ADMIN_SETTINGS_OPTIONS_SHARED_INFO')}
+      p.help= lang('ADMIN_SETTINGS_OPTIONS_SHARED_INFO_HELP')
+    .field
+      .control
+        input.button.is-primary(type='submit', value=lang('ADMIN_SETTINGS_OPTIONS_SAVE'))
   h3= lang('ADMIN_SETTINGS_CLEARDB_HEADER')
   p!= lang('ADMIN_SETTINGS_CLEARDB_DESCRIPTION')
   a.button.is-danger(href=`${_CC.config.base}admin-settings/clear-wishlists`)= lang('ADMIN_SETTINGS_CLEARDB_BUTTON')

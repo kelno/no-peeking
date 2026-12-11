@@ -14,6 +14,14 @@ export const strings = {
   ADMIN_SETTINGS_CLEARDB_HEADER: 'Suppression des données',
   ADMIN_SETTINGS_CLEARDB_SUCCESS: "Suppression de toutes les listes d'envies.",
   ADMIN_SETTINGS_HEADER: 'Paramètres Administrateurs',
+  // Fork: the site's options
+  ADMIN_SETTINGS_OPTIONS_HEADER: 'Options du site',
+  ADMIN_SETTINGS_OPTIONS_SHARED_INFO:
+    'Afficher les tailles (chaussures, vêtements…)',
+  ADMIN_SETTINGS_OPTIONS_SHARED_INFO_HELP:
+    "Le tableau des tailles en haut de chaque liste, et ses champs dans le profil. Éteint, les tailles déjà remplies restent enregistrées mais ne s'affichent plus.",
+  ADMIN_SETTINGS_OPTIONS_SAVE: 'Enregistrer les options',
+  ADMIN_SETTINGS_OPTIONS_SAVED: 'Options enregistrées.',
   ADMIN_SETTINGS_USERS_ADD_BUTTON: 'Ajouter un Utilisateur',
   ADMIN_SETTINGS_USERS_ADD_HEADER: 'Ajouter un utilisateur',
   ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER: 'jean',

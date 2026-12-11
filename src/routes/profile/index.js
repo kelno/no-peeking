@@ -10,7 +10,11 @@ export default function ({ db, ensurePfp }) {
 
   router.get('/', verifyAuth(), async (req, res) => {
     await ensurePfp(req.user._id)
-    res.render('profile', { title: _CC.lang('PROFILE_TITLE', req.user._id) })
+    res.render('profile', {
+      title: _CC.lang('PROFILE_TITLE', req.user._id),
+      // Fork: the sizes fields only when the admin's option is on
+      showSharedInfo: (await _CC.settings.get()).showSharedInfo,
+    })
   })
 
   const INFO_KEYS = [

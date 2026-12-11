@@ -97,8 +97,10 @@ export class SessionStore extends session.Store {
         return
       } catch (error) {
         if (error.status === 404) return
-        // Saved meanwhile: remove what that save wrote
-        if (error.status !== 409 || tries >= SAVE_TRIES) throw error
+        if (error.status !== 409) throw error
+        // Saved meanwhile: remove what that save wrote. A save still conflicting after the last try began before the
+        // destroy, and removes what it wrote itself once written (#write), so the session ends removed all the same.
+        if (tries >= SAVE_TRIES) return
       }
     }
   }
@@ -131,8 +133,8 @@ function sessionOf(doc) {
   return data
 }
 
-// Every login's cookie has an expiry. A session without one is from before the fork stored them (a login that was to
-// end with the browser), and counts as expired rather than lasting for good.
+// The app gives every session's cookie an expiry. A session stored without one counts as expired, rather than lasting
+// for good.
 function expiryOf(data) {
   const expires = data.cookie?.expires
   return expires ? new Date(expires).getTime() : 0

@@ -42,6 +42,8 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_USERNAME: "Nom d'utilisateur",
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY:
     "Le nom d'utilisateur ne peut pas être vide.",
+  ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS:
+    "Un nom d'utilisateur fait partie de l'adresse de sa liste, donc il ne peut pas contenir / ? # % ou \\, ni être « . » ou « .. ».", // Fork
   ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
     "Un nom d'utilisateur ne peut pas commencer par « _ ».", // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:

@@ -22,6 +22,10 @@ export default function ({ db, ensurePfp }) {
     if (name.startsWith('_')) {
       return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE')
     }
+    // The username is a part of its list's address, where these would cut it or change it
+    if (/[/?#%\\]/.test(name) || name === '.' || name === '..') {
+      return _CC.lang('ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS')
+    }
     if (isMisleadingName(name)) {
       return _CC.lang('PROFILE_DISPLAY_NAME_MISLEADING')
     }
@@ -162,21 +166,23 @@ export default function ({ db, ensurePfp }) {
     // Fork: admins only. Upstream let anyone rename themself by a hand-made post, which no page offers, and which
     // changes their login and their list's address; the name others see is the display name (profile).
     if (!req.user.admin) return res.redirect('/')
-    if (!req.body.newUsername) {
+    const oldName = req.params.userToRename
+    // Fork: spaces as the display name has them, so " Papi" isn't a second Papi; the checks below look at the name
+    // as it will be saved, since "Papi " answered PouchDB's raw errors
+    const newName = String(req.body.newUsername ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!newName) {
       req.flash(
         'error',
         _CC.lang('ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED'),
       )
-      return res.redirect(`/admin-settings/edit/${req.params.userToRename}`)
+      return res.redirect(`/admin-settings/edit/${oldName}`)
     }
-    if (req.body.newUsername === req.params.userToRename) {
+    if (newName === oldName) {
       req.flash('error', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_SAME_NAME'))
-      return res.redirect(`/admin-settings/edit/${req.params.userToRename}`)
+      return res.redirect(`/admin-settings/edit/${oldName}`)
     }
-
-    const oldName = req.params.userToRename
-    // Fork: spaces as the display name has them, so " Papi" isn't a second Papi
-    const newName = String(req.body.newUsername).replace(/\s+/g, ' ').trim()
 
     const nameError = await usernameError(newName, oldName)
     if (nameError) {

@@ -40,6 +40,8 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_PLACEHOLDER: 'john',
   ADMIN_SETTINGS_USERS_ADD_USERNAME: 'Username',
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY: 'Username cannot be empty.',
+  ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS:
+    'A username is part of its wishlist\'s address, so it can\'t contain / ? # % or \\, or be "." or "..".', // Fork
   ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
     'A username can\'t start with "_".', // Fork
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:

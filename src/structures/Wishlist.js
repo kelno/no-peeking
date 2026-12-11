@@ -51,19 +51,16 @@ export class Wishlist {
     return user._id === this.username
   }
 
+  // Whether the list's owner added the item, rather than someone else suggesting or adding it for them
+  isOwners(item) {
+    return item.addedBy === this.username
+  }
+
+  // The owner sees only their own items; others see the owner's first, then the rest
   async itemsVisibleToUser(username) {
-    const addedBySelfAtTop = async (items) => {
-      return [
-        ...items.filter((item) => item.addedBy === this.username),
-        ...items.filter((item) => item.addedBy !== this.username),
-      ]
-    }
-
-    if (this.username === username) {
-      return this.items.filter((item) => item.addedBy === username)
-    }
-
-    return await addedBySelfAtTop(this.items)
+    const owners = this.items.filter((item) => this.isOwners(item))
+    if (this.username === username) return owners
+    return [...owners, ...this.items.filter((item) => !this.isOwners(item))]
   }
 
   async add({ itemUrlOrName, suggest, note, addedBy }) {
@@ -211,11 +208,10 @@ export class Wishlist {
 
     // Fork: skip the items of the other group, since itemsVisibleToUser shows the owner's own items first and
     // the others after them; upstream skipped every item the owner didn't add, which only suits the owner's view
-    const isOwners = (item) => item.addedBy === this.username
-    const movedIsOwners = isOwners(this.items[index])
+    const movedIsOwners = this.isOwners(this.items[index])
     while (
       this.items[index + places] &&
-      isOwners(this.items[index + places]) !== movedIsOwners
+      this.isOwners(this.items[index + places]) !== movedIsOwners
     ) {
       if (places < 0) {
         places--
@@ -250,8 +246,9 @@ export class Wishlist {
       }
       return index
     })
-    const isOwners = (item) => item.addedBy === this.username
-    if (new Set(places.map((index) => isOwners(this.items[index]))).size > 1) {
+    if (
+      new Set(places.map((index) => this.isOwners(this.items[index]))).size > 1
+    ) {
       throw new Error(_CC.lang('WISHLIST_MOVE_INVALID'))
     }
     const moved = ids.map((id) => this.items.find((item) => item.id === id))
@@ -259,24 +256,6 @@ export class Wishlist {
     places.forEach((index, i) => {
       this.items[index] = moved[i]
     })
-    await this.save()
-  }
-
-  async moveTop(id) {
-    const index = this.items.findIndex((item) => item.id === id)
-    if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
-
-    const item = this.items.splice(index, 1)[0]
-    this.items.unshift(item)
-    await this.save()
-  }
-
-  async moveBottom(id) {
-    const index = this.items.findIndex((item) => item.id === id)
-    if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
-
-    const item = this.items.splice(index, 1)[0]
-    this.items.push(item)
     await this.save()
   }
 

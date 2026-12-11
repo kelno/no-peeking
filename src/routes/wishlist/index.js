@@ -255,11 +255,8 @@ export default function (db) {
         }
         await wishlist.get(req.params.itemId, req.user)
 
-        if (req.params.direction === 'top') {
-          await wishlist.moveTop(req.params.itemId)
-        } else if (req.params.direction === 'bottom') {
-          await wishlist.moveBottom(req.params.itemId)
-        } else if (req.params.direction === 'up') {
+        // Fork: one place up or down, from the cards' buttons; upstream's top and bottom went with its table
+        if (req.params.direction === 'up') {
           await wishlist.move(req.params.itemId, -1)
         } else if (req.params.direction === 'down') {
           await wishlist.move(req.params.itemId, 1)

@@ -15,16 +15,11 @@ const config = {
     process.env.TRUST_PROXY === 'true'
       ? true
       : process.env.TRUST_PROXY || 'loopback',
-  bulmaswatch: (process.env.BULMASWATCH || 'default').toLowerCase(),
   pfp: process.env.PFP !== 'false',
   // Fork: the first value of the admin's "sizes panel" option (structures/Settings.js)
   showSharedInfo: process.env.SHARED_INFO !== 'false',
   language: process.env.LANGUAGE?.toLowerCase() || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,
-  customHtml: {
-    wishlists: process.env.CUSTOM_HTML_WISHLISTS,
-    login: process.env.CUSTOM_HTML_LOGIN,
-  },
   customCSS: process.env.CUSTOM_CSS || null,
   // Fork: off unless asked, since it compares with upstream's version, which this fork follows by hand
   updateCheck: process.env.UPDATE_CHECK === 'true',

@@ -92,6 +92,10 @@ This is a fork of [Wingysam/Christmas-Community](https://github.com/Wingysam/Chr
 - **The build removes compiled files whose source is gone** (`scripts/prune-built.js`, `package.json`). tsc never deletes old output, so a module the fork deleted stayed in `built/`, older than every source, and the owner's deploy, which refuses a `built/` older than its sources, refused every build after it.
 - **Docker defaults that keep the data** (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, `src/manager.js`). Upstream's Dockerfile set `DB_EXPOSE_PORT=8080`, serving the raw database (every list, reservation and password hash) without a login to anyone who could reach that port, and the fork's leaves it unset. `docker-compose.yml` keeps `/data` in a named volume, so recreating the container keeps the lists, and a `data` or `dbs` folder in the repo stays out of the image. The image sets `NODE_ENV=production`, so error pages show no stack traces, and skips node-jq's download of jq at install (used only by the release script), which stalled a clean build for good. The manager (`npm start`) stops when the app stops by itself within its first 10 seconds, instead of restarting it in a tight loop, so Docker or systemd see the failure, and its own restart after an update doesn't count. The owner's deploy builds over upstream's image and sets its own environment, so this only concerns someone building the fork themselves.
 
+### Build, dependencies and tooling
+
+- **The lockfile is committed** (`package-lock.json`, `.gitignore`). Upstream ignores it, so each build resolves the dependencies afresh. The fork's first lockfile is the one in upstream's published 1.42.1 image, which is what runs in the owner's deploy, so a clean install (`npm ci`) gives the dependencies that run there.
+
 ### Environment variables whose meaning changed
 
 The README's "Configuration" section describes upstream; for the variables below, this table holds instead. "First value" means the variable is read only the first time the app runs with that option, and from then on the admin settings page sets it (see site options), so a later change to the environment does nothing.

@@ -11,10 +11,10 @@ block content
     tbody 
       each user in users
         tr(id=user.id)
-          //- Fork: the display name after the username, when there is one
+          //- The display name after the username, when there is one
           td= user.doc.displayName ? `${user.id} (${user.doc.displayName})` : user.id
           td=user.doc.admin ? lang('YES') : lang('NO')
-          //- Fork: only what the person added, as on the home page; counting others' gifts showed an admin, on
+          //- Only what the person added, as on the home page; counting others' gifts showed an admin, on
           //- their own row, that someone had added one to their list
           td= user.doc.wishlist.filter(item => item.addedBy === user.id).length
           td
@@ -36,7 +36,7 @@ block content
     .field
       .control
         input.button.is-primary(type='submit' value=lang('ADMIN_SETTINGS_USERS_ADD_BUTTON'))
-  //- Fork: the site's options (structures/Settings.js): the environment gives their first values, and from then on
+  //- The site's options (structures/Settings.js): the environment gives their first values, and from then on
   //- only this form changes them
   h3= lang('ADMIN_SETTINGS_OPTIONS_HEADER')
   form.box(action=`${_CC.config.base}admin-settings/options`, method='POST', style='max-width: 40rem;')

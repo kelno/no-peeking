@@ -1,4 +1,4 @@
-// Fork: the manager reads UPDATE_GPD itself, so it loads .env as the app does (env.ts)
+// The manager reads UPDATE_GPD itself, so it loads .env as the app does (env.ts)
 import './env.js'
 import { exec as execCallback, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -21,7 +21,7 @@ async function updateGPD() {
 }
 
 let cc = null
-// Fork: an app that stops within its first seconds won't start by retrying (a locked database, a bad setting), so the
+// An app that stops within its first seconds won't start by retrying (a locked database, a bad setting), so the
 // manager stops too, and systemd or Docker see the failure, rather than restarting it in a tight loop forever
 const QUICK_EXIT_MS = 10 * 1000
 // The children the manager stopped itself, to update
@@ -43,7 +43,7 @@ function spawnCC() {
   cc.stderr.pipe(process.stderr)
 }
 
-// Fork: off unless asked, since it installs and runs a new version of a dependency by itself
+// Off unless asked, since it installs and runs a new version of a dependency by itself
 if (process.env.UPDATE_GPD === 'true') {
   async function update() {
     if (await isOutdated()) {

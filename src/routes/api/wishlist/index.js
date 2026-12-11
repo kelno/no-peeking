@@ -9,8 +9,7 @@ export default function () {
     })
   })
 
-  // Fork: drag and drop sends the new order of one group of the list page's rows, as a JSON array in `order`.
-  // It replaces upstream's up and down arrows, the only users of its move route.
+  // Drag and drop sends the new order of one group of the list page's rows, as a JSON array in `order`.
   router.post('/:user/order', async (req, res) => {
     try {
       const wishlist = await _CC.wishlistManager.get(req.params.user)

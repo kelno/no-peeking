@@ -17,12 +17,12 @@ CC.fromNow = Language.fromNow
 const PouchDB = (await import('./PouchDB.js')).default
 CC.usersDb = new PouchDB('users')
 
-// Fork: the name shown for each account (structures/DisplayNames.js)
+// The name shown for each account (structures/DisplayNames.js)
 const { DisplayNames } = await import('./structures/DisplayNames.js')
 CC.displayNames = new DisplayNames(CC.usersDb)
 await CC.displayNames.load()
 
-// Fork: the site's options, first from the environment, then from the admin page (structures/Settings.js)
+// The site's options, first from the environment, then from the admin page (structures/Settings.js)
 const { Settings, initialValuesFromConfig } =
   await import('./structures/Settings.js')
 CC.settings = new Settings(

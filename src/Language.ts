@@ -15,16 +15,15 @@ if (!validLanguages.includes(config.language)) {
   process.exit(1)
 }
 
-// Fork: every language is loaded, and each request is served in its visitor's language when the site has all of
-// it (languageMiddleware); `LANGUAGE` is the default, for every other visitor and outside requests. Upstream
-// served everyone in `LANGUAGE`.
+// Every language is loaded, and each request is served in its visitor's language when the site has all of
+// it (languageMiddleware); `LANGUAGE` is the default, for every other visitor and outside requests.
 const languages = new Map()
 for (const code of validLanguages) {
   languages.set(code, await import(`./languages/${code}.js`))
 }
 
 // A language is offered to visitors only when it has every string, since a missing one shows in English with a
-// "not yet translated" note; most of upstream's translations lack the fork's strings.
+// "not yet translated" note. Most translations other than English and French lack some.
 const nativeKeys = Object.keys(nativeLanguage.strings)
 const offeredLanguages = [...languages.keys()].filter(
   (code) =>
@@ -50,7 +49,7 @@ export function pickLanguage(accepted: string[]) {
 
 const requestLanguage = new AsyncLocalStorage<string>()
 
-// Fork: a visitor may choose the language in the picker at the bottom of each page (routes/language), kept in a
+// A visitor may choose the language in the picker at the bottom of each page (routes/language), kept in a
 // cookie that comes before the browser's languages, for a browser set up wrong or someone who wants another language
 export const LANGUAGE_COOKIE = 'christmas_community.lang'
 
@@ -111,8 +110,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['second', SECOND],
 ]
 
-// Fork: how far a date is from now ("in 7 days", "2 hours ago"), in the request's language, in its largest whole unit.
-// Upstream used moment, which is no longer developed.
+// How far a date is from now ("in 7 days", "2 hours ago"), in the request's language, in its largest whole unit.
 export function fromNow(date) {
   const ms = new Date(date).getTime() - Date.now()
   const [unit, size] =

@@ -34,7 +34,7 @@ const app = express()
 app.set('base', config.base)
 app.set('trust proxy', config.trustProxy)
 
-// Fork: the visitor's language first, so that everything after it runs in that language (Language.ts), and cookies
+// The visitor's language first, so that everything after it runs in that language (Language.ts), and cookies
 // just before it, since a language the visitor chose is kept in one
 app.use(CookieParser())
 app.use((await import('./Language.js')).languageMiddleware)
@@ -50,12 +50,12 @@ app.use((req, res, next) => {
   next()
 })
 
-// Fork: under the site's path, where CC.getUrlForPfp points; at the domain's root, a site under /noel/ never found them
+// Under the site's path, where CC.getUrlForPfp points; at the domain's root, a site under /noel/ never found them
 app.use(`${config.base}uploads`, express.static(_CC.uploadDir))
 
 const db = _CC.usersDb
 
-// Fork: a name typed with other capitals ("mamie" for "Mamie") finds its account, since phones capitalise by
+// A name typed with other capitals ("mamie" for "Mamie") finds its account, since phones capitalise by
 // themselves. New accounts can't differ from another only by case (structures/DisplayNames.js); if older ones do,
 // their exact name is needed. The owner: "Oui, oui, oui. Je me demandais si c'était comme ça et clairement oui."
 async function findAccount(username: string) {
@@ -73,12 +73,12 @@ async function findAccount(username: string) {
 passport.use(
   'local',
   new LocalStrategy((username, password, done) => {
-    // Fork: as text, since a field sent twice arrives as a list, on which trim() threw and answered an error page
+    // As text, since a field sent twice arrives as a list, on which trim() threw and answered an error page
     username = String(username).trim()
     password = String(password)
     findAccount(username)
       .then((doc: any) => {
-        // Fork: an account whose invite wasn't used yet has no password, and bcrypt failed on it without a word
+        // An account whose invite wasn't used yet has no password, and bcrypt failed on it without a word
         if (!doc.password) {
           return done(null, false, {
             message: _CC.lang('LOGIN_NO_PASSWORD_YET'),
@@ -132,8 +132,8 @@ if (config.oidcEnabled) {
                 profile.emails?.[0]?.value ||
                 oidcId,
             )
-            // Fork: the same rules as accounts the admin makes, and the identity provider's display name only when
-            // it would pass on the profile, since the fork shows it everywhere (structures/DisplayNames.js)
+            // The same rules as accounts the admin makes, and the identity provider's display name only when
+            // it would pass on the profile, since it shows everywhere (structures/DisplayNames.js)
             const nameError = await _CC.displayNames.usernameError(username)
             if (nameError) return done(null, false, { message: nameError })
             const displayName = cleanName(profile.displayName)
@@ -217,7 +217,7 @@ if (config.oidcEnabled) {
   )
 }
 
-// Fork: an admin acting as someone is logged in as them with who they really are, `{ id, by }` (impersonation.js)
+// An admin acting as someone is logged in as them with who they really are, `{ id, by }` (impersonation.js)
 passport.serializeUser((user, callback) =>
   callback(
     null,
@@ -233,7 +233,7 @@ passport.deserializeUser((stored, callback) => {
     db.get(acting ? stored.id : stored),
     acting ? db.get(stored.by) : null,
   ])
-    // Fork: acting as someone lasts only while the real account is still an admin
+    // Acting as someone lasts only while the real account is still an admin
     .then(([dbUser, by]) => (!acting || by.admin ? dbUser : null))
     .catch(() => null)
     .then((dbUser) => callback(null, dbUser))
@@ -251,22 +251,22 @@ app.use((_req, res, next) => {
 })
 
 app.use(express.urlencoded())
-// Fork: Express 5 leaves req.body undefined for a post without a body, and the routes read its fields
+// Express 5 leaves req.body undefined for a post without a body, and the routes read its fields
 app.use((req, _res, next) => {
   req.body ??= {}
   next()
 })
-// Fork: express-session gives each new session a copy of this object, so changing it changes how long logins made
+// express-session gives each new session a copy of this object, so changing it changes how long logins made
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {
   maxAge: sessionMaxAgeMs(_CC.settings),
-  // Fork: no form of the app carries a token, so the browser must not send the login with another site's posts
+  // No form of the app carries a token, so the browser must not send the login with another site's posts
   sameSite: 'lax' as const,
 }
 _CC.settings.onChange(() => {
   sessionCookie.maxAge = sessionMaxAgeMs(_CC.settings)
 })
-// Fork: the fork's own store, which also ends a login for good at logout (sessionStore.js)
+// The app's own store, which also ends a login for good at logout (sessionStore.js)
 // Compacted, so that a session's earlier and removed revisions leave the disk, not only the store's view
 const sessionStore = new SessionStore(
   new PouchDB('sessions', { auto_compaction: true }),
@@ -275,7 +275,7 @@ app.use(
   session({
     secret: config.secret,
     resave: false,
-    // Fork: no stored session for visitors who never log in, which the store never deletes
+    // No stored session for visitors who never log in, which the store never deletes
     saveUninitialized: false,
     store: sessionStore,
     cookie: sessionCookie,
@@ -311,7 +311,7 @@ app.use(
   (await import('./routes/index.js')).default({ db, config }),
 )
 
-// Fork: HOST picks the interface to listen on; without it, every interface, as upstream
+// HOST picks the interface to listen on; without it, every interface
 const listening = () =>
   logger.success('express', `Express server started on port ${config.port}!`)
 if (config.host) app.listen(config.port, config.host, listening)

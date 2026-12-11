@@ -1,8 +1,8 @@
-// Fork: applies `change` to every user document and saves them together. PouchDB's bulkDocs answers a conflict for
-// each document someone saved meanwhile instead of failing, so upstream's rename and clear-every-list said they had
-// worked while missing those documents (a reservation made during a rename kept the old name, and nobody could cancel
-// it). The documents that conflicted are read again and changed again, so `change` must give the same result when
-// applied twice.
+// Applies `change` to every user document and saves them together. PouchDB's bulkDocs answers a conflict for
+// each document someone saved meanwhile instead of failing, so a rename or clearing every list would say it
+// worked while missing those documents (a reservation made during a rename would keep the old name, and nobody could
+// cancel it). The documents that conflicted are read again and changed again, so `change` must give the same result
+// when applied twice.
 export const TRIES = 3
 
 export async function changeEveryUser(db, change) {

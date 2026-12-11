@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 
-// Fork: bcrypt, native and maintained, in place of bcrypt-nodejs, unmaintained since 2013, whose pure JavaScript
+// bcrypt, native and maintained, in place of bcrypt-nodejs, unmaintained since 2013, whose pure JavaScript
 // froze the app for about 0.9 s per password on the Raspberry Pi; bcrypt hashes on another thread. Fields are made
 // strings, since a field sent twice arrives as a list.
 

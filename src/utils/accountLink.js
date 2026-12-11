@@ -4,7 +4,7 @@ import { logIn as logInAs } from './logins.js'
 import { checkPassword, hashPassword } from './passwords.js'
 import { errorText } from './errorText.js'
 
-// Fork: an invite link (confirm-account) and a password-reset link (resetpw) are one router and one page
+// An invite link (confirm-account) and a password-reset link (resetpw) are one router and one page
 // (views/accountLink.pug), told apart by these settings. The account document holds the link's code in `token`, until
 // `expiry`; once used, the code moves to `used`, and the time to `usedAt`. `strings` names each text's string.
 export const INVITE_LINK = {
@@ -31,7 +31,6 @@ export const INVITE_LINK = {
 
 export const RESET_LINK = {
   page: '/resetpw',
-  // Upstream compared `expiry`, a field reset links lack, so they never expired
   fields: {
     token: 'pwToken',
     expiry: 'pwExpiry',

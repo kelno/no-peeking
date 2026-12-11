@@ -1,4 +1,4 @@
-// Fork: the sessions' store, in place of session-pouchdb-store, unmaintained, which kept every session in memory,
+// The sessions' store, in place of session-pouchdb-store, unmaintained, which kept every session in memory,
 // merged every save into it, re-applied its own commits late through a changes feed, never deleted a session, and
 // failed to destroy one that was never saved, which passport 0.7 does at every login. Each session is one document of
 // the sessions database, laid out as that store left them (the session's fields, with its id as `_id`), so the

@@ -22,7 +22,7 @@ import ManifestJson from './manifest.json/index.js'
 import OIDC from './oidc/index.js'
 
 export default ({ db, config }) => {
-  // Fork: a failure is logged, where upstream's left an unhandled rejection, which stops the app
+  // A failure is logged, since an unhandled rejection would stop the app
   ;(async () => {
     const { rows } = await db.allDocs({ include_docs: true })
     for (const row of rows) {

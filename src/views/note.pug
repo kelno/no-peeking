@@ -1,6 +1,6 @@
 extends layout.pug
 
-//- Fork: one field under the other in a box, rather than five columns on one line, and the button that fills the
+//- One field under the other in a box, rather than five columns on one line, and the button that fills the
 //- item from its link sits by the link, greyed out when the saved item has no link or the field was changed
 //- (the server reads the saved link, so a new one has to be saved first).
 block content
@@ -16,7 +16,7 @@ block content
         input.input#noteName(name='name', value=item.name)
     .field
       label.label(for='noteUrl')= lang('NOTE_URL')
-      //- Fork: the field and its button stack on phones, where side by side the field was too narrow to read a link
+      //- The field and its button stack on phones, where side by side the field was too narrow to read a link
       .field.has-addons.wish-url-field(style='margin-bottom: 0;')
         .control.is-expanded
           input.input#noteUrl(name='url', value=item.url, data-saved=item.url || '')

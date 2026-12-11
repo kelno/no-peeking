@@ -42,7 +42,7 @@ export default function ({ db }) {
 
   router.get('/unlink', async (req, res) => {
     try {
-      // Fork: req.user, since the session's passport.user may be { id, by } (impersonation.js)
+      // req.user, since the session's passport.user may be { id, by } (impersonation.js)
       const doc = await db.get(req.user._id)
       delete doc.oauthConnections.oidc
       await db.put(doc)

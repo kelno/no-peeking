@@ -2,9 +2,7 @@ extends layout.pug
 
 include includes/siteMessage.pug
 
-//- Fork: each person is a card with their name and their counts as tags, which opens their list.
-//- Upstream listed the items' names in a dropdown, which couldn't be clicked and had no notes, and showed a bar
-//- that read like a goal to fill.
+//- Each person is a card with their name and their counts as tags, which opens their list.
 mixin wishlistCard(id, pfp)
   li
     a.box.wishlist-card(href=`${_CC.config.base}wishlist/${id}`)
@@ -27,7 +25,7 @@ mixin ownCard(id, pfp, wishlist)
 
 block content
   +siteMessage('homeMessage')
-  //- Fork: gifts this person reserved that someone else removed (Wishlist.remove), linking to the list, where they
+  //- Gifts this person reserved that someone else removed (Wishlist.remove), linking to the list, where they
   //- dismiss the note; not, while an admin acts as them, the notes about the admin's own list
   each removed in (req.user.removedReservations || []).filter(note => note.list !== impersonator)
     .notification.is-warning.is-light
@@ -40,7 +38,7 @@ block content
       if user.id === req.user._id
         //- One's own card is first, above
       else if user.id === impersonator
-        //- Fork: an admin acting as someone sees their own real card as its owner would (routes/impersonate)
+        //- An admin acting as someone sees their own real card as its owner would (routes/impersonate)
         +ownCard(user.id, user.doc.pfp, user.doc.wishlist)
       else
         - const counts = totals(user.doc.wishlist)

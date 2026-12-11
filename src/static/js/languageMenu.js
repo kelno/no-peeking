@@ -1,4 +1,4 @@
-// Fork: the language dropdown at the bottom of each page (includes/languagePicker.pug) opens without a script; this
+// The language dropdown at the bottom of each page (includes/languagePicker.pug) opens without a script; this
 // closes it on Escape, giving the focus back to it, or on a click elsewhere, as the user menu does (nav.js).
 document.addEventListener('DOMContentLoaded', () => {
   const menu = document.querySelector('.language-menu')

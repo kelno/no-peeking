@@ -22,7 +22,7 @@ export class Wishlist {
   }
 
   async save() {
-    // Fork: the new revision goes on the document saved. Opening the list reads it again and replaces this.doc, and
+    // The new revision goes on the document saved. Opening the list reads it again and replaces this.doc, and
     // a read that started before this save gave the old content this save's revision, so the next save wrote it back
     // over this one: a reservation was told it worked, then undone.
     const doc = this.doc
@@ -35,7 +35,7 @@ export class Wishlist {
     }
   }
 
-  // Fork: `viewer` is who asks, a user document. The list's owner must not learn that others added items to it, so
+  // `viewer` is who asks, a user document. The list's owner must not learn that others added items to it, so
   // for them those items don't exist, whichever route asks. Without `viewer`, every item is found: routes pass
   // req.user, and the methods below call it without one once the route has checked.
   async get(id, viewer) {
@@ -50,7 +50,7 @@ export class Wishlist {
     return viewer?._id !== this.username || item.addedBy === this.username
   }
 
-  // Fork: who may edit, delete and reorder this list's items, beyond those who added them: its owner. An admin
+  // Who may edit, delete and reorder this list's items, beyond those who added them: its owner. An admin
   // manages someone's list by acting as them (routes/impersonate).
   canBeManagedBy(user) {
     return user._id === this.username
@@ -74,7 +74,7 @@ export class Wishlist {
   }
 
   async add({ itemUrlOrName, suggest, note, addedBy }) {
-    // Fork: a field sent twice arrives as a list, and a missing note was kept as nothing, which both broke the page
+    // A field sent twice arrives as a list, and a missing note was kept as nothing, which both broke the page
     // that showed it
     itemUrlOrName = itemUrlOrName == null ? '' : `${itemUrlOrName}`
     note = note == null ? '' : `${note}`
@@ -92,7 +92,7 @@ export class Wishlist {
     try {
       if (url) productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
-      // Fork: the lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
+      // The lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
       console.log('Product lookup failed:', JSON.stringify(url?.href), `${err}`)
       nonFatalErrors.push(_CC.lang('WISHLIST_LOOKUP_FAILED'))
     }
@@ -107,7 +107,7 @@ export class Wishlist {
 
     if (url) item.url = url
     if (!url) item.name = itemUrlOrName
-    // Fork: words typed before the link name the gift, rather than being dropped for the shop page's title
+    // Words typed before the link name the gift, rather than being dropped for the shop page's title
     else if (words.join(' ').trim()) item.name = words.join(' ').trim()
 
     this.items.push(item)
@@ -131,7 +131,7 @@ export class Wishlist {
     return { telling }
   }
 
-  // Fork: a reserved gift removed by someone else would just vanish for its reserver, who might still buy it. They're
+  // A reserved gift removed by someone else would just vanish for its reserver, who might still buy it. They're
   // told on that list (wishlist.pug) until they say they've seen it. The note is kept in the reserver's own document,
   // so nothing about it reaches the list's owner. Owner's choice: "Pour les deletions, oui, ce serait bien de prévenir."
   async #tellReserverOfRemoval(item) {
@@ -189,7 +189,7 @@ export class Wishlist {
     await this.save()
   }
 
-  // Fork: when someone other than its reserver changes what a reserved gift is (its name, link or note), the item
+  // When someone other than its reserver changes what a reserved gift is (its name, link or note), the item
   // keeps the version the reserver saw, so the list warns them (wishlist.pug) until they say they've seen it. The
   // list's owner can't be stopped from editing, since refusing would tell them the item is reserved. `editor` is the
   // username of who changes it.
@@ -219,8 +219,8 @@ export class Wishlist {
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
 
-    // Fork: skip the items of the other group, since itemsVisibleToUser shows the owner's own items first and
-    // the others after them; upstream skipped every item the owner didn't add, which only suits the owner's view
+    // Skip the items of the other group, since itemsVisibleToUser shows the owner's own items first and
+    // the others after them, so that a move is one place in the order the page shows
     const movedIsOwners = this.isOwners(this.items[index])
     while (
       this.items[index + places] &&
@@ -246,7 +246,7 @@ export class Wishlist {
     await this.save()
   }
 
-  // Fork: drag and drop. `ids` are the items one group of the page shows (see move), in their new order. They take
+  // Drag and drop. `ids` are the items one group of the page shows (see move), in their new order. They take
   // the places those items already held in the list, so the items the page doesn't show keep theirs.
   async reorder(ids, viewer) {
     if (!Array.isArray(ids) || new Set(ids).size !== ids.length) {
@@ -282,7 +282,7 @@ export class Wishlist {
       if (!Object.prototype.hasOwnProperty.call(data, key)) {
         throw new Error(_CC.lang('NOTE_MISSING_PROP', key))
       }
-      // Fork: as strings, since a field sent twice arrives as a list, which broke the list page for everyone
+      // As strings, since a field sent twice arrives as a list, which broke the list page for everyone
       item[key] = data[key] == null ? data[key] : `${data[key]}`
     }
     this.#keepVersionForReserver(item, before, editor)
@@ -305,7 +305,7 @@ export class Wishlist {
     }
     if (!productData) throw new Error(_CC.lang('WISHLIST_REFRESH_NO_DATA'))
 
-    // Fork: the item as the list is now, since the lookup takes seconds and someone opening the list meanwhile
+    // The item as the list is now, since the lookup takes seconds and someone opening the list meanwhile
     // replaces the cached document, so changes to the item read before it were saved nowhere. A link changed
     // meanwhile wins over this lookup.
     const item = await this.get(id)
@@ -327,7 +327,7 @@ export class Wishlist {
 // What the gift is, as opposed to its price or picture
 const CHANGE_KEYS = ['name', 'url', 'note']
 
-// Fork: only a web address counts as the gift's link. Anything else that parses as a URL ("mailto:…", "note:"),
+// Only a web address counts as the gift's link. Anything else that parses as a URL ("mailto:…", "note:"),
 // stored as the link with no name, showed as a card with an empty heading, since the list links only web addresses.
 function parseURL(string) {
   try {

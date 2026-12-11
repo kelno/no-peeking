@@ -1,5 +1,5 @@
 doctype html
-//- Fork: the page's language, the visitor's (Language.ts), so screen readers read French as French (upstream: always English)
+//- The page's language, the visitor's (Language.ts), so screen readers read French as French
 html(lang=(language || _CC.config.language).split('-')[0])
   head
     meta(name='viewport', content='width=device-width, initial-scale=1')
@@ -12,7 +12,7 @@ html(lang=(language || _CC.config.language).split('-')[0])
       title #{config.siteTitle} - #{title}
     else
       title #{config.siteTitle}
-    //- Fork: Bulma 1.0, copied into the fork, in place of upstream's Bulmaswatch 0.8 themes: it follows the device's
+    //- Bulma 1.0, served from the site's own files (css/vendor): it follows the device's
     //- dark mode, and css/main.css gives the site its palette and font through Bulma's variables
     link(rel='stylesheet', href=`${_CC.config.base}css/vendor/bulma.min.css`)
     link(rel='stylesheet', href=`${_CC.config.base}libraries/fontawesome/css/all.css`)
@@ -37,13 +37,13 @@ html(lang=(language || _CC.config.language).split('-')[0])
       include includes/navbar.pug
       div.content.has-navbar-fixed-top#pageContent
         div.notprint-padding(style='margin-top: 1.5em;')
-        //- Fork: an admin acting as someone sees it on every page, with the way back to their own account
+        //- An admin acting as someone sees it on every page, with the way back to their own account
         if impersonator
           .impersonation-bar(role='status')
             span= lang('IMPERSONATING_BANNER', displayName(req.user._id))
             form(method='POST', action=`${_CC.config.base}impersonate/stop`)
               button.button.is-small(type='submit')= lang('IMPERSONATE_STOP')
-        //- Fork: the page's content as its main landmark
+        //- The page's content as its main landmark
         main#main.section
           div.container.is-marginless.fullwidth
             block title

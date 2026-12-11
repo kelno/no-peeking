@@ -4,7 +4,7 @@ import { LANGUAGE_COOKIE, isOfferedLanguage } from '../../Language.js'
 
 const YEAR = 365 * 24 * 60 * 60 * 1000
 
-// Fork: the language picker at the bottom of each page (includes/languagePicker.pug). An offered language is kept in
+// The language picker at the bottom of each page (includes/languagePicker.pug). An offered language is kept in
 // a cookie for a year; "automatic" removes it, so the browser's languages decide again (Language.ts).
 export default function () {
   const router = express.Router()

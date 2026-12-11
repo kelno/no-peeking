@@ -33,8 +33,7 @@ export default function (db) {
         if (row.doc.admin) return res.redirect(`/wishlist/${row.doc._id}`)
       }
     }
-    // Fork: in alphabetical order of the names shown, in the page's language, ignoring capitals and accents
-    // (upstream: the database's order of usernames, where capitals come before lowercase)
+    // In alphabetical order of the names shown, in the page's language, ignoring capitals and accents
     const collator = new Intl.Collator(res.locals.language, {
       sensitivity: 'base',
       numeric: true,
@@ -52,7 +51,7 @@ export default function (db) {
   })
 
   async function redirectIfSingleUserMode(req, res, next) {
-    // Fork: upstream let a missing list's rejection go unhandled, which stopped the app
+    // A missing list's rejection is caught, since left unhandled it would stop the app
     let dbUser
     try {
       dbUser = await db.get(req.params.user)
@@ -79,7 +78,7 @@ export default function (db) {
       try {
         const wishlist = await wishlistManager.get(req.params.user)
         await wishlist.fetch()
-        // Fork: an admin acting as someone sees their own real list as its owner would (routes/impersonate)
+        // An admin acting as someone sees their own real list as its owner would (routes/impersonate)
         const ownListWhileActing = isActingOnOwnList(req, wishlist.username)
         const items = await wishlist.itemsVisibleToUser(
           ownListWhileActing ? wishlist.username : req.user._id,
@@ -88,7 +87,7 @@ export default function (db) {
         const compiledNotes = {}
         if (_CC.settings.get('markdownNotes')) {
           for (const item of items) {
-            // Fork: older gifts may have no note, since add() stores an empty one only since the fork
+            // Older gifts may have no note, since add() hasn't always stored an empty one
             compiledNotes[item.id] = DOMPurify.sanitize(
               marked.parse(item.note ?? '', { async: false }),
             )
@@ -105,7 +104,7 @@ export default function (db) {
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
           ownListWhileActing,
-          // Fork: the sizes table only when the admin's option is on
+          // The sizes table only when the admin's option is on
           sharedInfo: _CC.settings.get('showSharedInfo')
             ? (wishlist.doc?.info ?? {})
             : {},
@@ -117,7 +116,7 @@ export default function (db) {
     },
   )
 
-  // Fork: while an admin acts as someone, the admin's own list shows as its owner sees it, with no add form and no
+  // While an admin acts as someone, the admin's own list shows as its owner sees it, with no add form and no
   // reserve buttons (routes/impersonate). Every other route under it refuses meanwhile: a tab left open from before
   // could still add or reserve in the other person's name, and the item routes would tell, by their answers, what
   // others suggested or reserved there. Refusing them all, rather than a list of them, keeps a new route covered.
@@ -149,7 +148,7 @@ export default function (db) {
         req.user._id === req.params.user
           ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
           : _CC.lang(
-              // Fork: a suggestion was announced as reserved
+              // A suggestion and a reservation each say what they did
               req.body.suggest
                 ? 'WISHLIST_SUGGESTED_ITEM_FOR_USER'
                 : 'WISHLIST_PLEDGED_ITEM_FOR_USER',
@@ -165,7 +164,7 @@ export default function (db) {
 
   router.post('/:user/pledge/:itemId', verifyAuth(), async (req, res) => {
     try {
-      // Fork: no button leads here on one's own list, but a hand-made request would tell its owner whether the item is reserved
+      // No button leads here on one's own list, but a hand-made request would tell its owner whether the item is reserved
       if (req.user._id === req.params.user) {
         throw new Error(_CC.lang('WISHLIST_PLEDGE_OWN_GUARD'))
       }
@@ -178,7 +177,7 @@ export default function (db) {
       }
 
       await wishlist.pledge(item.id, req.user._id)
-      // Fork: say it's reserved; otherwise only the card's colour tells
+      // Say it's reserved; otherwise only the card's colour tells
       req.flash(
         'success',
         _CC.lang('WISHLIST_PLEDGE_DONE', item.name || item.url || ''),
@@ -210,7 +209,7 @@ export default function (db) {
     res.redirect(`/wishlist/${req.params.user}`)
   })
 
-  // Fork: the reserver has seen that the gift changed since they reserved it
+  // The reserver has seen that the gift changed since they reserved it
   router.post('/:user/seen/:itemId', verifyAuth(), async (req, res) => {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
@@ -224,7 +223,7 @@ export default function (db) {
     res.redirect(`/wishlist/${req.params.user}`)
   })
 
-  // Fork: the reserver has seen that a gift they reserved on this list was removed (Wishlist.remove)
+  // The reserver has seen that a gift they reserved on this list was removed (Wishlist.remove)
   router.post('/:user/removed-seen/:itemId', verifyAuth(), async (req, res) => {
     try {
       const own = await wishlistManager.get(req.user._id)
@@ -268,7 +267,7 @@ export default function (db) {
         }
         await wishlist.get(req.params.itemId, req.user)
 
-        // Fork: one place up or down, from the cards' buttons; upstream's top and bottom went with its table
+        // One place up or down, from the cards' buttons
         if (req.params.direction === 'up') {
           await wishlist.move(req.params.itemId, -1)
         } else if (req.params.direction === 'down') {
@@ -282,7 +281,7 @@ export default function (db) {
         req.flash('error', errorText(error))
       }
 
-      // Fork: back at the moved card, for the move buttons (wishlist.pug)
+      // Back at the moved card, for the move buttons (wishlist.pug)
       res.redirect(`/wishlist/${req.params.user}#${req.params.itemId}`)
     },
   )
@@ -291,7 +290,7 @@ export default function (db) {
     try {
       const wishlist = await wishlistManager.get(req.params.user)
       const item = await wishlist.get(req.params.id, req.user)
-      // Fork: the edit page only for those who may save it, as its routes below
+      // The edit page only for those who may save it, as its routes below
       if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('NOTE_GUARD'))
       }

@@ -3,10 +3,10 @@ extends layout.pug
 include includes/siteMessage.pug
 
 block content
-  //- Fork: the admin's message above the form, where it is seen (upstream put the environment's below)
+  //- The admin's message above the form, where it is seen
   +siteMessage('loginMessage')
   form(method='POST')
-    //- Fork: labels tied to their fields, and the name kept after a failed login (routes/login)
+    //- Labels tied to their fields, and the name kept after a failed login (routes/login)
     .field
       label.label(for='loginUsername')= lang('LOGIN_USERNAME')
       .control.has-icons-left

@@ -6,28 +6,28 @@ mixin navBarLink(href, title)
   else
     a.navbar-item(href=href)= title
 
-//- Fork: the bar's shadow comes from css/main.css, so it follows dark mode
+//- The bar's shadow comes from css/main.css, so it follows dark mode
 nav.navbar.is-fixed-top(aria-label=lang('NAVBAR_LABEL'))
   .navbar-brand
-    //- Fork: never drawn as the active page; at a domain's root every router's "/" matched, red on red
+    //- Never drawn as the active page; at a domain's root every router's "/" matched, red on red
     a.navbar-item(href=_CC.config.base)
       img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
       span #{config.siteTitle}
-    //- Fork: Bulma 1.0's burger draws four spans; a real button, so the keyboard reaches it (nav.js)
+    //- Bulma 1.0's burger draws four spans; a real button, so the keyboard reaches it (nav.js)
     button.navbar-burger#navBarBurger(type='button', aria-label=lang('NAVBAR_MENU'), aria-expanded='false', aria-controls='navBarMenu')
       span(aria-hidden='true')
       span(aria-hidden='true')
       span(aria-hidden='true')
       span(aria-hidden='true')
   .navbar-menu#navBarMenu
-    //- Fork: the user menu on the right, opening under the name, as on most sites (upstream: on the left)
+    //- The user menu on the right, opening under the name, as on most sites
     .navbar-end
       if req.isAuthenticated()
         if req.user._id === '_CCUNKNOWN'
           .navbar-item
             a.button.is-primary(href=`${_CC.config.base}login`)= lang('NAVBAR_LOGIN')
         else
-          //- Fork: the name is a button that opens the menu on a click or a key too, not only on hover (nav.js)
+          //- The name is a button that opens the menu on a click or a key too, not only on hover (nav.js)
           .navbar-item.has-dropdown.is-hoverable#userMenuItem
             button.navbar-link#userMenuButton(type='button', aria-expanded='false', aria-controls='userMenu')= displayName(req.user._id)
             .navbar-dropdown.is-right#userMenu
@@ -38,6 +38,6 @@ nav.navbar.is-fixed-top(aria-label=lang('NAVBAR_LABEL'))
               hr.navbar-divider
               .navbar-item
                 form#logoutForm(action=`${_CC.config.base}logout`, method='POST')
-                  //- Fork: a plain button, since yellow isn't in the site's palette
+                  //- A plain button, since yellow isn't in the site's palette
                   button.button(type='submit')= lang('NAVBAR_LOGOUT')
   script(src=`${_CC.config.base}js/nav.js`)

@@ -2,7 +2,7 @@ const config = {
   dbPrefix: process.env.DB_PREFIX || 'dbs/',
   defaultFailureRedirect: process.env.DEFAULT_FAILURE_REDIRECT || '/login',
   port: Number(process.env.PORT) || 3000,
-  host: process.env.HOST || null, // Fork: see server.ts
+  host: process.env.HOST || null, // See server.ts
   proxyServer: process.env.PROXY_SERVER || undefined,
   secret: process.env.SECRET || (await import('./secret/index.js')).default,
   sessionMaxAge: Number(process.env.SESSION_MAX_AGE) || 1000 * 60 * 60 * 24 * 7,
@@ -14,13 +14,13 @@ const config = {
       ? true
       : process.env.TRUST_PROXY || 'loopback',
   pfp: process.env.PFP !== 'false',
-  // Fork: the first value of the admin's "sizes table" option (structures/Settings.js)
+  // The first value of the admin's "sizes table" option (structures/Settings.js)
   showSharedInfo: process.env.SHARED_INFO !== 'false',
   language: process.env.LANGUAGE?.toLowerCase() || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,
   customCSS: process.env.CUSTOM_CSS || null,
-  // Fork: off unless asked. It compares the running version with No Peeking's main, and the fork keeps upstream's
-  // version number until it numbers its own releases, so for now it would never show anything.
+  // Off unless asked. It compares the running version with No Peeking's main, and the version stays 1.42.1, the
+  // number the project started from, until it numbers its own releases, so for now it would never show anything.
   updateCheck: process.env.UPDATE_CHECK === 'true',
   oidcIssuer: process.env.OIDC_ISSUER || 'https://accounts.google.com',
   oidcAuthorizationURL:

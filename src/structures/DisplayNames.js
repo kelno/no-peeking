@@ -1,4 +1,4 @@
-// Fork: the name shown for each account. A person may choose a display name on their profile; without one, their
+// The name shown for each account. A person may choose a display name on their profile; without one, their
 // username shows. The username stays their login and the address of their list. The names are kept in memory, from
 // the users database and its changes, so pages show them without waiting.
 export class DisplayNames {

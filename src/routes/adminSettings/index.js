@@ -19,14 +19,14 @@ const SECRET_TOKEN_LIFETIME =
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
 
-  // Fork: every page here is the admin's, checked once for all of them (upstream checked it in each route)
+  // Every page here is the admin's, checked once for all of them
   router.use(verifyAuth(), (req, res, next) => {
     if (!req.user.admin) return res.redirect('/')
     next()
   })
 
-  // Fork: the account a route names, read once. A name that matches no account goes back to the admin page with a
-  // message, where upstream answered a 404 page for some routes and PouchDB's raw error for others.
+  // The account a route names, read once. A name that matches no account goes back to the admin page with a
+  // message, rather than a 404 page or PouchDB's raw error.
   router.param('username', async (req, res, next, username) => {
     try {
       req.managedAccount = await db.get(username)
@@ -39,7 +39,7 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.get('/', async (_req, res) => {
-    // Fork: awaited, so that a failed read reaches Express's error handling (upstream rethrew it unhandled)
+    // Awaited, so that a failed read reaches Express's error handling
     const docs = await db.allDocs({ include_docs: true })
     res.render('adminSettings', {
       title: _CC.lang('ADMIN_SETTINGS_HEADER'),
@@ -47,7 +47,7 @@ export default function ({ db, ensurePfp }) {
     })
   })
 
-  // Fork: the site's options (structures/Settings.js). An unchecked checkbox sends nothing, so absent means off.
+  // The site's options (structures/Settings.js). An unchecked checkbox sends nothing, so absent means off.
   router.post('/options', async (req, res) => {
     try {
       const text = (value) =>
@@ -92,7 +92,7 @@ export default function ({ db, ensurePfp }) {
         })
     }
 
-    // Fork: a new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
+    // A new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
     const nameError = await _CC.displayNames.usernameError(username)
     if (nameError) {
       req.flash('error', nameError)
@@ -143,10 +143,10 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/rename/:username', async (req, res) => {
-    // Fork: admins only, as every route here. Upstream let anyone rename themself by a hand-made post, which no page offers, and which
-    // changes their login and their list's address; the name others see is the display name (profile).
+    // Admins only, as every route here, since a rename changes the person's login and their list's address; the name
+    // others see is the display name, which each person sets on their profile.
     const oldName = req.params.username
-    // Fork: the checks below look at the name as it will be saved, since "Papi " answered PouchDB's raw errors
+    // The checks below look at the name as it will be saved, since "Papi " answered PouchDB's raw errors
     const newName = cleanName(req.body.newUsername)
     if (!newName) {
       req.flash(
@@ -173,7 +173,7 @@ export default function ({ db, ensurePfp }) {
         await changeEveryUser(db, renameReferences(oldName, newName))
         await moveAccount(oldName, newName)
       } catch (error) {
-        // Fork: undone, since the references already changed would otherwise name an account nobody has, and the old
+        // Undone, since the references already changed would otherwise name an account nobody has, and the old
         // account is still there
         try {
           await changeEveryUser(db, renameReferences(newName, oldName))
@@ -208,7 +208,7 @@ export default function ({ db, ensurePfp }) {
   router.post('/edit/impersonate/:username', async (req, res) => {
     const target = req.params.username
     if (target === req.user._id) return res.redirect(`/wishlist/${target}`)
-    // Fork: the login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
+    // The login keeps who the admin really is, so the bar on every page can take them back (impersonation.js)
     try {
       await logIn(req, actingAs(req, target))
     } catch (err) {
@@ -284,10 +284,10 @@ export default function ({ db, ensurePfp }) {
       for (const row of rows) {
         if (row.id === userToRemove._id) continue
         const wishlist = await _CC.wishlistManager.get(row.id)
-        // Fork: fresh, since a direct save of that account (sizes, password, a link) since the cached copy made the
+        // Fresh, since a direct save of that account (sizes, password, a link) since the cached copy made the
         // save below conflict and stop the walk halfway
         await wishlist.fetch()
-        // Fork: over a copy, since remove() splices the list, which skipped the item after each removed one
+        // Over a copy, since remove() splices the list, which skipped the item after each removed one
         for (const item of [...wishlist.items]) {
           if (item.addedBy === userToRemove._id) {
             const { telling } = await wishlist.remove(item.id, userToRemove._id)
@@ -298,7 +298,7 @@ export default function ({ db, ensurePfp }) {
             await wishlist.unpledge(item.id)
           }
         }
-        // Fork: notes about gifts removed from the removed account's list could never be shown or dismissed
+        // Notes about gifts removed from the removed account's list could never be shown or dismissed
         const notes = wishlist.doc.removedReservations
         if (notes?.some((note) => note.list === userToRemove._id)) {
           wishlist.doc.removedReservations = notes.filter(
@@ -307,7 +307,7 @@ export default function ({ db, ensurePfp }) {
           await wishlist.save()
         }
       }
-      // Fork: the account goes last, so that a walk stopped by an error can be run again
+      // The account goes last, so that a walk stopped by an error can be run again
       await db.remove(await db.get(userToRemove._id))
 
       req.flash(
@@ -315,7 +315,7 @@ export default function ({ db, ensurePfp }) {
         _CC.lang('ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS', shownName),
       )
     } catch (error) {
-      // Fork: a walk stopped halfway has already cancelled some of the account's gifts and reservations, so say so,
+      // A walk stopped halfway has already cancelled some of the account's gifts and reservations, so say so,
       // and that running it again finishes it
       req.flash(
         'error',
@@ -339,7 +339,7 @@ export default function ({ db, ensurePfp }) {
   router.post('/clear-wishlists', async (req, res) => {
     await changeEveryUser(db, (user) => {
       user.wishlist = []
-      // Fork: and the season's notes about removed gifts (Wishlist.remove), which would show next season
+      // And the season's notes about removed gifts (Wishlist.remove), which would show next season
       delete user.removedReservations
     })
 
@@ -349,7 +349,7 @@ export default function ({ db, ensurePfp }) {
     res.redirect('/admin-settings')
   })
 
-  // Fork: the old account's latest content goes under the new name, then the old document is removed by the revision
+  // The old account's latest content goes under the new name, then the old document is removed by the revision
   // just copied, so a wish or reservation saved to it during the rename is copied again rather than lost
   async function moveAccount(oldName, newName) {
     for (let tries = 1; ; tries++) {

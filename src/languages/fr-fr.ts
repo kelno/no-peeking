@@ -13,8 +13,8 @@ export const strings = {
     "<b>Attention</b>: Ces options <b>supprime les données</b>! Pensez à faire une sauvegarde avant d'utiliser cette option.",
   ADMIN_SETTINGS_CLEARDB_HEADER: 'Suppression des données',
   ADMIN_SETTINGS_CLEARDB_SUCCESS: "Suppression de toutes les listes d'envies.",
-  ADMIN_SETTINGS_HEADER: 'Administration', // Fork: shorter, at the owner's request
-  // Fork: the site's options
+  ADMIN_SETTINGS_HEADER: 'Administration', // Shorter, at the owner's request
+  // The site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Options du site',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo:
     'Afficher les tailles (chaussures, vêtements…)',
@@ -43,14 +43,14 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY:
     "Le nom d'utilisateur ne peut pas être vide.",
   ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS:
-    "Un nom d'utilisateur fait partie de l'adresse de sa liste, donc il ne peut pas contenir / ? # % ou \\, ni être « . » ou « .. ».", // Fork
+    "Un nom d'utilisateur fait partie de l'adresse de sa liste, donc il ne peut pas contenir / ? # % ou \\, ni être « . » ou « .. ».",
   ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
-    "Un nom d'utilisateur ne peut pas commencer par « _ ».", // Fork
+    "Un nom d'utilisateur ne peut pas commencer par « _ ».",
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     "Échec de la suppression : l'utilisateur est un administrateur.",
   ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED: (oldName, newName, error) =>
-    `Le renommage de ${oldName} en ${newName} s'est arrêté en route et n'a pas pu être annulé (${error}). Les deux comptes existent maintenant, et des cadeaux et réservations peuvent porter l'un ou l'autre nom. N'en supprimez aucun : supprimer un compte retire aussi les cadeaux et réservations à son nom.`, // Fork
-  // Fork: a removal stopped by an error (routes/adminSettings)
+    `Le renommage de ${oldName} en ${newName} s'est arrêté en route et n'a pas pu être annulé (${error}). Les deux comptes existent maintenant, et des cadeaux et réservations peuvent porter l'un ou l'autre nom. N'en supprimez aucun : supprimer un compte retire aussi les cadeaux et réservations à son nom.`,
+  // A removal stopped by an error (routes/adminSettings)
   ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name, error) =>
     `La suppression de ${name} s'est arrêtée en route (${error}). Une partie de ses cadeaux et réservations sont déjà retirés. Supprimez ${name} encore une fois pour la terminer.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name) =>
@@ -62,7 +62,7 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name) =>
     `${name} n'est plus un administrateur.`,
   ADMIN_SETTINGS_USERS_MISSING: (name) =>
-    `Il n'y a pas de compte nommé « ${name} ».`, // Fork
+    `Il n'y a pas de compte nommé « ${name} ».`,
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED:
     "Aucun nom d'utilisateur fourni",
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN:
@@ -96,7 +96,7 @@ export const strings = {
     `Modification de l'utilisateur "${name}"`,
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Générer un nouveau lien',
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Agir en tant que ${name}`,
-  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Agir en tant que', // Fork: as WISHLIST_ACT_AS
+  ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Agir en tant que', // As WISHLIST_ACT_AS
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow) =>
     `Le lien suivant expire ${fromNow}`,
   ADMIN_USER_EDIT_LINK_EXPIRY_PAST: (fromNow) =>
@@ -120,30 +120,30 @@ export const strings = {
   CONFIRM_ACCOUNT_EXPIRED:
     'Votre lien de confirmation a expiré. Veuillez en demander un nouveau.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de confirmation invalide`,
-  CONFIRM_ACCOUNT_HEADER_VALID: 'Choisissez votre mot de passe', // Fork: says what the page is for
-  // Fork: says the link may already have been used, the likeliest reason for someone who kept it
+  CONFIRM_ACCOUNT_HEADER_VALID: 'Choisissez votre mot de passe', // Says what the page is for
+  // Says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
     "Ce lien n'est pas valide. Si vous avez déjà choisi votre mot de passe avec lui, connectez-vous avec votre nom d'utilisateur et ce mot de passe. Sinon, la fin du lien a peut-être été coupée, ou le compte a été supprimé.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Enregistrer mon mot de passe',
-  // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
+  // The CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password, since "votre mot de passe"
   // read as one they had been sent
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'Nouveau mot de passe',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
     `Bonjour ${name} ! Inventez ici le mot de passe de votre compte, celui que vous voulez : personne ne vous en a envoyé, c'est vous qui le choisissez. Pour vous connecter ensuite, vous taperez votre nom, « ${name} », et ce mot de passe.`,
   CONFIRM_ACCOUNT_SUCCESS: `Bienvenue à ${_CC.config.siteTitle}!`,
-  // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
+  // A used link opened on a browser where someone else is logged in (utils/accountLink.js)
   ACCOUNT_LINK_OTHER_LOGGED_IN: (linkName, currentName, username) =>
     `Ce lien est celui de ${linkName}, mais ce navigateur est connecté au compte de ${currentName}. Pour utiliser le compte de ${linkName}, déconnectez-vous, puis connectez-vous avec le nom d'utilisateur « ${username} » et son mot de passe.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
-    "Ce lien a déjà servi : connectez-vous avec votre nom d'utilisateur et le mot de passe que vous avez choisi.", // Fork
-  // Fork: the bar an admin acting as someone sees (routes/impersonate)
+    "Ce lien a déjà servi : connectez-vous avec votre nom d'utilisateur et le mot de passe que vous avez choisi.",
+  // The bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name) =>
     `Vous agissez en tant que ${name} : ce que vous faites ici compte comme fait par ${name}.`,
   IMPERSONATE_STOP: 'Revenir à mon compte',
-  // Fork: the language picker (includes/languagePicker.pug)
+  // The language picker (includes/languagePicker.pug)
   LANGUAGE_AUTOMATIC: 'Automatique (navigateur)',
   LANGUAGE_LABEL: 'Langue',
-  // Fork: accessibility review
+  // Accessibility review
   NAVBAR_LABEL: 'Navigation principale',
   NAVBAR_MENU: 'Menu',
   NEW_TAB: 'nouvel onglet',
@@ -154,14 +154,14 @@ export const strings = {
     `Supprimer le compte « ${name} » et sa liste ?`,
   LOGIN_BUTTON: 'Connexion',
   LOGIN_OIDC_BUTTON: `Se connecter avec ${_CC.config.oidcProviderName}`,
-  LOGIN_PASSWORD: 'Mot de passe', // Fork: upstream left it in English
+  LOGIN_PASSWORD: 'Mot de passe',
   LOGIN_USERNAME: "Nom d'utilisateur",
   LOGIN_INCORRECT_USERNAME: 'Nom d’utilisateur incorrect',
   LOGIN_INCORRECT_PASSWORD: 'Mot de passe incorrect',
   LOGIN_MISSING_CREDENTIALS:
-    "Tapez votre nom d'utilisateur et votre mot de passe.", // Fork
+    "Tapez votre nom d'utilisateur et votre mot de passe.",
   LOGIN_NO_PASSWORD_YET:
-    "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.", // Fork
+    "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.",
   LOGIN_SSO_UNKNOWN_USER: 'Utilisateur inconnu',
   LOGIN_SSO_LINK_SUCCESS: 'Compte associé avec succès',
   LOGIN_SSO_LINK_FAILURE: 'Impossible d’associer le compte',
@@ -169,21 +169,21 @@ export const strings = {
   LOGIN_SSO_UNLINK_FAILURE: 'Impossible de dissocier le compte',
   LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS:
     'Ce compte externe est déjà associé à un autre compte sur ce site !',
-  LOGOUT_BUTTON: 'Déconnexion', // Fork: with its accent
-  NAVBAR_ADMIN: 'Administration', // Fork: as ADMIN_SETTINGS_HEADER
+  LOGOUT_BUTTON: 'Déconnexion',
+  NAVBAR_ADMIN: 'Administration', // As ADMIN_SETTINGS_HEADER
   NAVBAR_LOGIN: 'Connexion',
-  NAVBAR_LOGOUT: 'Déconnexion', // Fork: with its accent
+  NAVBAR_LOGOUT: 'Déconnexion',
   NAVBAR_PROFILE: 'Profil',
   NAVBAR_WISHLIST: "Ma liste d'envies",
   NOTE_BACK: (name) => `Retour à la liste d'envie de ${name}`,
   NOTE_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.',
   NOTE_IMAGE_URL: "URL de l'Image",
   NOTE_MISSING_PROP: (prop) => `Propriété manquante ${prop}`, // not really possible to localize this unfortunately
   NOTE_NAME: 'Nom',
   NOTE_NOTE: 'Note',
   NOTE_PRICE: 'Prix',
-  // Fork: the edit page's button that fills the item from its link, and its help
+  // The edit page's button that fills the item from its link, and its help
   NOTE_REFRESH_DATA: 'Remplir depuis le lien',
   NOTE_REFRESH_HELP:
     "Reprend le nom, le prix et l'image depuis la page du lien.",
@@ -192,7 +192,7 @@ export const strings = {
   NOTE_CANCEL: 'Annuler',
   NOTE_SAVE_BUTTON: "Enregistrer l'article",
   NOTE_SUCCESS: 'Enregistré avec succès!',
-  NOTE_URL: 'Lien', // Fork: plainer than "URL"
+  NOTE_URL: 'Lien', // Plainer than "URL"
   PROFILE_COAT_SIZE: 'Taille de costume/blazer/manteau',
   PROFILE_DRESS_SIZE: 'Taille de robe',
   PROFILE_HAT_SIZE: 'Taille de chapeau',
@@ -211,7 +211,7 @@ export const strings = {
   PROFILE_PHONE_MODEL: 'Modèle de téléphone',
   PROFILE_RING_SIZE: 'Taille de bague',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Changer le mot de passe',
-  // Fork: display names
+  // Display names
   PROFILE_DISPLAY_NAME_HEADER: 'Votre nom',
   PROFILE_DISPLAY_NAME_LABEL: 'Nom affiché',
   PROFILE_DISPLAY_NAME_HELP: (username) =>
@@ -244,15 +244,15 @@ export const strings = {
   RESET_PASSWORD_GREETING_EXPIRED:
     'Votre lien de réinitialisation a expiré. Veuillez en demander un nouveau.',
   RESET_PASSWORD_GREETING_INVALID:
-    "Ce lien de réinitialisation n'est pas valide. Si vous avez déjà choisi un nouveau mot de passe avec lui, connectez-vous avec ce mot de passe. Sinon, le lien a été annulé, ou la fin du lien a été coupée.", // Fork
+    "Ce lien de réinitialisation n'est pas valide. Si vous avez déjà choisi un nouveau mot de passe avec lui, connectez-vous avec ce mot de passe. Sinon, le lien a été annulé, ou la fin du lien a été coupée.",
   RESET_PASSWORD_GREETING_VALID: (name) =>
     `Bonjour ${name} ! Inventez ici un nouveau mot de passe : c'est avec lui que vous vous connecterez désormais.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Lien de réinitialisation invalide`,
   RESET_PASSWORD_HEADER_VALID: `${_CC.config.siteTitle} | Réinitialiser le mot de passe`,
-  RESET_PASSWORD_PASSWORD: 'Nouveau mot de passe', // Fork: was English
+  RESET_PASSWORD_PASSWORD: 'Nouveau mot de passe',
   RESET_PASSWORD_SUCCESS: 'Réinitialisation du mot de passe avec succès!',
   RESET_PASSWORD_ALREADY_USED:
-    'Ce lien a déjà servi : connectez-vous avec votre nouveau mot de passe.', // Fork
+    'Ce lien a déjà servi : connectez-vous avec votre nouveau mot de passe.',
   SETUP_ADMIN_USER: 'Utilisateur administrateur',
   SETUP_BUTTON: 'Configurer!',
   SETUP_HEADER: 'Configurer',
@@ -274,24 +274,24 @@ export const strings = {
     <br>
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">Ce message n'est visible que par les administrateurs</span>`,
-  WISHLIST_ADD: 'Ajouter', // Fork: short, so it fits a phone with large text
-  // Fork: the add form's section: its title, and on someone else's list, what its buttons do
+  WISHLIST_ADD: 'Ajouter', // Short, so it fits a phone with large text
+  // The add form's section: its title, and on someone else's list, what its buttons do
   WISHLIST_ADD_SECTION_OWN: 'Ajouter une envie',
   WISHLIST_ADD_SECTION_OTHER: (user) => `Proposer un cadeau pour ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user) =>
     `« Je l'offre » le réserve pour vous, « Suggérer un cadeau » le laisse libre pour les autres. ${user} ne le verra pas.`,
-  // Fork: the list page's cards
+  // The list page's cards
   WISHLIST_EMPTY: "Pas encore d'envies sur cette liste.",
   WISHLIST_PLEDGED_BY_YOU: 'Réservé par vous',
   WISHLIST_VISIT_SITE: 'Voir le site',
-  WISHLIST_ADD_NEW: 'Ajouter une envie', // Fork: the page's button only scrolls to the form, on phones
-  WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // Fork: on the cards, items others added
+  WISHLIST_ADD_NEW: 'Ajouter une envie', // The page's button only scrolls to the form, on phones
+  WISHLIST_ADDED_BY_USER: (addedBy) => `Suggéré par ${addedBy}`, // On the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Utilisateur Invité',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: "Article ajouté à la listes d'envies.",
-  // Fork: the warning a reserver sees when the gift changed since they reserved it
+  // The warning a reserver sees when the gift changed since they reserved it
   WISHLIST_CHANGED_SINCE_PLEDGE: 'Modifié depuis votre réservation',
   WISHLISTS_REMOVED_RESERVED: (name, list) =>
-    `« ${name} », que vous aviez réservé, a été retiré de la liste de ${list}.`, // Fork: on the home page
+    `« ${name} », que vous aviez réservé, a été retiré de la liste de ${list}.`, // On the home page
   WISHLIST_REMOVED_RESERVED: (name) =>
     `« ${name} », que vous aviez réservé, a été retiré de cette liste.`,
   WISHLIST_CHANGED_BEFORE_NAME: (name) => `Avant : ${name}`,
@@ -299,7 +299,7 @@ export const strings = {
   WISHLIST_CHANGED_BEFORE_NOTE: (note) => `Note avant : ${note}`,
   WISHLIST_CHANGE_SEEN: "C'est noté",
   WISHLIST_CHANGE_SEEN_GUARD: "Vous n'avez pas réservé cet article",
-  // Fork: acting as someone (routes/impersonate)
+  // Acting as someone (routes/impersonate)
   WISHLIST_ACT_AS: (name) => `Agir en tant que ${name}`,
   WISHLIST_CONFLICT:
     'Les éléments ont été ajoutés trop rapidement. Veuillez réessayer.',
@@ -310,57 +310,57 @@ export const strings = {
   WISHLIST_ITEM_MISSING: "Impossible de trouver l'article",
   WISHLIST_MOVE_DOWN: 'Descendre',
   WISHLIST_MOVE_GUARD:
-    'Seul le propriétaire de la liste peut changer son ordre.', // Fork
+    'Seul le propriétaire de la liste peut changer son ordre.',
   WISHLIST_MOVE_INVALID: 'Déplacement Invalide',
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
-  WISHLIST_MOVE_UP: 'Monter', // Fork: one place up, as WISHLIST_MOVE_DOWN (upstream read as "to the top")
+  WISHLIST_MOVE_UP: 'Monter', // One place up, as WISHLIST_MOVE_DOWN, not "to the top"
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
-  WISHLIST_PLEDGE_DUPLICATE: 'Cet article est déjà réservé.', // Fork: was a fragment, and said « promis »
+  WISHLIST_PLEDGE_DUPLICATE: 'Cet article est déjà réservé.',
   WISHLIST_PLEDGE_OWN_GUARD:
     'Vous ne pouvez pas réserver un article de votre propre liste',
   WISHLIST_OWN_LIST_WHILE_ACTING:
-    "Vous agissez en tant que quelqu'un d'autre. Revenez à votre compte pour changer votre propre liste.", // Fork
+    "Vous agissez en tant que quelqu'un d'autre. Revenez à votre compte pour changer votre propre liste.",
   WISHLIST_PLEDGE_ITEM: "Je l'offre",
-  WISHLIST_PLEDGE_DONE: (name) => `Vous avez réservé « ${name} ».`, // Fork: reserving said nothing
+  WISHLIST_PLEDGE_DONE: (name) => `Vous avez réservé « ${name} ».`,
   WISHLIST_PLEDGE: "Je l'offre",
-  // Fork: "réservé", the word the home page uses
+  // "réservé", the word the home page uses
   WISHLIST_PLEDGED: (pledgedBy) => `Réservé par ${pledgedBy}`,
   WISHLIST_PLEDGED_GUEST: 'Réservé par un invité',
   WISHLIST_PLEDGED_ITEM_FOR_USER: (user) =>
-    `Cadeau ajouté pour ${user}, réservé par vous.`, // Fork: said « proposé » for a reservation too
+    `Cadeau ajouté pour ${user}, réservé par vous.`,
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user) =>
-    `Cadeau proposé pour ${user} : les autres peuvent le réserver.`, // Fork
+    `Cadeau proposé pour ${user} : les autres peuvent le réserver.`,
   WISHLIST_REFRESH_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.',
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",
   WISHLIST_REFRESH_SUCCESS: 'Données actualisées avec succès!',
   WISHLIST_REFRESH_NO_DATA:
-    "La page du cadeau n'avait rien à remplir, donc rien n'a été mis à jour.", // Fork
+    "La page du cadeau n'avait rien à remplir, donc rien n'a été mis à jour.",
   WISHLIST_REFRESH_LINK_CHANGED:
-    "Le lien a changé pendant que sa page était lue, donc rien n'a été mis à jour.", // Fork
+    "Le lien a changé pendant que sa page était lue, donc rien n'a été mis à jour.",
   WISHLIST_REFRESH_FAILED:
-    "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Fork: instead of the lookup's raw error
+    "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
-    "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant le cadeau.", // Fork
+    "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant le cadeau.",
   WISHLIST_REMOVE_GUARD:
-    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.', // Fork
+    'Seuls le propriétaire de la liste et la personne qui a ajouté cet article peuvent le modifier.',
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',
-  WISHLIST_TITLE: (name) => `Liste de ${name}`, // Fork: the tab and the bar already name the site
-  WISHLIST_UNPLEDGE_GUARD: "Vous n'avez pas réservé cet article.", // Fork: only a hand-made request gets here
-  WISHLIST_UNPLEDGE_SUCCESS: 'Réservation annulée.', // Fork: said the item was cancelled
-  WISHLIST_UNPLEDGE: 'Annuler la réservation', // Fork
+  WISHLIST_TITLE: (name) => `Liste de ${name}`, // The tab and the bar already name the site
+  WISHLIST_UNPLEDGE_GUARD: "Vous n'avez pas réservé cet article.", // Only a hand-made request gets here
+  WISHLIST_UNPLEDGE_SUCCESS: 'Réservation annulée.',
+  WISHLIST_UNPLEDGE: 'Annuler la réservation',
   WISHLIST_URL_LABEL: `URL ou nom de l\`article (<a href="${_CC.config.base}supported-sites">Sites supportés</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: "L'URL ou le nom de l'article est requis",
-  // Fork: the home page's counts, one tag each
+  // The home page's counts, one tag each
   WISHLISTS_COUNT_EMPTY: "pas encore d'envies",
   WISHLISTS_COUNT_TOTAL: (n) => `${n} ${n > 1 ? 'envies' : 'envie'}`,
   WISHLISTS_COUNT_PLEDGED: (n) => `${n} ${n > 1 ? 'réservées' : 'réservée'}`,
   WISHLISTS_COUNT_UNPLEDGED: (n) => `${n} à prendre`,
-  // Fork: the bar above already names the site
+  // The bar above already names the site
   WISHLISTS_TITLE: "Listes d'envies",
   YES: 'Oui',
   NO: 'Non',

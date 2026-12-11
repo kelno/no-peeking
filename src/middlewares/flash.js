@@ -1,4 +1,4 @@
-// Fork: messages for the next page (req.flash), in place of connect-flash, unmaintained since 2013, which Node 26 warns
+// Messages for the next page (req.flash), in place of connect-flash, unmaintained since 2013, which Node 26 warns
 // about (util.isArray). req.flash(type, message) queues a message, and req.flash(type) takes that type's messages, as
 // connect-flash did and passport expects. Taking them when there are none writes nothing into the session, which every
 // page does, so a visitor who only reads pages has no session stored.

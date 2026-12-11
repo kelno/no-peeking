@@ -1,4 +1,4 @@
-// Fork: the menus open on a click or a key, not only on hover, and say whether they're open (aria-expanded), so
+// The menus open on a click or a key, not only on hover, and say whether they're open (aria-expanded), so
 // keyboard and screen-reader users can use them. Escape, or a click elsewhere, closes the user menu.
 document.addEventListener('DOMContentLoaded', () => {
   const burger = document.getElementById('navBarBurger')
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 
-  // Fork: a form with data-confirm asks before it's sent, such as deleting a gift or a user
+  // A form with data-confirm asks before it's sent, such as deleting a gift or a user
   for (const form of document.querySelectorAll('form[data-confirm]')) {
     form.addEventListener('submit', (event) => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault()

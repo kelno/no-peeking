@@ -44,7 +44,7 @@ block content
                             i.fas.fa-upload(aria-hidden='true')
                           span= lang('PROFILE_PFP_UPLOAD')
                         input.input.is-hidden#profilePicture(type="file" name="profilePicture", accept="image/png, image/jpeg, image/jpg")
-  //- Fork: the name others see, the username when empty (structures/DisplayNames.js)
+  //- The name others see, the username when empty (structures/DisplayNames.js)
   h2= lang('PROFILE_DISPLAY_NAME_HEADER')
   form(action=`${_CC.config.base}profile/display-name`, method='POST', style='max-width: 30rem; margin-bottom: 2rem;')
     .field
@@ -55,7 +55,7 @@ block content
         .control
           button.button.is-primary(type='submit')= lang('PROFILE_DISPLAY_NAME_SAVE')
       p.help#displayNameHelp= lang('PROFILE_DISPLAY_NAME_HELP', req.user._id)
-  //- Fork: only when the admin's option shows the sizes table
+  //- Only when the admin's option shows the sizes table
   if showSharedInfo
     h2= lang('PROFILE_SHARED_INFORMATION')
     form(action=`${_CC.config.base}profile/info`, method='POST')

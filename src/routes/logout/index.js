@@ -7,7 +7,7 @@ export default function () {
 
   router.get('/', verifyAuth(), (_req, res) => res.render('logout'))
   router.post('/', async (req, res) => {
-    // Fork: passport saves the session before replacing it, which would store one for a visitor never logged in
+    // Passport saves the session before replacing it, which would store one for a visitor never logged in
     if (!req.user) return res.redirect('/')
     await logOut(req)
     res.redirect('/')

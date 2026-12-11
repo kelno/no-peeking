@@ -1,12 +1,11 @@
 /* global Sortable */
 
-// Fork: the list page's script, rewritten for its cards. Upstream's price sort went with its table; the cards' up
-// and down buttons are plain forms, with no script.
+// The list page's script. The cards' up and down buttons are plain forms, with no script.
 
 // The cards are dragged whole to reorder them (SortableJS, src/static/js/vendor). On a touch screen a short hold
 // starts the drag, so that swiping still scrolls. A drag stays within its group (the owner's own items, or those
 // others added), as the server orders them, and the page posts that group's new order.
-// Fork: no animation or smooth scrolling for those who ask their device for less motion
+// No animation or smooth scrolling for those who ask their device for less motion
 const reduceMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)',
 ).matches

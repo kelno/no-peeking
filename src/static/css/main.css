@@ -52,7 +52,7 @@ img.logo-image {
   margin-bottom: 0;
 }
 
-/* Fork: the site's look, on Bulma 1.0's variables, so that it follows the device's light or dark mode.
+/* The site's look, on Bulma 1.0's variables, so that it follows the device's light or dark mode.
    Cranberry red for main buttons and links, green only for reservations, a warm cream page in light mode and a
    deep navy one in dark mode, and the Nunito font, served by the site itself (fonts/, OFL). */
 @font-face {
@@ -184,7 +184,7 @@ a.box:hover {
 .wish-card:hover .wish-grip {
   color: var(--bulma-text);
 }
-/* Fork: accessibility review. A visible focus ring on everything one can reach with Tab, since Bulma 1.0 removes
+/* Accessibility review. A visible focus ring on everything one can reach with Tab, since Bulma 1.0 removes
    the buttons' outline and its primary buttons' focus shadow is transparent */
 a:focus-visible,
 .button:focus-visible,
@@ -251,7 +251,7 @@ button.navbar-link {
   }
 }
 
-/* Fork: the language dropdown at the bottom of each page, which opens upwards, since it sits at the page's end */
+/* The language dropdown at the bottom of each page, which opens upwards, since it sits at the page's end */
 .language-picker {
   display: flex;
   justify-content: center;
@@ -311,7 +311,7 @@ button.navbar-link {
   color: var(--bulma-link);
 }
 
-/* Fork: the bar an admin acting as someone sees on every page */
+/* The bar an admin acting as someone sees on every page */
 .impersonation-bar {
   position: sticky;
   top: var(--bulma-navbar-height, 3.25rem);
@@ -328,7 +328,7 @@ button.navbar-link {
   text-align: center;
 }
 
-/* Fork: the warning a reserver sees when the gift changed since they reserved it */
+/* The warning a reserver sees when the gift changed since they reserved it */
 .wish-changed {
   margin: 0.5rem 0;
   padding: 0.75rem 1rem;

@@ -9,7 +9,7 @@ export class WishlistManager {
     this.#follow(usersDb)
   }
 
-  // Fork: a user document saved another way than through its cached Wishlist (the profile's sizes, a password, an
+  // A user document saved another way than through its cached Wishlist (the profile's sizes, a password, an
   // invite or reset link, the admin's pages) made that Wishlist's next save conflict, so the next reservation or gift
   // failed with "too quickly". The cache follows the database's changes and drops a list whose document changed
   // elsewhere, and the next request reads it fresh. A request still holding the dropped Wishlist saves as before.
@@ -23,11 +23,11 @@ export class WishlistManager {
           this.wishlistsCache.delete(change.id)
         }
       })
-      // Without the feed, the cache is as upstream's again
+      // Without the feed, a list saved elsewhere stays cached, and its next save conflicts
       .on('error', (error) => console.log('List cache feed stopped:', error))
   }
 
-  // Fork: requests that miss the cache at once share one read, since two copies of a list made the second one's
+  // Requests that miss the cache at once share one read, since two copies of a list made the second one's
   // save fail with "too quickly"
   async get(username) {
     const cached = this.wishlistsCache.get(username)

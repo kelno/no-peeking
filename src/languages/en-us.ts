@@ -12,7 +12,7 @@ export const strings = {
   ADMIN_SETTINGS_CLEARDB_HEADER: 'Data Destruction',
   ADMIN_SETTINGS_CLEARDB_SUCCESS: 'Cleared all wishlists.',
   ADMIN_SETTINGS_HEADER: 'Admin Settings',
-  // Fork: the site's options
+  // The site's options
   ADMIN_SETTINGS_OPTIONS_HEADER: 'Site options',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo: 'Show sizes (shoes, clothes…)',
   ADMIN_SETTINGS_OPTIONS_showSharedInfo_HELP:
@@ -39,9 +39,9 @@ export const strings = {
   ADMIN_SETTINGS_USERS_ADD_USERNAME: 'Username',
   ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY: 'Username cannot be empty.',
   ADMIN_SETTINGS_USERS_ADD_ERROR_CHARACTERS:
-    'A username is part of its wishlist\'s address, so it can\'t contain / ? # % or \\, or be "." or "..".', // Fork
+    'A username is part of its wishlist\'s address, so it can\'t contain / ? # % or \\, or be "." or "..".',
   ADMIN_SETTINGS_USERS_ADD_ERROR_UNDERSCORE:
-    'A username can\'t start with "_".', // Fork
+    'A username can\'t start with "_".',
   ADMIN_SETTINGS_USERS_EDIT_DELETE_FAIL_ADMIN:
     'Failed to remove: user is admin.',
   ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED: (
@@ -49,8 +49,8 @@ export const strings = {
     newName: string,
     error: string,
   ) =>
-    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Both accounts exist now, and some gifts and reservations may name one and some the other. Don't remove either: removing an account also removes the gifts and reservations under its name.`, // Fork
-  // Fork: a removal stopped by an error (routes/adminSettings)
+    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Both accounts exist now, and some gifts and reservations may name one and some the other. Don't remove either: removing an account also removes the gifts and reservations under its name.`,
+  // A removal stopped by an error (routes/adminSettings)
   ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name: string, error: string) =>
     `Removing ${name} stopped partway (${error}). Some of their gifts and reservations are already gone. Remove ${name} again to finish.`,
   ADMIN_SETTINGS_USERS_EDIT_DELETE_SUCCESS: (name: string) =>
@@ -60,7 +60,7 @@ export const strings = {
   ADMIN_SETTINGS_USERS_EDIT_DEMOTE_SUCCESS: (name: string) =>
     `${name} is no longer an admin.`,
   ADMIN_SETTINGS_USERS_MISSING: (name: string) =>
-    `There's no account named "${name}".`, // Fork
+    `There's no account named "${name}".`,
   ADMIN_SETTINGS_USERS_EDIT_NO_USERNAME_PROVIDED: 'No username provided',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_ALREADY_ADMIN: 'user is already admin',
   ADMIN_SETTINGS_USERS_EDIT_PROMOTE_SUCCESS: (name: string) =>
@@ -88,7 +88,7 @@ export const strings = {
   ADMIN_USER_EDIT_DEMOTE: (name: string) => `Demote ${name}`,
   ADMIN_USER_EDIT_EDITING_USER: (name: string) => `Editing user "${name}"`,
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Generate New Link',
-  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name: string) => `Act as ${name}`, // Fork: as WISHLIST_ACT_AS
+  ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name: string) => `Act as ${name}`, // As WISHLIST_ACT_AS
   ADMIN_USER_EDIT_IMPERSONATE_HEADER: 'Act as',
   ADMIN_USER_EDIT_LINK_EXPIRY_FUTURE: (fromNow: string) =>
     `The following link expires ${fromNow}`,
@@ -110,17 +110,17 @@ export const strings = {
   CONFIRM_ACCOUNT_EXPIRED:
     'Your confirmation link has expired. Please ask for a new one.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Confirmation Link Invalid`,
-  CONFIRM_ACCOUNT_HEADER_VALID: 'Choose your password', // Fork: says what the page is for
-  // Fork: says the link may already have been used, the likeliest reason for someone who kept it
+  CONFIRM_ACCOUNT_HEADER_VALID: 'Choose your password', // Says what the page is for
+  // Says the link may already have been used, the likeliest reason for someone who kept it
   CONFIRM_ACCOUNT_INVALID:
     "This link isn't valid. If you already chose your password with it, log in with your username and that password. Otherwise, some characters at the end may have been cut off, or the account was deleted.",
   CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
-  // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
+  // The CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
   CONFIRM_ACCOUNT_SET_PW_LABEL: 'New password',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name: string) =>
     `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
-  // Fork: a used link opened on a browser where someone else is logged in (utils/accountLink.js)
+  // A used link opened on a browser where someone else is logged in (utils/accountLink.js)
   ACCOUNT_LINK_OTHER_LOGGED_IN: (
     linkName: string,
     currentName: string,
@@ -128,15 +128,15 @@ export const strings = {
   ) =>
     `This link is ${linkName}'s, but this browser is logged in as ${currentName}. To use ${linkName}'s account, log out, then log in with the username "${username}" and its password.`,
   CONFIRM_ACCOUNT_ALREADY_USED:
-    'This link was already used: log in with your username and the password you chose.', // Fork
-  // Fork: the bar an admin acting as someone sees (routes/impersonate)
+    'This link was already used: log in with your username and the password you chose.',
+  // The bar an admin acting as someone sees (routes/impersonate)
   IMPERSONATING_BANNER: (name: string) =>
     `You're acting as ${name}: what you do here counts as done by ${name}.`,
   IMPERSONATE_STOP: 'Back to my account',
-  // Fork: the language picker (includes/languagePicker.pug)
+  // The language picker (includes/languagePicker.pug)
   LANGUAGE_AUTOMATIC: 'Automatic (browser)',
   LANGUAGE_LABEL: 'Language',
-  // Fork: accessibility review
+  // Accessibility review
   NAVBAR_LABEL: 'Main navigation',
   NAVBAR_MENU: 'Menu',
   NEW_TAB: 'new tab',
@@ -152,9 +152,9 @@ export const strings = {
   LOGIN_USERNAME: 'Username',
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
-  LOGIN_MISSING_CREDENTIALS: 'Type your username and your password.', // Fork
+  LOGIN_MISSING_CREDENTIALS: 'Type your username and your password.',
   LOGIN_NO_PASSWORD_YET:
-    'This account has no password yet: open the link you were sent to choose one.', // Fork
+    'This account has no password yet: open the link you were sent to choose one.',
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',
   LOGIN_SSO_LINK_SUCCESS: 'Successfully linked account',
   LOGIN_SSO_LINK_FAILURE: 'Unable to link account',
@@ -170,20 +170,20 @@ export const strings = {
   NAVBAR_WISHLIST: 'My Wishlist',
   NOTE_BACK: (name: string) => `Back to ${name}'s wishlist`,
   NOTE_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork
+    "Only the list's owner, or whoever added this item, can change it.",
   NOTE_IMAGE_URL: 'Image URL',
   NOTE_MISSING_PROP: (prop: string) => `Missing property ${prop}`, // not really possible to localize this unfortunately
   NOTE_NAME: 'Name',
   NOTE_NOTE: 'Note',
   NOTE_PRICE: 'Price',
-  // Fork: the edit page's button that fills the item from its link, and its help
+  // The edit page's button that fills the item from its link, and its help
   NOTE_REFRESH_DATA: 'Fill from link',
   NOTE_REFRESH_HELP: "Takes the name, price and image from the link's page.",
   NOTE_REFRESH_SAVE_FIRST: 'Save a link first to fill the item from its page.',
   NOTE_CANCEL: 'Cancel',
   NOTE_SAVE_BUTTON: 'Save Item',
   NOTE_SUCCESS: 'Successfully saved!',
-  NOTE_URL: 'Link', // Fork: as its button and help, "Fill from link"
+  NOTE_URL: 'Link', // As its button and help, "Fill from link"
   PROFILE_COAT_SIZE: 'Suit/Blazer/Coat Size',
   PROFILE_DRESS_SIZE: 'Dress Size',
   PROFILE_HAT_SIZE: 'Hat Size',
@@ -202,7 +202,7 @@ export const strings = {
   PROFILE_PHONE_MODEL: 'Phone Model',
   PROFILE_RING_SIZE: 'Ring Size',
   PROFILE_SECURITY_CHANGE_PASSWORD: 'Change Password',
-  // Fork: display names
+  // Display names
   PROFILE_DISPLAY_NAME_HEADER: 'Your name',
   PROFILE_DISPLAY_NAME_LABEL: 'Display name',
   PROFILE_DISPLAY_NAME_HELP: (username: string) =>
@@ -235,7 +235,7 @@ export const strings = {
   RESET_PASSWORD_GREETING_EXPIRED:
     'Your reset link has expired. Please ask for a new one.',
   RESET_PASSWORD_GREETING_INVALID:
-    "This reset link isn't valid. If you already chose a new password with it, log in with that password. Otherwise, the link was canceled, or some characters at the end got cut off.", // Fork
+    "This reset link isn't valid. If you already chose a new password with it, log in with that password. Otherwise, the link was canceled, or some characters at the end got cut off.",
   RESET_PASSWORD_GREETING_VALID: (name: string) =>
     `Hello ${name}! Make up a new password here; you'll log in with it from now on.`,
   RESET_PASSWORD_HEADER_INVALID: `${_CC.config.siteTitle} | Reset Link Invalid`,
@@ -243,7 +243,7 @@ export const strings = {
   RESET_PASSWORD_PASSWORD: 'New password',
   RESET_PASSWORD_SUCCESS: 'Password reset successfully!',
   RESET_PASSWORD_ALREADY_USED:
-    'This link was already used: log in with your new password.', // Fork
+    'This link was already used: log in with your new password.',
   SETUP_ADMIN_USER: 'Admin User',
   SETUP_BUTTON: 'Set up!',
   SETUP_HEADER: 'Setup',
@@ -265,24 +265,24 @@ export const strings = {
     <br>
     <span>Latest: ${latest}</span>
     <span class="has-text-info" style="float: right;">This message is only visible to admins</span>`,
-  WISHLIST_ADD: 'Add', // Fork: short, so it fits a phone with large text
-  // Fork: the add form's section: its title, and on someone else's list, what its buttons do
+  WISHLIST_ADD: 'Add', // Short, so it fits a phone with large text
+  // The add form's section: its title, and on someone else's list, what its buttons do
   WISHLIST_ADD_SECTION_OWN: 'Add a wish',
   WISHLIST_ADD_SECTION_OTHER: (user: string) => `Suggest a gift for ${user}`,
   WISHLIST_ADD_SECTION_OTHER_HELP: (user: string) =>
     `"Reserve item" reserves it for you, "Suggest item" leaves it free for others. ${user} won't see it.`,
-  // Fork: the list page's cards
+  // The list page's cards
   WISHLIST_EMPTY: 'No items on this wishlist yet.',
   WISHLIST_PLEDGED_BY_YOU: 'Reserved by you',
   WISHLIST_VISIT_SITE: 'Visit site',
-  WISHLIST_ADD_NEW: 'Add a wish', // Fork: the page's button only scrolls to the form, on phones
-  WISHLIST_ADDED_BY_USER: (addedBy: string) => `Suggested by ${addedBy}`, // Fork: on the cards, items others added
+  WISHLIST_ADD_NEW: 'Add a wish', // The page's button only scrolls to the form, on phones
+  WISHLIST_ADDED_BY_USER: (addedBy: string) => `Suggested by ${addedBy}`, // On the cards, items others added
   WISHLIST_ADDED_BY_GUEST: 'Guest User',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Added item to wishlist.',
-  // Fork: the warning a reserver sees when the gift changed since they reserved it
+  // The warning a reserver sees when the gift changed since they reserved it
   WISHLIST_CHANGED_SINCE_PLEDGE: 'Changed since you reserved it',
   WISHLISTS_REMOVED_RESERVED: (name: string, list: string) =>
-    `"${name}", which you had reserved, was removed from ${list}'s list.`, // Fork: on the home page
+    `"${name}", which you had reserved, was removed from ${list}'s list.`, // On the home page
   WISHLIST_REMOVED_RESERVED: (name: string) =>
     `"${name}", which you had reserved, was removed from this list.`,
   WISHLIST_CHANGED_BEFORE_NAME: (name: string) => `Before: ${name}`,
@@ -290,7 +290,7 @@ export const strings = {
   WISHLIST_CHANGED_BEFORE_NOTE: (note: string) => `Note before: ${note}`,
   WISHLIST_CHANGE_SEEN: 'Got it',
   WISHLIST_CHANGE_SEEN_GUARD: "You didn't reserve this item",
-  // Fork: acting as someone (routes/impersonate)
+  // Acting as someone (routes/impersonate)
   WISHLIST_ACT_AS: (name: string) => `Act as ${name}`,
   WISHLIST_CONFLICT: 'Items are being added too quickly. Please try again.',
   WISHLIST_DELETE: 'Delete',
@@ -298,7 +298,7 @@ export const strings = {
   WISHLIST_FETCH_FAIL: 'Failed to fetch the wishlist -- does the user exist?',
   WISHLIST_ITEM_MISSING: 'Failed to find item',
   WISHLIST_MOVE_DOWN: 'Move Down',
-  WISHLIST_MOVE_GUARD: "Only the list's owner can reorder it.", // Fork
+  WISHLIST_MOVE_GUARD: "Only the list's owner can reorder it.",
   WISHLIST_MOVE_INVALID: 'Invalid move',
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',
@@ -308,7 +308,7 @@ export const strings = {
   WISHLIST_PLEDGE_DUPLICATE: 'Item already reserved',
   WISHLIST_PLEDGE_OWN_GUARD: 'You cannot reserve an item on your own wishlist',
   WISHLIST_OWN_LIST_WHILE_ACTING:
-    "You're acting as someone else. Go back to your account to change your own wishlist.", // Fork
+    "You're acting as someone else. Go back to your account to change your own wishlist.",
   WISHLIST_PLEDGE_ITEM: 'Reserve item',
   WISHLIST_PLEDGE: 'Reserve',
   WISHLIST_PLEDGED: (pledgedBy: string) => `Reserved by ${pledgedBy}`,
@@ -316,36 +316,36 @@ export const strings = {
   WISHLIST_PLEDGED_ITEM_FOR_USER: (user: string) =>
     `Added a gift for ${user}, reserved by you.`,
   WISHLIST_SUGGESTED_ITEM_FOR_USER: (user: string) =>
-    `Suggested a gift for ${user}: anyone can reserve it.`, // Fork
+    `Suggested a gift for ${user}: anyone can reserve it.`,
   WISHLIST_REFRESH_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork
+    "Only the list's owner, or whoever added this item, can change it.",
   WISHLIST_REFRESH_NO_URL: 'Item has no URL.',
   WISHLIST_REFRESH_SUCCESS: 'Successfully refreshed data!',
   WISHLIST_REFRESH_NO_DATA:
-    "The gift's page had nothing to fill in, so nothing was updated.", // Fork
+    "The gift's page had nothing to fill in, so nothing was updated.",
   WISHLIST_REFRESH_LINK_CHANGED:
-    'The link changed while its page was being read, so nothing was updated.', // Fork
+    'The link changed while its page was being read, so nothing was updated.',
   WISHLIST_REFRESH_FAILED:
-    "The gift's page couldn't be read, so nothing was updated.", // Fork: instead of the lookup's raw error
+    "The gift's page couldn't be read, so nothing was updated.", // Instead of the lookup's raw error
   WISHLIST_LOOKUP_FAILED:
-    "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the gift.", // Fork
+    "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the gift.",
   WISHLIST_REMOVE_GUARD:
-    "Only the list's owner, or whoever added this item, can change it.", // Fork
+    "Only the list's owner, or whoever added this item, can change it.",
   WISHLIST_REMOVE_SUCCESS: 'Successfully removed from wishlist',
   WISHLIST_SUGGEST: 'Suggest item',
-  WISHLIST_TITLE: (name: string) => `${name}'s wishlist`, // Fork: the tab and the bar already name the site
+  WISHLIST_TITLE: (name: string) => `${name}'s wishlist`, // The tab and the bar already name the site
   WISHLIST_UNPLEDGE_GUARD: "You didn't reserve this item.", // only a hand-made request gets here
   WISHLIST_UNPLEDGE_SUCCESS: 'Reservation cancelled.',
   WISHLIST_UNPLEDGE: 'Cancel reservation',
   WISHLIST_URL_LABEL: `Item URL or Name (<a href="${_CC.config.base}supported-sites">Supported Sites</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Item URL or Name is required',
-  // Fork: the home page's counts, one tag each
+  // The home page's counts, one tag each
   WISHLISTS_COUNT_EMPTY: 'no items yet',
   WISHLISTS_COUNT_TOTAL: (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`,
   WISHLISTS_COUNT_PLEDGED: (n: number) => `${n} reserved`,
   WISHLISTS_COUNT_UNPLEDGED: (n: number) => `${n} available`,
-  WISHLISTS_TITLE: 'Wishlists', // Fork: as WISHLIST_TITLE
+  WISHLISTS_TITLE: 'Wishlists', // As WISHLIST_TITLE
   YES: 'Yes',
   NO: 'No',
 }

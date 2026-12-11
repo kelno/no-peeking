@@ -18,13 +18,13 @@ export default function ({ db, ensurePfp }) {
     await ensurePfp(req.user._id)
     res.render('profile', {
       title: _CC.lang('PROFILE_TITLE', _CC.displayNames.get(req.user._id)),
-      // Fork: the sizes fields only when the admin's option is on
+      // The sizes fields only when the admin's option is on
       showSharedInfo: _CC.settings.get('showSharedInfo'),
       DISPLAY_NAME_MAX_LENGTH,
     })
   })
 
-  // Fork: one's display name; empty shows the username again
+  // One's display name; empty shows the username again
   router.post('/display-name', verifyAuth(), async (req, res) => {
     try {
       const name = cleanName(req.body.displayName)
@@ -62,8 +62,8 @@ export default function ({ db, ensurePfp }) {
     if (!req.user.info) {
       req.user.info = {}
     }
-    // Fork: as text of a sensible length, since a field sent twice arrived as a list and was saved as one; and not
-    // written to the log, as upstream did with everyone's sizes
+    // As text of a sensible length, since a field sent twice arrives as a list and would be saved as one; and
+    // not written to the app's log, which would then hold everyone's sizes
     for (const [k, v] of Object.entries(req.body)) {
       if (!INFO_KEYS.includes(k)) continue
       req.user.info[k] = String(v ?? '').slice(0, INFO_MAX_LENGTH)
@@ -92,7 +92,7 @@ export default function ({ db, ensurePfp }) {
       req.flash('error', _CC.lang('PROFILE_PASSWORD_REQUIRED_NEW'))
       return res.redirect('/profile/password')
     }
-    // Fork: through promises, since a throw in bcrypt's callbacks (a field sent twice, a conflicting save) stopped the app
+    // Through promises, since a throw in bcrypt's callbacks (a field sent twice, a conflicting save) stopped the app
     if (!(await checkPassword(req.body.oldPassword, req.user.password))) {
       req.flash('error', _CC.lang('PROFILE_PASSWORD_OLD_MISMATCH'))
       return res.redirect('/profile/password')
@@ -107,7 +107,7 @@ export default function ({ db, ensurePfp }) {
 
   router.post(
     '/upload-pfp',
-    // Fork: not when profile pictures are off (PFP=false); upstream only hid the form
+    // Refused when profile pictures are off (PFP=false), so a hand-made post can't upload one either
     (_req, res, next) => (_CC.config.pfp ? next() : res.redirect('/profile')),
     fileUpload(),
     verifyAuth(),
@@ -119,7 +119,8 @@ export default function ({ db, ensurePfp }) {
       }
 
       const profilePicture = req.files.profilePicture
-      // Fork: the whole extension and type, where upstream took any containing "png" or "jpg" ("b.jpghtml")
+      // The whole extension and type, not just any containing "png" or "jpg" ("b.jpghtml"), since uploads are served
+      // to anyone, without a login
       const allowedExtensions = /^\.(png|jpe?g)$/
       const allowedTypes = /^image\/(png|jpeg)$/
       const extName = path.extname(profilePicture.name).toLowerCase()

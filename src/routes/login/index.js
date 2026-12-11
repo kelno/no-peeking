@@ -20,7 +20,8 @@ export default function ({ config }) {
     passport.authenticate('local', {
       successRedirect: '/',
       failureRedirect: '/login',
-      failureFlash: 'Invalid username or password',
+      // Fork: the strategy's own message, in the site's language
+      failureFlash: true,
     }),
   )
   return router

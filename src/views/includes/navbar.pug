@@ -9,14 +9,10 @@ mixin navBarLink(href, title)
 //- Fork: the bar's shadow comes from css/main.css, so it follows dark mode
 nav.navbar.is-fixed-top(aria-label=lang('NAVBAR_LABEL'))
   .navbar-brand
-    if _CC.config.base === req.path
-      a.is-active.navbar-item(href=_CC.config.base)
-        img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
-        span #{config.siteTitle}
-    else
-      a.navbar-item(href=_CC.config.base)
-        img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
-        span #{config.siteTitle}
+    //- Fork: never drawn as the active page; at a domain's root every router's "/" matched, red on red
+    a.navbar-item(href=_CC.config.base)
+      img.logo-image(src=`${_CC.config.base}img/logo.transparent.png`, alt='')
+      span #{config.siteTitle}
     //- Fork: Bulma 1.0's burger draws four spans; a real button, so the keyboard reaches it (nav.js)
     button.navbar-burger#navBarBurger(type='button', aria-label=lang('NAVBAR_MENU'), aria-expanded='false', aria-controls='navBarMenu')
       span(aria-hidden='true')

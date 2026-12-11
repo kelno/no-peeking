@@ -10,7 +10,7 @@ export default function ({ config }) {
       background_color: 'white',
       description: 'Sleek Wishlist App',
       theme_color: '#dc5878',
-      start_url: '/',
+      start_url: _CC.config.base, // Fork: the site's own path, not the domain's root
       display: 'standalone',
       icons: [
         {

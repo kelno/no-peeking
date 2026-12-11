@@ -75,13 +75,15 @@ export class Wishlist {
 
     const nonFatalErrors = []
 
-    const potentialUrl = itemUrlOrName.split(' ').pop()
-    const url = parseURL(potentialUrl)
+    const words = itemUrlOrName.split(' ')
+    const url = parseURL(words.pop())
     let productData
     try {
       if (url) productData = await getProductData(url, _CC.config.proxyServer)
     } catch (err) {
-      nonFatalErrors.push(err.toString())
+      // Fork: the lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
+      console.log('Product lookup failed:', url.href, `${err}`)
+      nonFatalErrors.push(_CC.lang('WISHLIST_LOOKUP_FAILED'))
     }
 
     item.id = u64.encode(new Date().getTime().toString())
@@ -94,6 +96,8 @@ export class Wishlist {
 
     if (url) item.url = url
     if (!url) item.name = itemUrlOrName
+    // Fork: words typed before the link name the gift, rather than being dropped for the shop page's title
+    else if (words.join(' ').trim()) item.name = words.join(' ').trim()
 
     this.items.push(item)
     await this.save()
@@ -249,7 +253,13 @@ export class Wishlist {
       throw new Error(_CC.lang('WISHLIST_REFRESH_NO_URL'))
     }
 
-    const productData = await getProductData(item.url)
+    let productData
+    try {
+      productData = await getProductData(item.url, _CC.config.proxyServer)
+    } catch (err) {
+      console.log('Product lookup failed:', item.url, `${err}`)
+      throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'))
+    }
     if (!productData) return // short-circuit when there's no data
 
     for (const key of ['name', 'price', 'image']) {

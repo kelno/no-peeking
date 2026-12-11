@@ -329,6 +329,10 @@ export const strings = {
   WISHLIST_REFRESH_GUARD: 'Utilisateur invalide',
   WISHLIST_REFRESH_NO_URL: "L'article n'a pas d'URL.",
   WISHLIST_REFRESH_SUCCESS: 'Données actualisées avec succès!',
+  WISHLIST_REFRESH_FAILED:
+    "La page du cadeau n'a pas pu être lue, donc rien n'a été mis à jour.", // Fork: instead of the lookup's raw error
+  WISHLIST_LOOKUP_FAILED:
+    "La page du cadeau n'a pas pu être lue, donc ses détails n'ont pas été remplis. Vous pouvez les écrire en modifiant l'article.", // Fork
   WISHLIST_REMOVE_GUARD: 'Utilisateur incorrect',
   WISHLIST_REMOVE_SUCCESS: 'Supprimé avec succès de la liste de souhaits',
   WISHLIST_SUGGEST: 'Suggérer un cadeau',

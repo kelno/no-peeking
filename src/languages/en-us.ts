@@ -308,6 +308,10 @@ export const strings = {
   WISHLIST_REFRESH_GUARD: 'Invalid user',
   WISHLIST_REFRESH_NO_URL: 'Item has no URL.',
   WISHLIST_REFRESH_SUCCESS: 'Successfully refreshed data!',
+  WISHLIST_REFRESH_FAILED:
+    "The gift's page couldn't be read, so nothing was updated.", // Fork: instead of the lookup's raw error
+  WISHLIST_LOOKUP_FAILED:
+    "The gift's page couldn't be read, so its details weren't filled in. You can type them in by editing the item.", // Fork
   WISHLIST_REMOVE_GUARD: 'Not correct user',
   WISHLIST_REMOVE_SUCCESS: 'Successfully removed from wishlist',
   WISHLIST_SUGGEST: 'Suggest item',

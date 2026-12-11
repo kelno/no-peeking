@@ -22,7 +22,7 @@ You never see whether a wish was reserved, nor the gifts others added for you. C
 
 **To reserve a gift**, press **Reserve** on its card. The others, but not the list's owner, now see your name on it, so nobody buys it twice. You buy the gift yourself.
 
-You won't get an email when a gift you reserved changes or is removed. The next time you open that list, a yellow note tells you. If a changed gift is still the right one, press **Got it**; if not, cancel your reservation.
+You won't get an email when a gift you reserved changes or is removed. A yellow note tells you on that list the next time you open it, and on the home page too when the gift was removed. If a changed gift is still the right one, press **Got it**; if not, cancel your reservation.
 
 ![A reserved gift that changed](images/changed-since-reserved.png)
 

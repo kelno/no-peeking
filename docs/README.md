@@ -9,7 +9,7 @@ A small website where a family or a group of friends shares wishlists, for the h
 ## How it works
 
 - **Everyone has a list.** You add what you'd like: a name, or a link to a shop's page, with a note for the size or colour.
-- **You reserve what you'll give.** On someone else's list, one press marks a gift as one you'll give, so nobody else buys it too. If it changes or is removed later, you're told.
+- **You reserve what you'll give.** On someone else's list, one press marks a gift as one you'll give, so nobody else buys it too. If it changes or is removed later, a note tells you on the site.
 - **Nobody sees what's reserved for them.** Nor the gift ideas the others add to their list.
 - **One person looks after the site.** The admin invites everyone with a personal link, and can fill in a list for someone who doesn't use computers.
 

@@ -16,8 +16,10 @@ wishlist/
 ```
 
 ```sh
-git clone <this repository's address> app
+git clone <this fork's address> app
 ```
+
+Upstream's Christmas Community builds too, but without this fork's changes.
 
 ```yaml
 services:
@@ -98,13 +100,15 @@ handle /gifts/* {
 
 </details>
 
-Moving an existing site to a new address logs everyone out. To keep bookmarks and invitation links working, have the old address redirect to the new one. For a site that was at the root of `old.example.org`, the old block becomes:
+To move an existing site to a new address, change `ROOT_URL`, run `docker compose up --detach`, and update the proxy. Everyone gets logged out. To keep bookmarks and invitation links working, have the old address redirect to the new one. For a site that was at the root of `old.example.org`, the old block becomes:
 
 ```
 old.example.org {
-    redir https://wishlist.example.org{uri} permanent
+    redir https://example.org/gifts{uri} permanent
 }
 ```
+
+with your new address in place of `https://example.org/gifts`, without a final slash.
 
 ## Settings
 
@@ -126,8 +130,8 @@ The site options, such as the login duration, are set by the admin on the site i
 |---|---|
 | `SHORT_TITLE` | The name under the icon when someone adds the site to their phone's home screen. "Christmas" by default. |
 | `SINGLE_LIST` | `"true"` sends everyone to one admin's list, for a wedding or birthday registry. With several admins, it's the one whose username comes first alphabetically. |
-| `LISTS_PUBLIC` | Visitors without an account see who reserved what and the ideas others added, so a list's owner can too, by logging out. `"true"` lets anyone with the address read the lists without logging in; reserving still needs an account. |
-| `GUEST_PASSWORD` | Guests see who reserved what and the ideas others added, as with `LISTS_PUBLIC`, which this setting turns off. It lets visitors without an account read the lists, reserve gifts and add ideas, by adding `?pw=` and this password to the address of any page; their browser then remembers it. All guests count as one person, "a guest", so any guest can cancel another guest's reservation. The password ends up in addresses and logs, so don't reuse a real one. |
+| `LISTS_PUBLIC` | `"true"` lets anyone with the address read the lists without logging in; reserving still needs an account. **But** without logging in, everyone sees who reserved what and the ideas others added, so a list's owner can see their own surprises by logging out. |
+| `GUEST_PASSWORD` | Lets visitors without an account read the lists, reserve gifts and add ideas, by adding `?pw=` and this password to the address of any page; their browser remembers it for a year. **But** anyone with the password, family included, sees who reserved what and the ideas others added, on their own list too. All guests count as one person, "a guest", so any guest can cancel another guest's reservation. Changing the password shuts the old one out. It turns `LISTS_PUBLIC` off. The password ends up in addresses and logs, so don't reuse a real one. |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Adds a "Sign in with Google" button. Register `ROOT_URL` followed by `auth/oidc/redirect` and by `auth/oidc/link/redirect` as redirect addresses with Google. For another provider, also set `OIDC_PROVIDER_NAME`, `OIDC_ISSUER`, `OIDC_AUTHORIZATION_URL`, `OIDC_TOKEN_URL` and `OIDC_USERINFO_URL`. People link their account from their profile. |
 | `UPLOAD_PFP_MAX_SIZE` | The largest profile picture people may upload, in MB. 5 by default. |
 | `UPDATE_CHECK` | `"true"` shows admins a notice when the original Christmas Community's version differs from this one. |
@@ -166,9 +170,12 @@ git -C app pull
 docker compose up --detach --build
 ```
 
-If the new version misbehaves, go back to the one you noted, and restore the backup if the site had already changed the data:
+If the new version misbehaves, go back to the one you noted, with the backup you took before updating, since a new version may convert the data in a way the old one can't read. What changed since the backup is lost.
 
 ```sh
+docker compose stop
+mv data data-broken
+cp --archive /backups/wishlist-<the backup's date> data
 git -C app checkout <the noted commit>
 docker compose up --detach --build
 ```

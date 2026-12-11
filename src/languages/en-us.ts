@@ -103,13 +103,17 @@ export const strings = {
   CONFIRM_ACCOUNT_EXPIRED:
     'Your confirmation link has expired. Please ask for a new one.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Confirmation Link Invalid`,
-  CONFIRM_ACCOUNT_HEADER_VALID: `${_CC.config.siteTitle} | Confirm Account`,
+  CONFIRM_ACCOUNT_HEADER_VALID: 'Choose your password', // Fork: says what the page is for
   CONFIRM_ACCOUNT_INVALID:
     "This confirmation link isn't valid, perhaps the account was deleted or some characters at the end got cut off?",
-  CONFIRM_ACCOUNT_SET_PW_BUTTON: `Join ${_CC.config.siteTitle}`,
+  CONFIRM_ACCOUNT_SET_PW_BUTTON: 'Save my password',
   CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER: 'pa$$word!',
+  // Fork: the CONFIRM_ACCOUNT_SET_PW_* strings say that the person makes up the password
+  CONFIRM_ACCOUNT_SET_PW_HELP:
+    "Pick one you'll remember and that isn't easy to guess, since the site is open on the internet.",
+  CONFIRM_ACCOUNT_SET_PW_LABEL: 'New password',
   CONFIRM_ACCOUNT_SET_PW_TEXT: (name) =>
-    `Hello ${name}! Please set your password here.`,
+    `Hello ${name}! Make up a password for your account here, any one you like: nobody sent you one, you choose it now. To log in later, you'll type your name, "${name}", and this password.`,
   CONFIRM_ACCOUNT_SUCCESS: `Welcome to ${_CC.config.siteTitle}!`,
   LOGIN_BUTTON: 'Log In',
   LOGIN_OIDC_BUTTON: `Sign in with ${_CC.config.oidcProviderName}`,

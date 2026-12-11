@@ -17,13 +17,16 @@ block content
   if doc
     if doc.expiry > new Date().getTime()
       +icon('fas fa-smile-beam', lang('CONFIRM_ACCOUNT_SET_PW_TEXT', doc._id))
+      //- Fork: a label in the site's language, a help line, and no example password, which read as one to type
       form(method='POST')
+        input(type='hidden', name='username', value=doc._id, autocomplete='username')
         .field
-          label.label Password
+          label.label(for='newPassword')= lang('CONFIRM_ACCOUNT_SET_PW_LABEL')
           .control.has-icons-left
-            input.input(type='password', name='password', placeholder=lang('CONFIRM_ACCOUNT_SET_PW_PLACEHOLDER'))
+            input.input#newPassword(type='password', name='password', required, autocomplete='new-password', aria-describedby='newPasswordHelp')
             span.icon.is-small.is-left
               i.fas.fa-lock
+          p.help#newPasswordHelp= lang('CONFIRM_ACCOUNT_SET_PW_HELP')
         .field
           .control
             input.button.is-primary(type='submit' value=lang('CONFIRM_ACCOUNT_SET_PW_BUTTON'))

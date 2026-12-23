@@ -22,6 +22,7 @@ It works on phones and computers, in English and French.
 - **[Questions and answers](docs/faq.md)**, when you're stuck.
 - **[Installing it](docs/self-hosting.md)**, for whoever puts it on a server.
 - **[How it works](docs/design.md)**, for developers.
+- **[Decision records](docs/decisions/README.md)**, why it is the way it is.
 
 ## Where it comes from
 

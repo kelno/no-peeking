@@ -1,4 +1,5 @@
 const ROUGHLY_ONE_YEAR_IN_MILLISECONDS = 1000 * 60 * 60 * 24 * 30 * 12
+// The name the project started with (D-10)
 const COOKIE_NAME = 'christmas_community.guestpassword'
 
 export default function (options) {

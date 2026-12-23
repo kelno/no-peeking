@@ -56,8 +56,8 @@ app.use(`${config.base}uploads`, express.static(_CC.uploadDir))
 const db = _CC.usersDb
 
 // A name typed with other capitals ("mamie" for "Mamie") finds its account, since phones capitalise by
-// themselves. New accounts can't differ from another only by case (structures/DisplayNames.js); if older ones do,
-// their exact name is needed. The owner: "Oui, oui, oui. Je me demandais si c'était comme ça et clairement oui."
+// themselves (D-08). New accounts can't differ from another only by case (structures/DisplayNames.js); if older
+// ones do, their exact name is needed.
 async function findAccount(username: string) {
   try {
     return await db.get(username)
@@ -260,7 +260,7 @@ app.use((req, _res, next) => {
 // afterwards last; the admin's option changes it (structures/Settings.js)
 const sessionCookie = {
   maxAge: sessionMaxAgeMs(_CC.settings),
-  // No form of the app carries a token, so the browser must not send the login with another site's posts
+  // No form of the app carries a token, so the browser must not send the login with another site's posts (D-10)
   sameSite: 'lax' as const,
 }
 _CC.settings.onChange(() => {
@@ -301,6 +301,7 @@ app.use(
     saveUninitialized: false,
     store: sessionStore,
     cookie: sessionCookie,
+    // The name the project started with, so logins made before it was renamed still hold (D-10)
     name: 'christmas_community.connect.sid',
     genid: () => nanoidWithoutUnderscores(),
   }),

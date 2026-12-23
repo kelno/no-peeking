@@ -31,7 +31,7 @@ export class DisplayNames {
 
   // Whether `name` would be mistaken for another account: someone else's username or display name, ignoring case,
   // runs of spaces, the forms Unicode counts as the same letters (full-width, ligatures), accents, and letters drawn
-  // like others (lookKey)
+  // like others (lookKey, D-09)
   isTaken(name, username, usernames) {
     const wanted = [nameKey(name), lookKey(name)]
     const same = (other) =>

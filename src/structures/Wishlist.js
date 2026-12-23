@@ -51,7 +51,7 @@ export class Wishlist {
   }
 
   // Who may edit, delete and reorder this list's items, beyond those who added them: its owner. An admin
-  // manages someone's list by acting as them (routes/impersonate).
+  // manages someone's list by acting as them (routes/impersonate, D-06).
   canBeManagedBy(user) {
     return user._id === this.username
   }
@@ -66,7 +66,7 @@ export class Wishlist {
     return item.addedBy === this.username
   }
 
-  // The owner sees only their own items; others see the owner's first, then the rest
+  // The owner sees only their own items (D-03); others see the owner's first, then the rest
   async itemsVisibleToUser(username) {
     const owners = this.items.filter((item) => this.isOwners(item))
     if (this.username === username) return owners

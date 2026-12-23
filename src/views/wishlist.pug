@@ -7,7 +7,7 @@ mixin sharedInfoProp(key, label)
       td= sharedInfo[key]
 
 block title
-  //- No refresh button, which only reloaded the page, as the browser does
+  //- No refresh button, which only reloaded the page, as the browser does (D-04)
   h1= lang('WISHLIST_TITLE', name)
   //- Only on phones, where the form is usually off-screen, and with a down arrow, since on a wide screen with
   //- the form in view it looked like the form's own button and did nothing. Outside the heading, so it isn't read
@@ -27,7 +27,7 @@ block content
   - const ownList = req.params.user === req.user._id
   //- An admin acting as someone sees their own real list as its owner would, without reservations
   - const reservationsHidden = ownList || ownListWhileActing
-  //- An admin manages someone's list by acting as them (routes/impersonate)
+  //- An admin manages someone's list by acting as them (routes/impersonate, D-06)
   if req.user.admin && !ownList
     form(method='POST', action=`${_CC.config.base}admin-settings/edit/impersonate/${req.params.user}`, style='margin-bottom: 1rem;')
       button.button(type='submit')

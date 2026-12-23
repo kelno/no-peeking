@@ -20,7 +20,7 @@ const config = {
   guestPassword: process.env.GUEST_PASSWORD,
   customCSS: process.env.CUSTOM_CSS || null,
   // Off unless asked. It compares the running version with No Peeking's main, and the version stays 1.42.1, the
-  // number the project started from, until it numbers its own releases, so for now it would never show anything.
+  // number the project started from, until it numbers its own releases, so for now it would never show anything (D-18).
   updateCheck: process.env.UPDATE_CHECK === 'true',
   oidcIssuer: process.env.OIDC_ISSUER || 'https://accounts.google.com',
   oidcAuthorizationURL:

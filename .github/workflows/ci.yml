@@ -3,7 +3,7 @@ name: CI
 # Every push is checked, and its image built for amd64 and arm64 and pushed by digest only, untagged. The image is then
 # started on a machine of each platform the way the owner's deploy runs it. Only once both pass is it tagged with the
 # commit's full hash (`sha-<hash>`), `latest` on main and its version for a v* tag, and the run's summary gives its
-# digest, which the owner's deploy pins. Pull requests are checked and built only.
+# digest, which the owner's deploy pins. Pull requests are checked and built only (D-17).
 on:
   push:
     branches: ['**']

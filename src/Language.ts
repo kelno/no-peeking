@@ -23,7 +23,7 @@ for (const code of validLanguages) {
 }
 
 // A language is offered to visitors only when it has every string, since a missing one shows in English with a
-// "not yet translated" note. Most translations other than English and French lack some.
+// "not yet translated" note (D-14). Most translations other than English and French lack some.
 const nativeKeys = Object.keys(nativeLanguage.strings)
 const offeredLanguages = [...languages.keys()].filter(
   (code) =>
@@ -51,6 +51,7 @@ const requestLanguage = new AsyncLocalStorage<string>()
 
 // A visitor may choose the language in the picker at the bottom of each page (routes/language), kept in a
 // cookie that comes before the browser's languages, for a browser set up wrong or someone who wants another language
+// (D-14). The cookie keeps the name the project started with, so choices made before the rename still hold (D-10).
 export const LANGUAGE_COOKIE = 'christmas_community.lang'
 
 export function isOfferedLanguage(code: string) {

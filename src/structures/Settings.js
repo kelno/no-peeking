@@ -1,6 +1,6 @@
 // The site's options, changed on the admin settings page. Each option takes its first value from the
 // environment the first time the app runs with it, and is stored from then on: a later change to the environment
-// doesn't change it, only the admin page does. They live in a database of their own, since a document in the users
+// doesn't change it, only the admin page does (D-11). They live in a database of their own, since a document in the users
 // database would count as a person (home page, admin list, setup's empty check), and are kept in memory too, so pages
 // read them without waiting: the app runs as one process, and every change goes through update.
 

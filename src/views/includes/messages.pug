@@ -2,7 +2,7 @@
 - errors = req.flash('error');
 
 //- Boxes with dark text, which screen readers announce (role), rather than faint coloured text; blue for
-//- success, since green means "reserved"
+//- success, since green means "reserved" (D-12)
 if successes
   each success in successes
     .notification.is-info.is-light.flash-message(role='status')= (success.toString().startsWith('[object ') ? JSON.stringify(success) : success.toString())

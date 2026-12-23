@@ -3,6 +3,8 @@ import type { Strings } from './en-us.js'
 export const notTranslated = (englishString: string) =>
   `${englishString} (pas encore traduit en français)`
 
+// Every string, checked here, since a language is offered only when it has every one (D-14), so a missing French
+// string would quietly take French away from every site whose LANGUAGE isn't French
 export const strings = {
   ADMIN_CLEAR_WISHLISTS_BUTTON: "Effacer toutes les listes d'envies",
   ADMIN_CLEAR_WISHLISTS_DESCRIPTION:
@@ -364,4 +366,4 @@ export const strings = {
   WISHLISTS_TITLE: "Listes d'envies",
   YES: 'Oui',
   NO: 'Non',
-} satisfies Partial<Strings>
+} satisfies Strings

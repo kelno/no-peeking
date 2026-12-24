@@ -303,6 +303,8 @@ export const strings = {
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',
   WISHLIST_MOVE_UP: 'Move Up',
+  WISHLIST_NAME_TOO_LONG: (max: number) =>
+    `The name can have at most ${max} characters.`,
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optional',
   WISHLIST_PLEDGE_DUPLICATE: 'Item already reserved',

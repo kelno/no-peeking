@@ -7,6 +7,7 @@ import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import { isActingOnOwnList } from '../../impersonation.js'
 import { errorText } from '../../utils/errorText.js'
+import { ITEM_NAME_MAX_LENGTH } from '../../utils/itemName.js'
 
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
@@ -101,6 +102,7 @@ export default function (db) {
           ),
           name: _CC.displayNames.get(wishlist.username),
           items,
+          ITEM_NAME_MAX_LENGTH,
           compiledNotes,
           canManage: wishlist.canBeManagedBy(req.user),
           ownListWhileActing,
@@ -296,6 +298,7 @@ export default function (db) {
       }
       res.render('note', {
         item,
+        ITEM_NAME_MAX_LENGTH,
         title: _CC.lang('NOTE_TITLE', item.name || item.url || ''),
       })
     } catch (error) {

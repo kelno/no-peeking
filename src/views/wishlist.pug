@@ -184,6 +184,9 @@ block content
           input.input#addItemUrlOrName(
             type='text',
             name='itemUrlOrName',
+            data-name-max=ITEM_NAME_MAX_LENGTH,
+            data-name-too-long=lang('WISHLIST_NAME_TOO_LONG', ITEM_NAME_MAX_LENGTH),
+            data-name-may-end-with-link,
             placeholder=lang('WISHLIST_URL_PLACEHOLDER')
           )
           span.icon.is-small.is-left
@@ -203,6 +206,7 @@ block content
           .control
             button.button.wish-wrap(type='submit', name='suggest', value='1')= lang('WISHLIST_SUGGEST')
   script(src=`${_CC.config.base}js/vendor/Sortable.min.js`)
+  script(src=`${_CC.config.base}js/itemName.js`)
   script(src=`${_CC.config.base}js/wishlist.js`)
 
 block print

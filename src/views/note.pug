@@ -13,7 +13,12 @@ block content
     .field
       label.label(for='noteName')= lang('NOTE_NAME')
       .control
-        input.input#noteName(name='name', value=item.name)
+        input.input#noteName(
+          name='name',
+          value=item.name,
+          data-name-max=ITEM_NAME_MAX_LENGTH,
+          data-name-too-long=lang('WISHLIST_NAME_TOO_LONG', ITEM_NAME_MAX_LENGTH)
+        )
     .field
       label.label(for='noteUrl')= lang('NOTE_URL')
       //- The field and its button stack on phones, where side by side the field was too narrow to read a link
@@ -48,6 +53,7 @@ block content
         input.button.is-primary(type='submit' value=lang('NOTE_SAVE_BUTTON'))
       .control
         a.button.is-ghost(href='..')= lang('NOTE_CANCEL')
+  script(src=`${_CC.config.base}js/itemName.js`)
   script.
     // The refresh button fetches from the saved link, so it only works while the field still holds it
     ;(() => {

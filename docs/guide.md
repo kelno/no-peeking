@@ -10,7 +10,7 @@ The menu at the top right (☰ on a small screen) has your list, your profile an
 
 ![Your own list](images/own-list.png)
 
-**To add a wish**, use the **Add a wish** box at the bottom of your list. In the first field, type what you'd like, paste the link to its page in a shop, or both, with the link last: "Wireless headphones https://…". With a link, the site tries to fill in the price and picture from the shop's page. If it can't, add them with the pencil button. Put details such as the size or colour in the **Note**.
+**To add a wish**, use the **Add a wish** box at the bottom of your list. In the first field, type what you'd like, paste the link to its page in a shop, or both, with the link last: "Wireless headphones https://…". With a link, the site tries to fill in the price and picture from the shop's page. If it can't, add them with the pencil button. The name is one line of at most 120 characters. Put details such as the size or colour in the **Note**.
 
 **To put your wishes in order**, drag a card (on a touch screen, hold it a moment first) or use the arrows. Others see them in that order, so put what you'd like most at the top.
 

@@ -1,6 +1,13 @@
 import getProductData from 'get-product-name'
 import u64 from 'u64'
 
+import {
+  checkItemName,
+  isSameItemName,
+  shortenItemName,
+  toSingleLine,
+} from '../utils/itemName.js'
+
 export class Wishlist {
   static async new(username) {
     const instance = new this({ username })
@@ -76,7 +83,7 @@ export class Wishlist {
   async add({ itemUrlOrName, suggest, note, addedBy }) {
     // A field sent twice arrives as a list, and a missing note was kept as nothing, which both broke the page
     // that showed it
-    itemUrlOrName = itemUrlOrName == null ? '' : `${itemUrlOrName}`
+    itemUrlOrName = toSingleLine(itemUrlOrName ?? '')
     note = note == null ? '' : `${note}`
     if (!itemUrlOrName) {
       throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
@@ -86,8 +93,12 @@ export class Wishlist {
 
     const nonFatalErrors = []
 
+    // Words typed before the link name the gift, rather than being dropped for the shop page's title
     const words = itemUrlOrName.split(' ')
-    const url = parseURL(words.pop())
+    const url = parseURL(words.at(-1))
+    if (url) words.pop()
+    const typedName = checkItemName(words.join(' ').trim())
+
     let productData
     try {
       if (url) productData = await getProductData(url, _CC.config.proxyServer)
@@ -98,7 +109,7 @@ export class Wishlist {
     }
 
     item.id = u64.encode(new Date().getTime().toString())
-    item.name = productData ? productData.name : ''
+    item.name = typedName || shortenItemName(productData?.name ?? '')
     item.price = productData?.price
     item.image = productData?.image
     item.addedBy = addedBy
@@ -106,9 +117,6 @@ export class Wishlist {
     item.note = note
 
     if (url) item.url = url
-    if (!url) item.name = itemUrlOrName
-    // Words typed before the link name the gift, rather than being dropped for the shop page's title
-    else if (words.join(' ').trim()) item.name = words.join(' ').trim()
 
     this.items.push(item)
     await this.save()
@@ -278,13 +286,22 @@ export class Wishlist {
       CHANGE_KEYS.map((key) => [key, item[key]]),
     )
 
+    // Applied only once all of it is accepted, since the item is the cached one that pages show
+    const changes = {}
     for (const key of ['name', 'note', 'url', 'price', 'image']) {
       if (!Object.prototype.hasOwnProperty.call(data, key)) {
         throw new Error(_CC.lang('NOTE_MISSING_PROP', key))
       }
       // As strings, since a field sent twice arrives as a list, which broke the list page for everyone
-      item[key] = data[key] == null ? data[key] : `${data[key]}`
+      changes[key] = data[key] == null ? data[key] : `${data[key]}`
     }
+    // A name saved before the limit stays as it is, so the item's other fields can still be edited
+    changes.name = isSameItemName(changes.name, item.name)
+      ? item.name
+      : checkItemName(toSingleLine(changes.name ?? ''))
+    // The link is the card's heading when there's no name
+    changes.url = toSingleLine(changes.url ?? '')
+    Object.assign(item, changes)
     this.#keepVersionForReserver(item, before, editor)
 
     await this.save()
@@ -315,7 +332,8 @@ export class Wishlist {
     const before = Object.fromEntries(
       CHANGE_KEYS.map((key) => [key, item[key]]),
     )
-    for (const key of ['name', 'price', 'image']) {
+    if (productData.name) item.name = shortenItemName(productData.name)
+    for (const key of ['price', 'image']) {
       if (productData[key]) item[key] = productData[key]
     }
     this.#keepVersionForReserver(item, before, editor)

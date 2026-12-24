@@ -317,6 +317,8 @@ export const strings = {
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',
   WISHLIST_MOVE_UP: 'Monter', // One place up, as WISHLIST_MOVE_DOWN, not "to the top"
+  WISHLIST_NAME_TOO_LONG: (max) =>
+    `Le nom peut faire ${max} caractères au maximum.`,
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optionnel',
   WISHLIST_PLEDGE_DUPLICATE: 'Cet article est déjà réservé.',

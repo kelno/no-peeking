@@ -12,9 +12,16 @@ export function toSingleLine(text) {
     .join(' ')
 }
 
+// Links aren't counted, wherever they stand, since nobody chooses how long one is. The forms measure a name the same way
+// before sending it (src/static/js/itemName.js), so change both together: a name only the server refuses loses what was
+// typed.
+function countedLength(name) {
+  return name.replace(/https?:\/\/\S+/gi, '').trim().length
+}
+
 // A name someone typed is refused rather than cut, so they choose what stays
 export function checkItemName(name) {
-  if (name.length > ITEM_NAME_MAX_LENGTH) {
+  if (countedLength(name) > ITEM_NAME_MAX_LENGTH) {
     throw new Error(_CC.lang('WISHLIST_NAME_TOO_LONG', ITEM_NAME_MAX_LENGTH))
   }
   return name
@@ -32,9 +39,9 @@ export function shortenItemName(title) {
   return `${kept.replace(/[\uD800-\uDBFF]$/, '').trimEnd()}…`
 }
 
-// An edit form sends every field back, and a browser drops the line breaks of a saved name it shows, so a name
-// nobody touched is recognised without them
-export function isSameItemName(a, b) {
-  const text = (name) => `${name ?? ''}`.replace(/[\r\n]/g, '')
-  return text(a) === text(b)
+// An edit form sends every field back, and a browser drops the line breaks of a saved text it shows, so a name or link
+// nobody touched is recognised without them, and kept as it was saved
+export function isUntouched(submitted, saved) {
+  const text = (value) => `${value ?? ''}`.replace(/[\r\n]/g, '')
+  return text(submitted) === text(saved)
 }

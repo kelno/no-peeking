@@ -3,7 +3,7 @@ import u64 from 'u64'
 
 import {
   checkItemName,
-  isSameItemName,
+  isUntouched,
   shortenItemName,
   toSingleLine,
 } from '../utils/itemName.js'
@@ -83,7 +83,7 @@ export class Wishlist {
   async add({ itemUrlOrName, suggest, note, addedBy }) {
     // A field sent twice arrives as a list, and a missing note was kept as nothing, which both broke the page
     // that showed it
-    itemUrlOrName = toSingleLine(itemUrlOrName ?? '')
+    itemUrlOrName = checkItemName(toSingleLine(itemUrlOrName ?? ''))
     note = note == null ? '' : `${note}`
     if (!itemUrlOrName) {
       throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
@@ -97,7 +97,7 @@ export class Wishlist {
     const words = itemUrlOrName.split(' ')
     const url = parseURL(words.at(-1))
     if (url) words.pop()
-    const typedName = checkItemName(words.join(' ').trim())
+    const typedName = words.join(' ').trim()
 
     let productData
     try {
@@ -296,11 +296,13 @@ export class Wishlist {
       changes[key] = data[key] == null ? data[key] : `${data[key]}`
     }
     // A name saved before the limit stays as it is, so the item's other fields can still be edited
-    changes.name = isSameItemName(changes.name, item.name)
+    changes.name = isUntouched(changes.name, item.name)
       ? item.name
       : checkItemName(toSingleLine(changes.name ?? ''))
     // The link is the card's heading when there's no name
-    changes.url = toSingleLine(changes.url ?? '')
+    changes.url = isUntouched(changes.url, item.url)
+      ? item.url
+      : toSingleLine(changes.url ?? '')
     Object.assign(item, changes)
     this.#keepVersionForReserver(item, before, editor)
 

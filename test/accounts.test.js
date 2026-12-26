@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 
-import { startFamily } from './support/app.js'
+import { PASSWORD, startApp, startFamily } from './support/app.js'
 import { startShop } from './support/shop.js'
 
 let family, shop
@@ -84,4 +84,22 @@ test('the page shown after a user was added with no name can change language', a
   })
   assert.equal(answer.path, '/gifts/admin-settings')
   assert.deepEqual(answer.errors, ['Username cannot be empty.'])
+})
+
+test('a setup sent twice at once makes the one account and no error', async () => {
+  const app = await startApp()
+  try {
+    const admin = { adminUsername: 'Alice', adminPassword: PASSWORD }
+    const answers = await Promise.all(
+      [1, 2].map(() => app.browser().post('setup', admin)),
+    )
+    assert.deepEqual(
+      answers.map((answer) => answer.path),
+      ['/gifts/login', '/gifts/login'],
+    )
+    const browser = app.browser()
+    assert.equal((await browser.logIn('Alice')).path, '/gifts/wishlist')
+  } finally {
+    await app.stop()
+  }
 })

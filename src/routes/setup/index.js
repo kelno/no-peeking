@@ -28,14 +28,20 @@ export default function ({ db, pickDefaultPfp }) {
         return res.redirect('/setup')
       }
       // Through a promise, and the save awaited, since a throw in bcrypt's callback stopped the app
-      await db.put({
+      const account = {
         _id: username,
         password: await hashPassword(password),
         admin: true,
         wishlist: [],
         pfp: await pickDefaultPfp(),
         oauthConnections: {},
-      })
+      }
+      try {
+        await db.put(account)
+      } catch (error) {
+        // The form sent twice at once: the other one has just made this account
+        if (error.status !== 409) throw error
+      }
     }
 
     res.redirect('/')

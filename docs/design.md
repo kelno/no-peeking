@@ -59,6 +59,7 @@ The whole app rests on one rule: a list's owner must not learn which of their gi
 - A code that matches no account redirects to the page, which says the link is invalid, rather than throwing. The invalid-link page says first that the link may have been used already, with a login button for a visitor who isn't logged in.
 - A used link leads to the login. For some people the link they were sent is the only address they keep, so the account keeps the used code, and the link leads to the login page with their name filled in and a line saying the link has served, or home when they're logged in. On a browser where someone else is logged in, it goes home with a line saying whose link it is, who is logged in, and the username to log in with. Links used before the app started keeping used codes show the invalid-link page.
 - A double tap logs in once. A double tap on the password button sends two posts; the second one usually finds the link already used. When it carries the password the first one saved, within two minutes, it logs in too, since the browser shows the answer to the last tap. The time limit keeps a used link from becoming a second place to try passwords.
+- A setup form sent twice at once makes one account and leads to the login both times.
 - An empty password is refused on the invite, reset and setup pages, since it locked the person out. Only a hand-made post can send one past the form's required field.
 
 ### Logging in

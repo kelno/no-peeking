@@ -161,28 +161,52 @@ export class Wishlist {
     }
   }
 
-  // `remover` is the username of who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval). That isn't
-  // awaited here, so the owner's removal answers as fast whether the gift was reserved or not; `telling` is for
-  // callers that must wait for it, such as removing an account.
+  // `remover` is the username of who removes it, so its reserver is told when it's someone else (#tellReserverOfRemoval).
+  // That isn't awaited, so the owner's removal answers as fast whether the gift was reserved or not.
   async remove(id, remover) {
     let item = this.get(id)
     await this.#change(() => {
       item = this.get(id)
       this.items.splice(this.items.indexOf(item), 1)
     })
-    const telling =
-      item.pledgedBy && item.pledgedBy !== remover
-        ? this.#tellReserverOfRemoval(item)
-        : Promise.resolve()
-    return { telling }
+    void this.#tellReserverOfRemoval(item, remover)
+  }
+
+  // Takes an account being removed off this list: what they added, what they reserved, and the notes about gifts
+  // removed from their own list, which could never be shown or dismissed. In one change, since they may be cancelling
+  // or adding something at the same moment.
+  async removeTracesOf(username) {
+    let removed = []
+    await this.#change(() => {
+      const isTheirs = (item) => item.addedBy === username
+      removed = this.items.filter(isTheirs)
+      const kept = this.items.filter((item) => !isTheirs(item))
+      const reserved = kept.filter((item) => item.pledgedBy === username)
+      const notes = this.doc.removedReservations ?? []
+      const keptNotes = notes.filter((note) => note.list !== username)
+      if (
+        !removed.length &&
+        !reserved.length &&
+        keptNotes.length === notes.length
+      ) {
+        return false
+      }
+      for (const item of reserved) freeItem(item)
+      this.items = this.doc.wishlist = kept
+      if (notes.length) this.doc.removedReservations = keptNotes
+    })
+    for (const item of removed) {
+      await this.#tellReserverOfRemoval(item, username)
+    }
   }
 
   // A reserved gift removed by someone else would just vanish for its reserver, who might still buy it. They're
   // told on that list (wishlist.pug) until they say they've seen it (D-07). The note is kept in the reserver's own
   // document, so nothing about it reaches the list's owner.
-  async #tellReserverOfRemoval(item) {
-    // A guest's reservation: nobody to tell
-    if (item.pledgedBy === '_CCUNKNOWN') return
+  async #tellReserverOfRemoval(item, remover) {
+    // Not reserved, reserved by a guest, or by whoever removes it: nobody to tell
+    if ([undefined, null, '_CCUNKNOWN', remover].includes(item.pledgedBy))
+      return
     // The gift as the reserver last saw it: the version kept for them if it changed since (#keepVersionForReserver)
     const seen = item.beforeChange ?? item
     const note = {
@@ -224,7 +248,7 @@ export class Wishlist {
       const item = this.items.find((item) => item.id === id)
       // Someone else's by now, when the admin's route freed it first
       if (item?.pledgedBy !== user) return false
-      item.pledgedBy = undefined
+      freeItem(item)
     })
   }
 
@@ -235,8 +259,7 @@ export class Wishlist {
       if (item.pledgedBy !== user) {
         throw new Error(_CC.lang('WISHLIST_UNPLEDGE_GUARD'))
       }
-      item.pledgedBy = undefined
-      delete item.beforeChange
+      freeItem(item)
     })
   }
 
@@ -370,6 +393,12 @@ const CHANGE_KEYS = ['name', 'url', 'note']
 
 function whatItIs(item) {
   return Object.fromEntries(CHANGE_KEYS.map((key) => [key, item[key]]))
+}
+
+// Takes a reservation off a gift
+function freeItem(item) {
+  item.pledgedBy = undefined
+  delete item.beforeChange
 }
 
 async function isAccount(username) {

@@ -153,9 +153,8 @@ export default function ({ db, pickDefaultPfp }) {
 
     try {
       await _CC.sessionStore.endLogins(newName)
-      const { _rev, ...copy } = req.managedAccount
-      await db.put({ ...copy, _id: newName })
       try {
+        // The new account comes last, whole, since whatever was saved on its list before would be lost
         await changeEveryUser(db, renameReferences(oldName, newName))
         await moveAccount(oldName, newName)
       } catch (error) {
@@ -163,9 +162,8 @@ export default function ({ db, pickDefaultPfp }) {
         // account is still there
         try {
           await changeEveryUser(db, renameReferences(newName, oldName))
-          await db.remove(await db.get(newName))
         } catch (undoError) {
-          // Both accounts are left, and the references may name either, depending on where the undo stopped
+          // The references may name either, depending on where the undo stopped
           console.log('Rename stopped partway, not undone:', error, undoError)
           req.flash(
             'error',
@@ -318,38 +316,27 @@ export default function ({ db, pickDefaultPfp }) {
     for (const row of rows) {
       if (row.id === username) continue
       const wishlist = await Wishlist.new(row.id)
-      for (const item of wishlist.items) {
-        if (item.addedBy === username) {
-          const { telling } = await wishlist.remove(item.id, username)
-          await telling
-        } else if (item.pledgedBy === username) {
-          await wishlist.unpledge(item.id, username)
-        }
-      }
-      // Notes about gifts removed from the removed account's list could never be shown or dismissed
-      await changeUser(db, row.id, (user) => {
-        const notes = user.removedReservations ?? []
-        const kept = notes.filter((note) => note.list !== username)
-        if (kept.length === notes.length) return false
-        user.removedReservations = kept
-      })
+      await wishlist.removeTracesOf(username)
     }
   }
 
-  // The old account's latest content goes under the new name, then the old document is removed by the revision
-  // just copied, so a wish or reservation saved to it during the rename is copied again rather than lost
+  // The account goes under its new name, then the old document is removed by the revision just copied, so a wish or
+  // reservation saved to it during the rename is copied again rather than lost
   async function moveAccount(oldName, newName) {
     for (let tries = 1; ; tries++) {
       const old = await db.get(oldName)
       const { _id, _rev, ...content } = structuredClone(old)
       renameReferences(oldName, newName)(content)
-      const { _rev: newRev } = await db.get(newName)
-      await db.put({ ...content, _id: newName, _rev: newRev })
+      // The first time without a revision, which fails if someone else was just given that name
+      const copied = tries > 1 ? { _rev: (await db.get(newName))._rev } : {}
+      await db.put({ ...content, _id: newName, ...copied })
       try {
         await db.remove(old)
         return
       } catch (error) {
-        if (error.status !== 409 || tries >= TRIES) throw error
+        if (error.status === 409 && tries < TRIES) continue
+        await db.remove(await db.get(newName))
+        throw error
       }
     }
   }

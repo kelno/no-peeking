@@ -49,7 +49,7 @@ export const strings = {
     newName: string,
     error: string,
   ) =>
-    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Both accounts exist now, and some gifts and reservations may name one and some the other. Don't remove either: removing an account also removes the gifts and reservations under its name.`,
+    `Renaming ${oldName} to ${newName} stopped partway and couldn't be undone (${error}). Some gifts and reservations may name one and some the other. Rename ${oldName} to ${newName} again to finish, and don't remove either account before: that also removes the gifts and reservations under its name.`,
   // A removal stopped by an error (routes/adminSettings)
   ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED: (name: string, error: string) =>
     `Removing ${name} stopped partway (${error}). Some of their gifts and reservations are already gone. Remove ${name} again to finish.`,

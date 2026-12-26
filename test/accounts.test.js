@@ -7,7 +7,9 @@ import { startShop } from './support/shop.js'
 let family, shop
 before(async () => {
   shop = await startShop()
-  family = await startFamily(['Bob', 'Carol', 'Dave', 'Erin', 'Frank'])
+  family = await startFamily(['Bob', 'Carol', 'Dave', 'Erin', 'Frank'], {
+    env: { NODE_OPTIONS: '--import=./test/support/failingDatabase.js' },
+  })
 })
 after(async () => {
   await family?.app.stop()
@@ -132,4 +134,77 @@ test('nothing added or reserved while an account is renamed or removed keeps a n
     assert.ok(!text.includes(`Reserved by ${name}<`), `Reserved by ${name}`)
     assert.ok(!text.includes(`Suggested by ${name}<`), `Suggested by ${name}`)
   }
+})
+
+test('an account is removed whole while its owner is cancelling their reservations', async () => {
+  const { app, Alice, Dave: Robert } = family
+  await Robert.logIn('Dave')
+  for (let i = 0; i < 40; i++) {
+    await Robert.post('wishlist/Dave', { itemUrlOrName: `Gift ${i}` })
+  }
+  const Ivy = await app.addPerson(Alice, 'Ivy')
+  const gifts = await Ivy.gifts('Dave')
+  for (const { id } of gifts) await Ivy.post(`wishlist/Dave/pledge/${id}`)
+
+  const removing = Alice.post('admin-settings/edit/remove/Ivy')
+  for (const { id } of gifts.toReversed()) {
+    const answer = await Ivy.post(`wishlist/Dave/unpledge/${id}`)
+    if (answer.path === '/gifts/login') break
+  }
+
+  assert.deepEqual((await removing).errors, [])
+  const left = (await Alice.gifts('Dave')).filter((gift) => gift.reservedBy)
+  assert.deepEqual(left, [])
+})
+
+test('a gift added to the list of someone being renamed is kept', async () => {
+  const { app, Alice, Erin } = family
+  await app.addPerson(Alice, 'Jo')
+  const names = ['Jo', 'Joe']
+  const added = []
+  let renaming = true
+  const adding = (async () => {
+    for (let i = 0; renaming; i++) {
+      const fields = { itemUrlOrName: `Gift ${i}`, suggest: '1' }
+      const answer = await Erin.post(`wishlist/${names[i % 2]}`, fields)
+      if (answer.successes.length) added.push(`Gift ${i}`)
+    }
+  })()
+  for (let round = 0; round < 30; round++) {
+    const [from, to] = round % 2 ? names.toReversed() : names
+    await Alice.post(`admin-settings/edit/rename/${from}`, { newUsername: to })
+  }
+  renaming = false
+  await adding
+
+  assert.ok(added.length > 0)
+  const kept = (await Alice.gifts('Jo')).map((gift) => gift.name)
+  assert.deepEqual(
+    added.filter((name) => !kept.includes(name)),
+    [],
+  )
+})
+
+test('a rename that fails leaves everything under the old name', async () => {
+  const { app, Alice, Erin } = family
+  const Kim = await app.addPerson(Alice, 'Kim')
+  await Erin.post('wishlist/Erin', { itemUrlOrName: 'A teapot' })
+  const teapot = async () =>
+    (await Kim.gifts('Erin')).find((gift) => gift.name === 'A teapot')
+  await Kim.post(`wishlist/Erin/pledge/${(await teapot()).id}`)
+  await Kim.post('wishlist/Kim', { itemUrlOrName: 'A drum' })
+
+  const answer = await Alice.post('admin-settings/edit/rename/Kim', {
+    newUsername: 'Unlucky',
+  })
+
+  assert.deepEqual(answer.errors, ['The disk is full'])
+  assert.equal((await teapot()).reservedBy, 'you')
+  assert.deepEqual(
+    (await Kim.gifts('Kim')).map((gift) => gift.name),
+    ['A drum'],
+  )
+  assert.deepEqual((await Alice.get('wishlist/Unlucky')).errors, [
+    'Failed to fetch the wishlist -- does the user exist?',
+  ])
 })

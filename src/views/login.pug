@@ -23,8 +23,8 @@ block content
       .control
         input.button.is-primary(type='submit' value=lang('LOGIN_BUTTON'))
   br
-  p
-    if oidcEnabled
-      a.button.is-primary(href=`${_CC.config.base}auth/oidc`)
+  if oidcEnabled
+    form(action=`${_CC.config.base}auth/oidc`, method='POST')
+      button.button.is-primary(type='submit')
         i.fas.fa-key(aria-hidden='true')
         |&nbsp;&nbsp;#{lang('LOGIN_OIDC_BUTTON')}

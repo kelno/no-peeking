@@ -7,7 +7,10 @@ import { changeUser } from '../../utils/changeUsers.js'
 export default function ({ db }) {
   const router = express.Router()
 
-  router.get(
+  // What changes someone's login or account here is a POST, since a gift's picture may have any address, and opening its
+  // list would send a GET to it. With the browser still logged in at the provider, that logged the reader in as whoever
+  // that was, who may see what's reserved for them. The provider's answers can only be GETs, and carry a state.
+  router.post(
     '/',
     passport.authenticate('oidc-login', {
       scope: ['openid', 'profile'],
@@ -25,7 +28,7 @@ export default function ({ db }) {
     }),
   )
 
-  router.get(
+  router.post(
     '/link',
     verifyAuth(),
     passport.authorize('oidc-link', {
@@ -47,7 +50,6 @@ export default function ({ db }) {
     },
   )
 
-  // A POST, since a gift's picture may have any address, and opening its list would send a GET to it
   router.post('/unlink', verifyAuth(), async (req, res) => {
     try {
       // req.user, since the session's passport.user may be { id, by } (impersonation.js)

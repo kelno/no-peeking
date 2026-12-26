@@ -40,9 +40,11 @@ test("an admin who links someone's account while acting as them is still acting"
   await Alice.post('impersonate/stop')
 })
 
-test("a picture's address on a list cannot unlink the account of whoever opens it", async () => {
+test("a picture's address on a list cannot log in, link or unlink whoever opens it", async () => {
   const { app, Bob } = family
-  await Bob.send('auth/oidc/unlink')
+  for (const address of ['auth/oidc', 'auth/oidc/link', 'auth/oidc/unlink']) {
+    assert.equal((await Bob.send(address)).status, 404, address)
+  }
 
   const elsewhere = app.browser()
   await provider.visit(elsewhere, 'auth/oidc', 'bob@provider')

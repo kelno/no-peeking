@@ -87,9 +87,10 @@ block content
               i.fas.fa-link(aria-hidden='true')
             span= lang('PROFILE_SECURITY_UNLINK_OIDC')
       else
-        a.button.is-primary(href=`${_CC.config.base}auth/oidc/link`)
-          span.icon
-            i.fas.fa-link(aria-hidden='true')
-          span= lang('PROFILE_SECURITY_LINK_OIDC')
+        form(action=`${_CC.config.base}auth/oidc/link`, method='POST')
+          button.button.is-primary(type='submit')
+            span.icon
+              i.fas.fa-link(aria-hidden='true')
+            span= lang('PROFILE_SECURITY_LINK_OIDC')
 
   script(src=`${_CC.config.base}js/profile.js`)

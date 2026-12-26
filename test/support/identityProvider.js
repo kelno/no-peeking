@@ -36,7 +36,7 @@ export async function startIdentityProvider() {
     // Goes to the provider from one of the app's addresses, and comes back as `name`, an account there
     async visit(browser, address, name) {
       account = name
-      const response = await browser.send(address)
+      const response = await browser.send(address, { method: 'POST' })
       const asked = new URL(response.headers.get('location'))
       const back = new URL(asked.searchParams.get('redirect_uri'))
       back.searchParams.set('code', '1')

@@ -117,7 +117,7 @@ if (config.oidcEnabled) {
         callbackURL: config.rootUrl + 'auth/oidc/redirect',
       },
       async (_issuer, profile, done) => {
-        const oidcId = profile.id.trim() // Get OIDC id
+        const oidcId = `${profile.id}`.trim() // Some providers send a number
         try {
           // Try to get the user from the database
           const docs = await db.find({
@@ -193,7 +193,7 @@ if (config.oidcEnabled) {
         passReqToCallback: true,
       },
       async (req, _issuer, profile, done) => {
-        const oidcId = profile.id.trim() // Get OIDC id
+        const oidcId = `${profile.id}`.trim() // Some providers send a number
 
         const docs = await db.find({
           selector: { 'oauthConnections.oidc': { $eq: oidcId } },

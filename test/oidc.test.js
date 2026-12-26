@@ -51,3 +51,13 @@ test("a picture's address on a list cannot unlink the account of whoever opens i
   const unlinked = await Bob.post('auth/oidc/unlink')
   assert.deepEqual(unlinked.successes, ['Successfully unlinked account'])
 })
+
+test('a provider whose user ids are numbers works too', async () => {
+  const { app, Bob } = family
+  const linked = await provider.visit(Bob, 'auth/oidc/link', 42)
+  assert.deepEqual(linked.successes, ['Successfully linked account'])
+
+  const elsewhere = app.browser()
+  await provider.visit(elsewhere, 'auth/oidc', 42)
+  assert.equal((await elsewhere.get('profile')).path, '/gifts/profile')
+})

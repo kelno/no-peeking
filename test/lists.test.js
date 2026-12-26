@@ -87,3 +87,16 @@ test('a gift whose link takes long to read is kept when the account changes mean
   assert.ok((await adding).text.includes('The blue one'))
   assert.ok((await adding).text.includes('57'))
 })
+
+test('a long description in French is kept whole', async () => {
+  const { Alice } = family
+  const note = 'é'.repeat(50_000)
+
+  const answer = await Alice.post('wishlist/Alice', {
+    itemUrlOrName: 'A book',
+    note,
+  })
+
+  assert.deepEqual(answer.errors, [])
+  assert.ok(answer.text.includes(note))
+})

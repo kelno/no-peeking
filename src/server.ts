@@ -250,7 +250,10 @@ app.use((_req, res, next) => {
   next()
 })
 
-app.use(express.urlencoded())
+// A description has no length limit (D-04), but Express refuses a form over 100 kB by default, about 16,000 accented
+// letters as a browser sends them, with a bare error page. The limit left is only there for the app's memory, since
+// forms are read before the login is checked.
+app.use(express.urlencoded({ limit: '2mb' }))
 // Express 5 leaves req.body undefined for a post without a body, and the routes read its fields
 app.use((req, _res, next) => {
   req.body ??= {}

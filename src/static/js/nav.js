@@ -32,13 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!userMenuItem.contains(event.target)) setUserMenu(false)
     })
   }
-
-  // A form with data-confirm asks before it's sent, such as deleting a gift or a user
-  for (const form of document.querySelectorAll('form[data-confirm]')) {
-    form.addEventListener('submit', (event) => {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault()
-    })
-  }
 })
 
 // A page the browser kept whole and brings back with its back button may be one another person logged in here saw, so it

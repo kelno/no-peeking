@@ -163,7 +163,7 @@ block content
             a.button.wish-icon-button(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=`${lang('WISHLIST_EDIT_ITEM')} – ${itemLabel}`)
               span.icon
                 i.far.fa-edit(aria-hidden='true')
-            //- Asks first (data-confirm, nav.js), since one tap deleted the gift for good
+            //- Asks first (data-confirm, forms.js), since one tap deleted the gift for good
             form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/remove/${item.id}`, data-confirm=lang('WISHLIST_DELETE_CONFIRM', itemLabel))
               button.button.wish-icon-button(type='submit', title=lang('WISHLIST_DELETE'), aria-label=`${lang('WISHLIST_DELETE')} – ${itemLabel}`)
                 span.icon

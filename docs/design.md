@@ -169,6 +169,7 @@ A site may run under a path such as `/noel/`, so everything is built from the ba
 ## Build and tooling
 
 - `npm run check` runs `tsc --noEmit`, ESLint and Prettier's check; every commit passes it (D-16). ESLint gives the server's files Node's globals and the browser's scripts the browser's, and checks the server with types: a promise nobody waits for is an error.
+- `npm test` compiles the app, then runs `test/*.test.js` with Node's test runner (D-16). `test/support/app.js` starts the app on a free port and a temporary data folder, and gives each person a browser that keeps cookies and reads what the pages say.
 - `npm run build` compiles to `built/`, which is what runs, then `scripts/prune-built.js` removes compiled files whose source is gone, since tsc never deletes old output: `Language.ts` offers every file in `built/languages`, so a deleted language would still be offered. The browser's scripts in `src/static` are served as they are and not compiled.
 - `npm run watch` recompiles and `npm run dev` restarts node when `built/` changes; both run on Windows.
 - `tsconfig.json` sets what the code relies on under TypeScript 6's defaults: `rootDir` (otherwise the output moves to `built/src/`), `strict` checks except for an implicit `any` and an `unknown` caught error, which the untyped JavaScript files rely on, Node's module system and types, ES2024, and no output when there are errors. JavaScript files are type-checked too (`checkJs`). TypeScript stays at 6 because typescript-eslint, which the lint's typed rules need, supports only up to 6.0.

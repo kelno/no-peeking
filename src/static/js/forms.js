@@ -23,3 +23,10 @@ document.addEventListener('submit', (event) => {
     event.submitter.classList.add('is-loading')
   }
 })
+
+// Says whose page the form is on, so that one left open from before another account logged in on this browser is refused
+// rather than sent in that account's name (middlewares/verifyAuth.js)
+document.addEventListener('formdata', (event) => {
+  const { viewer } = document.body.dataset
+  if (viewer) event.formData.set('viewer', viewer)
+})

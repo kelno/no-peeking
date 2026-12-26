@@ -1,4 +1,4 @@
-import verifyAuth from '../../middlewares/verifyAuth.js'
+import verifyAuth, { refuseOtherViewer } from '../../middlewares/verifyAuth.js'
 import fileUpload from 'express-fileupload'
 import { checkPassword, hashPassword } from '../../utils/passwords.js'
 import express from 'express'
@@ -118,6 +118,7 @@ export default function ({ db, ensurePfp }) {
     verifyAuth(),
     // One byte more than allowed is enough to tell a picture that's too big (below), and the rest isn't kept
     fileUpload({ limits: { files: 1, fileSize: PFP_MAX_BYTES + 1 } }),
+    refuseOtherViewer,
     async (req, res) => {
       // Check that a file was uploaded
       if (!req.files?.profilePicture) {

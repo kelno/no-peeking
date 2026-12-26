@@ -47,3 +47,13 @@ test('a form that asks first is sent only on a yes, and asks again after a no', 
   assert.equal(sent.length, 1)
   assert.deepEqual(asked, ['Delete it?', 'Delete it?'])
 })
+
+test('a form says whose page it was sent from', () => {
+  const { window } = open('<form method="post"><button>Add</button></form>')
+  const sent = new window.FormData()
+  // jsdom doesn't fire this event itself, which browsers do for every form they send
+  const event = new window.Event('formdata', { bubbles: true })
+  event.formData = sent
+  window.document.querySelector('form').dispatchEvent(event)
+  assert.equal(sent.get('viewer'), 'Bob')
+})

@@ -21,7 +21,8 @@ html(lang=(language || _CC.config.language).split('-')[0])
     if _CC.config.customCSS
       link(rel='stylesheet', href=`${_CC.config.base}css/${_CC.config.customCSS}`)
     script(src=`${_CC.config.base}js/forms.js`)
-  body
+  //- Whose page this is, which its forms say when they're sent (forms.js)
+  body(data-viewer=req.user && req.user._id)
     .print
       .content
         section.section(style='padding-bottom: 0;')

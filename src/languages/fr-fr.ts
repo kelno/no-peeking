@@ -165,6 +165,9 @@ export const strings = {
   // Something sent once the login had ended (middlewares/verifyAuth.js)
   LOGIN_ENDED_NOT_SAVED:
     "Votre connexion avait pris fin, donc ce que vous venez de faire n'a pas été enregistré. Reconnectez-vous et recommencez.",
+  // Something sent from a page opened as another account (middlewares/verifyAuth.js)
+  LOGIN_CHANGED_NOT_SAVED: (name) =>
+    `Le compte connecté est maintenant ${name}, et la page utilisée avait été ouverte avec un autre compte, donc ce que vous venez de faire n'a pas été enregistré.`,
   LOGIN_NO_PASSWORD_YET:
     "Ce compte n'a pas encore de mot de passe : ouvrez le lien que vous avez reçu pour en choisir un.",
   LOGIN_SSO_UNKNOWN_USER: 'Utilisateur inconnu',

@@ -2,6 +2,23 @@ const ROUGHLY_ONE_YEAR_IN_MILLISECONDS = 1000 * 60 * 60 * 24 * 30 * 12
 // The name the project started with (D-10)
 const COOKIE_NAME = 'christmas_community.guestpassword'
 
+// What to say to someone sending something from a page that was opened as another account, before "Act as" or another
+// login on the same browser, or null. It would otherwise be done in the name of whoever is logged in now. The page says
+// whose it is in `viewer` (static/js/forms.js), which a page without scripts doesn't.
+export function otherViewerError(req) {
+  const viewer = req.body.viewer
+  if (viewer === undefined || viewer === req.user._id) return null
+  return _CC.lang('LOGIN_CHANGED_NOT_SAVED', _CC.displayNames.get(req.user._id))
+}
+
+// verifyAuth() asks this for every form but one holding a file, whose fields are read only after it
+export function refuseOtherViewer(req, res, next) {
+  const error = otherViewerError(req)
+  if (!error) return next()
+  req.flash('error', error)
+  res.redirect('/')
+}
+
 export default function (options) {
   return (req, res, next) => {
     options = options || {}
@@ -11,7 +28,7 @@ export default function (options) {
     } catch {
       return res.send('auth fail')
     }
-    if (authed) return next()
+    if (authed) return refuseOtherViewer(req, res, next)
     if (
       _CC.config.guestPassword &&
       (req.query.pw === _CC.config.guestPassword ||

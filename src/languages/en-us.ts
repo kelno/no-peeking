@@ -156,6 +156,9 @@ export const strings = {
   // Something sent once the login had ended (middlewares/verifyAuth.js)
   LOGIN_ENDED_NOT_SAVED:
     "You weren't logged in any more, so what you just did wasn't saved. Log in and do it again.",
+  // Something sent from a page opened as another account (middlewares/verifyAuth.js)
+  LOGIN_CHANGED_NOT_SAVED: (name: string) =>
+    `You're now logged in as ${name}, and the page you used was opened as someone else, so what you just did wasn't saved.`,
   LOGIN_NO_PASSWORD_YET:
     'This account has no password yet: open the link you were sent to choose one.',
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',

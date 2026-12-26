@@ -33,7 +33,10 @@ if (wishList && orderApi) {
           method: 'post',
           credentials: 'include',
           headers: { 'content-type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ order: JSON.stringify(order) }),
+          body: new URLSearchParams({
+            order: JSON.stringify(order),
+            viewer: document.body.dataset.viewer,
+          }),
         })
         const data = await res.json()
         if (data.error) throw new Error(data.error)

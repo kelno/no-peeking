@@ -76,24 +76,7 @@ export default function ({ db, ensurePfp }) {
 
   router.post('/add', async (req, res) => {
     const username = cleanName(req.body.newUserUsername)
-    if (!username) {
-      return db
-        .allDocs({ include_docs: true })
-        .then((docs) => {
-          res.render('adminSettings', {
-            add_user_error: _CC.lang(
-              'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY',
-            ),
-            title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-            users: docs.rows,
-          })
-        })
-        .catch((err) => {
-          throw err
-        })
-    }
-
-    // A new username can't be someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
+    // A new username can't be empty or someone else's name, shown or not, or pass for another (structures/DisplayNames.js)
     const nameError = await _CC.displayNames.usernameError(username)
     if (nameError) {
       req.flash('error', nameError)

@@ -63,3 +63,11 @@ test('an account whose username has a semicolon opens its pages', async () => {
     assert.equal((await Alice.send(address)).status < 400, true, address)
   }
 })
+
+test('the page shown after a user was added with no name can change language', async () => {
+  const answer = await family.Alice.post('admin-settings/add', {
+    newUserUsername: ' ',
+  })
+  assert.equal(answer.path, '/gifts/admin-settings')
+  assert.deepEqual(answer.errors, ['Username cannot be empty.'])
+})

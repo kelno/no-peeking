@@ -100,11 +100,11 @@ block content
             .notification.is-warning.is-light.wish-changed
               p
                 strong= lang('WISHLIST_CHANGED_SINCE_PLEDGE')
-              if (item.beforeChange.name || '') !== (item.name || '')
+              if item.beforeChange.changed.includes('name')
                 p.ugc= lang('WISHLIST_CHANGED_BEFORE_NAME', item.beforeChange.name || item.beforeChange.url || '')
-              if (item.beforeChange.url || '') !== (item.url || '')
+              if item.beforeChange.changed.includes('url')
                 p.ugc= lang('WISHLIST_CHANGED_BEFORE_URL', item.beforeChange.url || '—')
-              if (item.beforeChange.note || '') !== (item.note || '')
+              if item.beforeChange.changed.includes('note')
                 p.ugc= lang('WISHLIST_CHANGED_BEFORE_NOTE', item.beforeChange.note || '—')
               form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/seen/${item.id}`)
                 button.button.is-small(type='submit')= lang('WISHLIST_CHANGE_SEEN')

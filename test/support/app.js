@@ -6,6 +6,8 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 
+import PouchDB from 'pouchdb'
+
 const START_TIMEOUT_MS = 20_000
 // A path, as the app may run under one (D-18), so a link that forgets it fails here too
 const BASE = '/gifts/'
@@ -23,23 +25,39 @@ export async function startApp({ env = {} } = {}) {
   const data = await fs.mkdtemp(path.join(os.tmpdir(), 'no-peeking-test-'))
   const port = await freePort()
   const url = `http://127.0.0.1:${port}${BASE}`
-  const child = spawn(process.execPath, ['built/index.js'], {
-    env: {
-      PATH: process.env.PATH,
-      NODE_ENV: 'production',
-      HOST: '127.0.0.1',
-      PORT: String(port),
-      ROOT_URL: url,
-      DB_PREFIX: `${data}/dbs/`,
-      SECRET: 'test-secret',
-      LANGUAGE: 'en-us',
-      ...env,
-    },
-  })
+  let child, exited
   let log = ''
-  child.stdout.on('data', (chunk) => (log += chunk))
-  child.stderr.on('data', (chunk) => (log += chunk))
-  const exited = new Promise((resolve) => child.once('exit', resolve))
+  async function run() {
+    let started = false
+    child = spawn(process.execPath, ['built/index.js'], {
+      env: {
+        PATH: process.env.PATH,
+        NODE_ENV: 'production',
+        HOST: '127.0.0.1',
+        PORT: String(port),
+        ROOT_URL: url,
+        DB_PREFIX: `${data}/dbs/`,
+        SECRET: 'test-secret',
+        LANGUAGE: 'en-us',
+        ...env,
+      },
+    })
+    child.stdout.on('data', (chunk) => {
+      log += chunk
+      started ||= `${chunk}`.includes('Express server started')
+    })
+    child.stderr.on('data', (chunk) => (log += chunk))
+    exited = new Promise((resolve) => child.once('exit', resolve))
+
+    const since = Date.now()
+    while (!started) {
+      if (!app.isRunning() || Date.now() - since > START_TIMEOUT_MS) {
+        await app.stop()
+        throw new Error(`The app did not start:\n${log}`)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+  }
 
   const app = {
     url,
@@ -47,6 +65,11 @@ export async function startApp({ env = {} } = {}) {
     log: () => log,
     isRunning: () => child.exitCode === null && child.signalCode === null,
     browser: () => new Browser(url),
+    // The most memory the app itself has held so far, in MB, as Linux counts it
+    async peakMemory() {
+      const status = await fs.readFile(`/proc/${child.pid}/status`, 'utf8')
+      return Number(status.match(/VmHWM:\s+(\d+)/)[1]) / 1024
+    },
     // Someone new, through the invite link the admin makes, logged in on a browser of their own
     async addPerson(admin, name) {
       await admin.post('admin-settings/add', { newUserUsername: name })
@@ -56,6 +79,17 @@ export async function startApp({ env = {} } = {}) {
       await browser.post(`confirm-account/${link}`, { password: PASSWORD })
       return browser
     },
+    // Restarts the app with an account changed in the database, as an earlier version would have left it
+    async changeStored(username, change) {
+      child.kill()
+      await exited
+      const users = new PouchDB(`${data}/dbs/users`)
+      const account = await users.get(username)
+      change(account)
+      await users.put(account)
+      await users.close()
+      await run()
+    },
     async stop() {
       child.kill()
       await exited
@@ -63,14 +97,7 @@ export async function startApp({ env = {} } = {}) {
     },
   }
 
-  const started = Date.now()
-  while (!log.includes('Express server started')) {
-    if (!app.isRunning() || Date.now() - started > START_TIMEOUT_MS) {
-      await app.stop()
-      throw new Error(`The app did not start:\n${log}`)
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  }
+  await run()
   return app
 }
 

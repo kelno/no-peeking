@@ -81,3 +81,54 @@ test("a reserved gift's earlier version is kept short, since a long one would sl
   await edit(long)
   assert.equal(await warning(), undefined)
 })
+
+test('the reserver of a changed gift is told only what changed', async () => {
+  const { Alice, Bob } = family
+  const note = 'A very long story. '.repeat(100)
+  await Bob.post('wishlist/Bob', { itemUrlOrName: 'A game', note })
+  const { id } = (await Alice.gifts('Bob')).at(-1)
+  await Alice.post(`wishlist/Bob/pledge/${id}`)
+  const edit = (fields) =>
+    Bob.post(`wishlist/Bob/note/${id}`, {
+      name: 'A game',
+      url: '',
+      note,
+      price: '',
+      image: '',
+      ...fields,
+    })
+  const card = async () => (await Alice.gifts('Bob')).at(-1).html
+
+  await edit({ name: 'A board game' })
+  assert.match(await card(), /Before: A game/)
+  assert.doesNotMatch(await card(), /Note before/)
+
+  await edit({ note: `${note}The end` })
+  assert.doesNotMatch(await card(), /Before: /)
+  assert.match(await card(), /Note before/)
+})
+
+test('a warning left by an earlier version of the app still shows, and goes when the gift is changed back', async () => {
+  const { app, Alice, Bob } = family
+  await Bob.post('wishlist/Bob', { itemUrlOrName: 'A lamp', note: 'Red' })
+  const { id } = (await Alice.gifts('Bob')).at(-1)
+  await Alice.post(`wishlist/Bob/pledge/${id}`)
+  // As it was stored: the version before, whole
+  await app.changeStored('Bob', (account) => {
+    const lamp = account.wishlist.at(-1)
+    lamp.note = 'Blue'
+    lamp.beforeChange = { name: 'A lamp', url: undefined, note: 'Red' }
+  })
+  const card = async () => (await Alice.gifts('Bob')).at(-1).html
+
+  assert.match(await card(), /Note before: Red/)
+  assert.doesNotMatch(await card(), /Before: /)
+  await Bob.post(`wishlist/Bob/note/${id}`, {
+    name: 'A lamp',
+    url: '',
+    note: 'Red',
+    price: '',
+    image: '',
+  })
+  assert.doesNotMatch(await card(), /Changed since/)
+})

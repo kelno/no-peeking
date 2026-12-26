@@ -270,12 +270,15 @@ export class Wishlist {
   // list's owner can't be stopped from editing, since refusing would tell them the item is reserved. `editor` is the
   // username of who changes it.
   #keepVersionForReserver(item, before, editor) {
+    // Worked out whether the gift is reserved or not, so that the owner's edit takes as long (D-03)
+    const version = keptVersion(before)
+    const kept = item.beforeChange ?? version
+    const changed = CHANGE_KEYS.filter(
+      (key) => fingerprint(item[key]) !== kept.whole[key],
+    )
     if (!item.pledgedBy || item.pledgedBy === editor) return
-    if (item.beforeChange) {
-      if (item.beforeChange.whole === hashOf(item)) delete item.beforeChange
-    } else if (hashOf(before) !== hashOf(item)) {
-      item.beforeChange = shortVersion(before)
-    }
+    if (changed.length) item.beforeChange = { ...kept, changed }
+    else delete item.beforeChange
   }
 
   async markChangeSeen(id, user) {
@@ -389,29 +392,29 @@ export class Wishlist {
 }
 
 // What the gift is, as opposed to its price or picture
-const CHANGE_KEYS = ['name', 'url', 'note']
+export const CHANGE_KEYS = ['name', 'url', 'note']
 
 function whatItIs(item) {
   return Object.fromEntries(CHANGE_KEYS.map((key) => [key, item[key]]))
 }
 
 // What the reserver is shown of a gift as it was. Cut, since it's kept in the list owner's own document, whose size they
-// could feel in how long their pages take, and so learn that the gift is reserved (D-03). `whole` tells whether the gift
-// is back as it was, beyond what's cut.
+// could feel in how long their pages take, and so learn that the gift is reserved (D-03). `whole` tells what of the gift
+// differs from it, beyond what's cut, which `changed` then lists for the page (wishlist.pug).
 const KEPT_LENGTH = 1000
 
-function shortVersion(item) {
+export function keptVersion(item) {
   const cut = (text) =>
     text?.length > KEPT_LENGTH ? `${text.slice(0, KEPT_LENGTH)}…` : text
-  return {
-    ...Object.fromEntries(CHANGE_KEYS.map((key) => [key, cut(item[key])])),
-    whole: hashOf(item),
-  }
+  const each = (make) =>
+    Object.fromEntries(CHANGE_KEYS.map((key) => [key, make(item[key])]))
+  return { ...each(cut), whole: each(fingerprint) }
 }
 
-function hashOf(item) {
-  const content = CHANGE_KEYS.map((key) => item[key] || '')
-  return createHash('sha256').update(JSON.stringify(content)).digest('hex')
+export function fingerprint(text) {
+  return createHash('sha256')
+    .update(text || '')
+    .digest('hex')
 }
 
 // Takes a reservation off a gift

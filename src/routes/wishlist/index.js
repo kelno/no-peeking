@@ -1,7 +1,7 @@
 import createDOMPurify from 'dompurify'
 import express from 'express'
 import { JSDOM } from 'jsdom'
-import { marked } from 'marked'
+import { Marked } from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
@@ -12,6 +12,11 @@ import { ITEM_NAME_MAX_LENGTH } from '../../utils/itemName.js'
 
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
+
+// A checklist's boxes as characters, since a note holds no form field (NOTE_HTML)
+const marked = new Marked({
+  renderer: { checkbox: ({ checked }) => (checked ? '☑ ' : '☐ ') },
+})
 
 // What Markdown makes, and nothing else HTML can do: a style could load an address only on a reserved card, which tells
 // the note's author, the list's owner, that it's reserved (D-03), and a form would post as whoever presses its button

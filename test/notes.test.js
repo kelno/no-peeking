@@ -44,3 +44,8 @@ test('a note that takes long to format does not hold up the site', async () => {
   await formatted('_a_'.repeat(20_000))
   assert.ok(Date.now() - started < 3000, `took ${Date.now() - started} ms`)
 })
+
+test('a checklist says what is ticked', async () => {
+  const html = await formatted('- [x] small set\n- [ ] big set')
+  assert.match(html, /<li>☑ small set<\/li>\s*<li>☐ big set<\/li>/)
+})

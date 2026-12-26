@@ -13,7 +13,7 @@ import config from './config/index.js'
 import PouchDB from './PouchDB.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
-import ensurePfp from './utils/ensurePfp.js'
+import { pickDefaultPfp } from './utils/ensurePfp.js'
 import { changeUser } from './utils/changeUsers.js'
 import { checkPassword } from './utils/passwords.js'
 import { sessionMaxAgeMs } from './structures/Settings.js'
@@ -149,12 +149,12 @@ if (config.oidcEnabled) {
               oauthConnections: { oidc: oidcId },
               createdAt: new Date().toISOString(),
               wishlist: [],
+              pfp: await pickDefaultPfp(db, config),
               // Add any other required fields here
             }
             try {
               await _CC.sessionStore.endLogins(username)
               await db.put(newUser)
-              await ensurePfp(db, config, username)
               const createdUser = await db.get(username)
               return done(null, createdUser)
             } catch (err) {

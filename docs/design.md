@@ -159,6 +159,7 @@ Every page was checked with axe-core (WCAG 2.1 A and AA) and reviewed by keyboar
 - Markdown notes go through marked and DOMPurify (`src/routes/wishlist/index.js`). Only what Markdown makes is kept (`NOTE_HTML`), with no style, class or form: a style could load an address of the author's only on a reserved card, which would tell the list's owner that it's reserved, and a form would post as whoever presses its button. A note over 10,000 characters, or one marked can't read, shows as it was typed, since marked takes seconds or fails on some long texts.
 - Profile pictures: with `PFP=false` the upload route is refused, not only the form hidden. Since uploads are served without a login, an upload must end in `.png`, `.jpg` or `.jpeg` and declare `image/png` or `image/jpeg`; a name merely containing "jpg", such as `b.jpghtml`, is refused. The too-big message gives the size. Uploads are held in memory while they arrive, so the login is checked before any of it is read, and nothing past the size limit is kept. The picture before is removed only once the new one is saved on the account.
 - Passwords are hashed by bcrypt, native and on another thread, as `$2a$` with cost 10, so older versions of the app can still check them.
+- A new account is saved with its default picture (`pickDefaultPfp` in `src/utils/ensurePfp.js`), since the home page can't show one without a picture and would fail for everyone in between.
 - The startup's profile-picture loop logs a failure rather than stopping the app (`src/routes/index.js`).
 
 ### Saving an account

@@ -1,7 +1,7 @@
 import publicRoute from '../middlewares/publicRoute.js'
 import express from 'express'
 import path from 'path'
-import ensurePfp from '../utils/ensurePfp.js'
+import ensurePfp, { pickDefaultPfp } from '../utils/ensurePfp.js'
 
 import Api from './api/index.js'
 import Setup from './setup/index.js'
@@ -63,7 +63,7 @@ export default ({ db, config }) => {
 
   router.use(
     '/setup',
-    Setup({ db, ensurePfp: (username) => ensurePfp(db, config, username) }),
+    Setup({ db, pickDefaultPfp: () => pickDefaultPfp(db, config) }),
   )
 
   router.use('/login', Login({ config }))
@@ -86,10 +86,7 @@ export default ({ db, config }) => {
 
   router.use(
     '/admin-settings',
-    AdminSettings({
-      db,
-      ensurePfp: (username) => ensurePfp(db, config, username),
-    }),
+    AdminSettings({ db, pickDefaultPfp: () => pickDefaultPfp(db, config) }),
   )
 
   router.use('/manifest.json', ManifestJson({ config }))

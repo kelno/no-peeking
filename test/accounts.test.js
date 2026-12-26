@@ -64,6 +64,20 @@ test('an account whose username has a semicolon opens its pages', async () => {
   }
 })
 
+test('the home page opens while accounts are being added', async () => {
+  const { Alice, Erin } = family
+  for (let round = 0; round < 5; round++) {
+    const adding = Alice.post('admin-settings/add', {
+      newUserUsername: `Guest ${round}`,
+    })
+    const statuses = []
+    let added = false
+    adding.then(() => (added = true))
+    while (!added) statuses.push((await Erin.get('wishlist')).status)
+    assert.deepEqual([...new Set(statuses)], [200])
+  }
+})
+
 test('the page shown after a user was added with no name can change language', async () => {
   const answer = await family.Alice.post('admin-settings/add', {
     newUserUsername: ' ',

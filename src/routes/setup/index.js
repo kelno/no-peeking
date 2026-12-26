@@ -2,7 +2,7 @@ import { hashPassword } from '../../utils/passwords.js'
 import express from 'express'
 import { cleanName } from '../../structures/DisplayNames.js'
 
-export default function ({ db, ensurePfp }) {
+export default function ({ db, pickDefaultPfp }) {
   const router = express.Router()
 
   router.get('/', async (_req, res) => {
@@ -33,9 +33,9 @@ export default function ({ db, ensurePfp }) {
         password: await hashPassword(password),
         admin: true,
         wishlist: [],
+        pfp: await pickDefaultPfp(),
         oauthConnections: {},
       })
-      await ensurePfp(username)
     }
 
     res.redirect('/')

@@ -17,7 +17,7 @@ const SECRET_TOKEN_LIFETIME =
   24 * // hours
   7 // days
 
-export default function ({ db, ensurePfp }) {
+export default function ({ db, pickDefaultPfp }) {
   const router = express.Router()
 
   // Every page here is the admin's, checked once for all of them
@@ -88,12 +88,12 @@ export default function ({ db, ensurePfp }) {
       _id: username,
       admin: false,
       wishlist: [],
+      pfp: await pickDefaultPfp(),
 
       signupToken: nanoid(SECRET_TOKEN_LENGTH),
       expiry: new Date().getTime() + SECRET_TOKEN_LIFETIME,
     })
 
-    await ensurePfp(username)
     res.redirect(`/admin-settings/edit/${username}`)
   })
 

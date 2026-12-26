@@ -93,6 +93,7 @@ An admin manages someone's list by acting as them (`src/impersonation.js`, `src/
 
 - The login itself keeps who the admin is: passport's `user` in the session is `{ id, by }` rather than the username, set only from a symbol on the user given to `req.login`, which no stored user document can carry.
 - Every page shows a bar, "You're acting as Grandma", with a button back to the admin's own account, which lands on Grandma's list. An admin starts it from a user's admin page or from an "Act as Grandma" button on Grandma's list.
+- Linking an account to the identity provider (OIDC) while acting as its owner leaves the login as it is (`src/routes/oidc/index.js`).
 - Any other login on that browser replaces it whole, and logging out removes it, so nobody who later logs in there can use the way back. It holds only while the admin's own account is still an admin, so a demoted admin is logged out on their next page.
 - While acting as someone, the admin's own list and home card show what its owner would see: no reservations and no add form, since what they added there would be a gift from the person they act as. Every other route under that list refuses meanwhile, so a tab left open from before can't add or reserve, and a hand-made request can't learn from the answers what others suggested or reserved there. Acting as someone doesn't spoil the admin's own surprises.
 

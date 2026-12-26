@@ -1,6 +1,9 @@
 import passport from 'passport'
 import express from 'express'
 
+import verifyAuth from '../../middlewares/verifyAuth.js'
+import { changeUser } from '../../utils/changeUsers.js'
+
 export default function ({ db }) {
   const router = express.Router()
 
@@ -24,14 +27,18 @@ export default function ({ db }) {
 
   router.get(
     '/link',
-    passport.authenticate('oidc-link', {
+    verifyAuth(),
+    passport.authorize('oidc-link', {
       scope: ['profile'],
     }),
   )
 
   router.get(
     '/link/redirect',
-    passport.authenticate('oidc-link', {
+    verifyAuth(),
+    // authorize rather than authenticate, which would log in again as the account just linked: an admin acting as its
+    // owner would stop acting and be them for good, and the message saying it's linked went with the old session
+    passport.authorize('oidc-link', {
       failureRedirect: '/profile',
       failureFlash: true,
     }),
@@ -40,12 +47,13 @@ export default function ({ db }) {
     },
   )
 
-  router.get('/unlink', async (req, res) => {
+  // A POST, since a gift's picture may have any address, and opening its list would send a GET to it
+  router.post('/unlink', verifyAuth(), async (req, res) => {
     try {
       // req.user, since the session's passport.user may be { id, by } (impersonation.js)
-      const doc = await db.get(req.user._id)
-      delete doc.oauthConnections.oidc
-      await db.put(doc)
+      await changeUser(db, req.user._id, (user) => {
+        delete user.oauthConnections.oidc
+      })
       req.flash('success', _CC.lang('LOGIN_SSO_UNLINK_SUCCESS'))
     } catch (_err) {
       req.flash('error', _CC.lang('LOGIN_SSO_UNLINK_FAILURE'))

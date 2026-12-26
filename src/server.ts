@@ -14,6 +14,7 @@ import PouchDB from './PouchDB.js'
 import logger from './logger.js'
 import { doDbMigrations } from './dbMigration.js'
 import ensurePfp from './utils/ensurePfp.js'
+import { changeUser } from './utils/changeUsers.js'
 import { checkPassword } from './utils/passwords.js'
 import { sessionMaxAgeMs } from './structures/Settings.js'
 import { SessionStore } from './sessionStore.js'
@@ -202,12 +203,12 @@ if (config.oidcEnabled) {
           return done(null)
         } else {
           try {
-            const doc = await db.get(req.user._id)
-            doc.oauthConnections ??= {}
-            doc.oauthConnections.oidc = oidcId
-            await db.put(doc)
+            await changeUser(db, req.user._id, (user) => {
+              user.oauthConnections ??= {}
+              user.oauthConnections.oidc = oidcId
+            })
             req.flash('success', _CC.lang('LOGIN_SSO_LINK_SUCCESS'))
-            return done(null, doc)
+            return done(null, req.user)
           } catch (err) {
             req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE'))
             return done(err)

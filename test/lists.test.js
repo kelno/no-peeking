@@ -100,3 +100,30 @@ test('a long description in French is kept whole', async () => {
   assert.deepEqual(answer.errors, [])
   assert.ok(answer.text.includes(note))
 })
+
+test('an edit cannot leave a gift with neither a name nor a link', async () => {
+  const { Alice } = family
+  await Alice.post('wishlist/Alice', { itemUrlOrName: 'A lamp' })
+  const lamp = (await Alice.gifts('Alice')).at(-1)
+  const edit = (fields) =>
+    Alice.post(`wishlist/Alice/note/${lamp.id}`, {
+      name: '',
+      url: '',
+      note: '',
+      price: '',
+      image: '',
+      ...fields,
+    })
+
+  assert.deepEqual((await edit({ price: '5' })).errors, [
+    'Item URL or Name is required',
+  ])
+  assert.equal((await Alice.gifts('Alice')).at(-1).name, 'A lamp')
+
+  // A link that isn't a web address isn't made a link, but still names the gift
+  await edit({ url: 'the shop on the corner' })
+  assert.equal(
+    (await Alice.gifts('Alice')).at(-1).name,
+    'the shop on the corner',
+  )
+})

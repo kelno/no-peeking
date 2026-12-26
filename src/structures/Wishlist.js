@@ -294,17 +294,16 @@ export class Wishlist {
     await this.#change(() => {
       const item = this.get(id)
       const before = whatItIs(item)
-      Object.assign(item, {
-        ...sent,
-        // A name saved before the limit stays as it is, so the item's other fields can still be edited
-        name: isUntouched(sent.name, item.name)
-          ? item.name
-          : checkItemName(toSingleLine(sent.name ?? '')),
-        // The link is the card's heading when there's no name
-        url: isUntouched(sent.url, item.url)
-          ? item.url
-          : toSingleLine(sent.url ?? ''),
-      })
+      // A name saved before the limit stays as it is, so the item's other fields can still be edited
+      const name = isUntouched(sent.name, item.name)
+        ? item.name
+        : checkItemName(toSingleLine(sent.name ?? ''))
+      // The link is the card's heading when there's no name
+      const url = isUntouched(sent.url, item.url)
+        ? item.url
+        : toSingleLine(sent.url ?? '')
+      if (!name && !url) throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
+      Object.assign(item, { ...sent, name, url })
       this.#keepVersionForReserver(item, before, editor)
     })
   }

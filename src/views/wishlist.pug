@@ -91,7 +91,7 @@ block content
                   i.fas.fa-external-link-alt(aria-hidden='true')
                 span.is-sr-only= ` (${lang('NEW_TAB')})`
             else
-              = item.name
+              = itemLabel
           if item.note
             if _CC.settings.get('markdownNotes')
               .wish-note.ugc!= compiledNotes[item.id]

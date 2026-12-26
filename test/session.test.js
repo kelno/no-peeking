@@ -25,6 +25,25 @@ test('someone whose login ended is told that what they sent was not saved', asyn
   assert.deepEqual((await visitor.get('wishlist/Bob')).errors, [])
 })
 
+test('someone who never logged in is only led to the login', async () => {
+  const open = await startFamily([], { env: { LISTS_PUBLIC: 'true' } })
+  try {
+    const { app, Alice } = open
+    await Alice.post('wishlist/Alice', { itemUrlOrName: 'A kite' })
+    const visitor = app.browser()
+    const page = await visitor.get('wishlist/Alice')
+    const viewer = page.text.match(/data-viewer="([^"]*)"/)[1]
+    const answer = await visitor.post(
+      `wishlist/Alice/pledge/${page.gifts[0].id}`,
+      { viewer },
+    )
+    assert.equal(answer.path, '/gifts/login')
+    assert.deepEqual(answer.errors, [])
+  } finally {
+    await open.app.stop()
+  }
+})
+
 test('dragging a gift after the login ended says so', async () => {
   const response = await family.app
     .browser()

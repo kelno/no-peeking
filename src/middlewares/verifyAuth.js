@@ -45,8 +45,12 @@ export default function (options) {
       return refuseOtherViewer(req, res, next)
     }
     // A form sent once the login ended (a page left open, a logout in another tab) would otherwise just show the login,
-    // as if the gift or reservation had gone through
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
+    // as if the gift or reservation had gone through. Not for someone who opened the page without a login, on a site
+    // whose lists are public.
+    if (
+      !['GET', 'HEAD'].includes(req.method) &&
+      req.body.viewer !== '_CCUNKNOWN'
+    ) {
       req.flash('error', _CC.lang('LOGIN_ENDED_NOT_SAVED'))
     }
     res.redirect(options.failureRedirect || _CC.config.defaultFailureRedirect)

@@ -181,6 +181,8 @@ export default function ({ db, pickDefaultPfp }) {
         console.log('Rename undone:', error)
         throw error
       }
+      // Once more, for what they did under the old name during the rename
+      await changeEveryUser(db, renameReferences(oldName, newName))
 
       req.flash('success', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER'))
       return res.redirect(`/wishlist/${newName}`)
@@ -266,29 +268,12 @@ export default function ({ db, pickDefaultPfp }) {
         )
         return res.redirect('/admin-settings')
       }
-      const { rows } = await db.allDocs()
       walking = true
-      for (const row of rows) {
-        if (row.id === userToRemove._id) continue
-        const wishlist = await Wishlist.new(row.id)
-        for (const item of wishlist.items) {
-          if (item.addedBy === userToRemove._id) {
-            const { telling } = await wishlist.remove(item.id, userToRemove._id)
-            await telling
-          } else if (item.pledgedBy === userToRemove._id) {
-            await wishlist.unpledge(item.id, userToRemove._id)
-          }
-        }
-        // Notes about gifts removed from the removed account's list could never be shown or dismissed
-        await changeUser(db, row.id, (user) => {
-          const notes = user.removedReservations ?? []
-          const kept = notes.filter((note) => note.list !== userToRemove._id)
-          if (kept.length === notes.length) return false
-          user.removedReservations = kept
-        })
-      }
+      await removeTraces(userToRemove._id)
       // The account goes last, so that a walk stopped by an error can be run again
       await db.remove(await db.get(userToRemove._id))
+      // Once more, for what they did during the walk
+      await removeTraces(userToRemove._id)
 
       req.flash(
         'success',
@@ -326,6 +311,30 @@ export default function ({ db, pickDefaultPfp }) {
     req.flash('success', _CC.lang('ADMIN_SETTINGS_CLEARDB_SUCCESS'))
     res.redirect('/admin-settings')
   })
+
+  // Takes an account's gifts and reservations off everyone else's lists
+  async function removeTraces(username) {
+    const { rows } = await db.allDocs()
+    for (const row of rows) {
+      if (row.id === username) continue
+      const wishlist = await Wishlist.new(row.id)
+      for (const item of wishlist.items) {
+        if (item.addedBy === username) {
+          const { telling } = await wishlist.remove(item.id, username)
+          await telling
+        } else if (item.pledgedBy === username) {
+          await wishlist.unpledge(item.id, username)
+        }
+      }
+      // Notes about gifts removed from the removed account's list could never be shown or dismissed
+      await changeUser(db, row.id, (user) => {
+        const notes = user.removedReservations ?? []
+        const kept = notes.filter((note) => note.list !== username)
+        if (kept.length === notes.length) return false
+        user.removedReservations = kept
+      })
+    }
+  }
 
   // The old account's latest content goes under the new name, then the old document is removed by the revision
   // just copied, so a wish or reservation saved to it during the rename is copied again rather than lost

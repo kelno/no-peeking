@@ -103,3 +103,33 @@ test('a setup sent twice at once makes the one account and no error', async () =
     await app.stop()
   }
 })
+
+test('nothing added or reserved while an account is renamed or removed keeps a name nobody has', async () => {
+  const { app, Alice, Erin } = family
+  for (let i = 0; i < 60; i++) {
+    await Erin.post('wishlist/Erin', { itemUrlOrName: `Gift ${i}` })
+  }
+  for (const [name, address, fields] of [
+    ['Gina', 'admin-settings/edit/rename/Gina', { newUsername: 'Regina' }],
+    ['Hugo', 'admin-settings/edit/remove/Hugo', {}],
+  ]) {
+    const person = await app.addPerson(Alice, name)
+    const free = (await person.gifts('Erin')).filter((g) => !g.reservedBy)
+    let ended = false
+    // Until the person's login ends with the account
+    const repeat = async (send) => {
+      while (!ended) ended = (await send()).path === '/gifts/login'
+    }
+
+    const [changed] = await Promise.all([
+      Alice.post(address, fields),
+      repeat(() => person.post(`wishlist/Erin/pledge/${free.shift()?.id}`)),
+      repeat(() => person.post('wishlist/Erin', { itemUrlOrName: 'A lamp' })),
+    ])
+
+    assert.deepEqual(changed.errors, [])
+    const { text } = await Alice.get('wishlist/Erin')
+    assert.ok(!text.includes(`Reserved by ${name}<`), `Reserved by ${name}`)
+    assert.ok(!text.includes(`Suggested by ${name}<`), `Suggested by ${name}`)
+  }
+})

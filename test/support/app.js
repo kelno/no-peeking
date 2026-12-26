@@ -47,6 +47,15 @@ export async function startApp({ env = {} } = {}) {
     log: () => log,
     isRunning: () => child.exitCode === null && child.signalCode === null,
     browser: () => new Browser(url),
+    // Someone new, through the invite link the admin makes, logged in on a browser of their own
+    async addPerson(admin, name) {
+      await admin.post('admin-settings/add', { newUserUsername: name })
+      const page = await admin.get(`admin-settings/edit/${name}`)
+      const link = page.text.match(/confirm-account\/([\w-]+)/)[1]
+      const browser = new Browser(url)
+      await browser.post(`confirm-account/${link}`, { password: PASSWORD })
+      return browser
+    },
     async stop() {
       child.kill()
       await exited
@@ -76,13 +85,7 @@ export async function startFamily(names = ['Bob', 'Carol'], options = {}) {
     })
     await admin.logIn('Alice')
     const people = { Alice: admin }
-    for (const name of names) {
-      await admin.post('admin-settings/add', { newUserUsername: name })
-      const page = await admin.get(`admin-settings/edit/${name}`)
-      const link = page.text.match(/confirm-account\/([\w-]+)/)[1]
-      people[name] = app.browser()
-      await people[name].post(`confirm-account/${link}`, { password: PASSWORD })
-    }
+    for (const name of names) people[name] = await app.addPerson(admin, name)
     return { app, ...people }
   } catch (error) {
     await app.stop()

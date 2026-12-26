@@ -131,17 +131,26 @@ export class Wishlist {
 
     if (url) item.url = url.href
 
-    // The lookup takes seconds, and a gift left under the name of an account removed or renamed meanwhile is one nobody
-    // could cancel or change
-    if (addedBy !== '_CCUNKNOWN' && !(await isAccount(addedBy))) {
-      throw new Error(_CC.lang('LOGIN_ENDED_NOT_SAVED'))
-    }
     await this.#change(() => {
       item.id = this.#newId()
       this.items.push(item)
     })
+    await this.#keepOnlyFromAccount(addedBy, () => {
+      this.items = this.doc.wishlist = this.items.filter(
+        ({ id }) => id !== item.id,
+      )
+    })
 
     return { nonFatalErrors }
+  }
+
+  // `username` has just left their name on this list. An account removed or renamed meanwhile (a lookup takes seconds)
+  // would leave a gift or reservation nobody could cancel, so it's undone. Looked at once it's saved, since the admin's
+  // routes change the lists once more after the account is gone: whichever comes last sees the other.
+  async #keepOnlyFromAccount(username, undo) {
+    if (username === '_CCUNKNOWN' || (await isAccount(username))) return
+    await this.#change(undo)
+    throw new Error(_CC.lang('LOGIN_ENDED_NOT_SAVED'))
   }
 
   // The time it's added, or the next one free when several gifts are added at once
@@ -210,6 +219,11 @@ export class Wishlist {
       }
       item.pledgedBy = user
       delete item.beforeChange
+    })
+    await this.#keepOnlyFromAccount(user, () => {
+      const item = this.items.find((item) => item.id === id)
+      if (!item) return false
+      item.pledgedBy = undefined
     })
   }
 

@@ -151,6 +151,7 @@ if (config.oidcEnabled) {
               // Add any other required fields here
             }
             try {
+              await _CC.sessionStore.endLogins(username)
               await db.put(newUser)
               await ensurePfp(db, config, username)
               const createdUser = await db.get(username)
@@ -274,6 +275,7 @@ _CC.settings.onChange(() => {
 const sessionStore = new SessionStore(
   new PouchDB('sessions', { auto_compaction: true }),
 )
+_CC.sessionStore = sessionStore
 // Logins made before the store kept the cookie's options (before 2026-12-11) got a session cookie without a path,
 // which the browser files under the site's path ("/noel" for "/noel/"). Being more specific than the real one at "/",
 // it is sent first and read instead, so once its session has ended, by a logout or its expiry, every new login is

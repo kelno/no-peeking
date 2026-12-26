@@ -100,6 +100,7 @@ export default function ({ db, ensurePfp }) {
       return res.redirect('/admin-settings')
     }
 
+    await _CC.sessionStore.endLogins(username)
     await db.put({
       _id: username,
       admin: false,
@@ -168,6 +169,7 @@ export default function ({ db, ensurePfp }) {
     }
 
     try {
+      await _CC.sessionStore.endLogins(newName)
       const { _rev, ...copy } = req.managedAccount
       await db.put({ ...copy, _id: newName })
       try {

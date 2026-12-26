@@ -59,6 +59,18 @@ export class SessionStore extends session.Store {
     this.#remove(sid).then(() => callback(), callback)
   }
 
+  // Ends every login of an account name on every browser, its admin's "act as" logins included. A login holds only the
+  // name, so one left from an account since renamed or removed would open the next account given that name.
+  async endLogins(username) {
+    const { rows } = await this.#db.allDocs({ include_docs: true })
+    for (const { id, doc } of rows) {
+      const user = doc.passport?.user
+      if (![user, user?.id, user?.by].includes(username)) continue
+      this.#destroyed.add(id)
+      await this.#remove(id)
+    }
+  }
+
   async #read(sid) {
     try {
       return await this.#db.get(sid)

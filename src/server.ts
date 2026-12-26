@@ -200,24 +200,27 @@ if (config.oidcEnabled) {
       async (req, _issuer, profile, done) => {
         const oidcId = `${profile.id}`.trim() // Some providers send a number
 
-        const docs = await db.find({
-          selector: { 'oauthConnections.oidc': { $eq: oidcId } },
-        })
-        if (docs.docs.length === 1) {
-          req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS'))
-          return done(null)
-        } else {
-          try {
-            await changeUser(db, req.user._id, (user) => {
-              user.oauthConnections ??= {}
-              user.oauthConnections.oidc = oidcId
-            })
-            req.flash('success', _CC.lang('LOGIN_SSO_LINK_SUCCESS'))
-            return done(null, req.user)
-          } catch (err) {
-            req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE'))
-            return done(err)
+        // Whatever fails goes to `done`, since passport waits for nothing else and the app would stop
+        try {
+          const docs = await db.find({
+            selector: { 'oauthConnections.oidc': { $eq: oidcId } },
+          })
+          if (docs.docs.length === 1) {
+            req.flash(
+              'error',
+              _CC.lang('LOGIN_SSO_LINK_FAILURE_ACCOUNT_EXISTS'),
+            )
+            return done(null)
           }
+          await changeUser(db, req.user._id, (user) => {
+            user.oauthConnections ??= {}
+            user.oauthConnections.oidc = oidcId
+          })
+          req.flash('success', _CC.lang('LOGIN_SSO_LINK_SUCCESS'))
+          return done(null, req.user)
+        } catch (err) {
+          req.flash('error', _CC.lang('LOGIN_SSO_LINK_FAILURE'))
+          return done(err)
         }
       },
     ),

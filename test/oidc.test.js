@@ -7,7 +7,12 @@ import { startIdentityProvider } from './support/identityProvider.js'
 let family, provider
 before(async () => {
   provider = await startIdentityProvider()
-  family = await startFamily(['Bob', 'Carol'], { env: provider.env })
+  family = await startFamily(['Bob', 'Carol'], {
+    env: {
+      ...provider.env,
+      NODE_OPTIONS: '--import=./test/support/failingDatabase.js',
+    },
+  })
 })
 after(async () => {
   await family?.app.stop()
@@ -72,4 +77,13 @@ test('a provider whose user ids are numbers works too', async () => {
   const elsewhere = app.browser()
   await provider.visit(elsewhere, 'auth/oidc', 42)
   assert.equal((await elsewhere.get('profile')).path, '/gifts/profile')
+})
+
+test('a database failing while an account is linked does not stop the app', async () => {
+  const { app, Bob } = family
+  await provider.visit(Bob, 'auth/oidc/link', 'unlucky')
+  assert.ok(app.isRunning())
+  assert.deepEqual((await Bob.get('profile')).errors, [
+    'Unable to link account',
+  ])
 })

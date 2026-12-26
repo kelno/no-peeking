@@ -91,3 +91,14 @@ test('a page left open after a logout does nothing as a guest, where guests may 
     await guests.app.stop()
   }
 })
+
+test('a login with an endless name keeps nobody waiting', async () => {
+  const { app, Bob } = family
+  const username = `e${'́'.repeat(100_000)}${'̖'.repeat(100_000)}`
+  const trying = app.browser().logIn(username)
+  const started = Date.now()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await Bob.get('wishlist')
+  assert.ok(Date.now() - started < 3000, `waited ${Date.now() - started} ms`)
+  assert.deepEqual((await trying).errors, ['Incorrect username'])
+})

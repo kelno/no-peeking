@@ -59,13 +59,18 @@ const db = _CC.usersDb
 // A name typed with other capitals ("mamie" for "Mamie") finds its account, since phones capitalise by
 // themselves (D-08). New accounts can't differ from another only by case (structures/DisplayNames.js); if older
 // ones do, their exact name is needed.
+// Longer than any username, since nameKey takes time in the square of some texts' length, the app answers nobody
+// meanwhile, and anyone on the internet can try a name
+const TYPED_NAME_MAX_LENGTH = 200
 async function findAccount(username: string) {
   try {
     return await db.get(username)
   } catch (err: any) {
     if (err.message !== 'missing') throw err
+    if (username.length > TYPED_NAME_MAX_LENGTH) throw err
+    const wanted = nameKey(username)
     const { rows } = await db.allDocs()
-    const matches = rows.filter((row) => nameKey(row.id) === nameKey(username))
+    const matches = rows.filter((row) => nameKey(row.id) === wanted)
     if (matches.length !== 1) throw err
     return await db.get(matches[0].id)
   }

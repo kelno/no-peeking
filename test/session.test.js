@@ -64,3 +64,30 @@ test('a page left open from before another account logged in does nothing in the
   await Alice.post('impersonate/stop', { viewer: 'Carol' })
   assert.equal((await Alice.gifts('Bob'))[0].reservedBy, 'Carol')
 })
+
+test('a page left open after a logout does nothing as a guest, where guests may reserve', async () => {
+  const guests = await startFamily(['Bob', 'Carol'], {
+    env: { GUEST_PASSWORD: 'guest' },
+  })
+  try {
+    const { Bob, Carol } = guests
+    await Bob.post('wishlist/Bob', { itemUrlOrName: 'A kite' })
+    const [{ id }] = await Carol.gifts('Bob')
+    await Carol.post('logout')
+    await Carol.get('wishlist?pw=guest')
+
+    const stale = await Carol.post(`wishlist/Bob/pledge/${id}`, {
+      viewer: 'Carol',
+    })
+    assert.deepEqual(stale.errors, [LOGGED_OUT])
+    assert.equal((await Carol.gifts('Bob'))[0].reservedBy, null)
+
+    // Someone who opened the page as a guest reserves as one
+    const page = await Carol.get('wishlist/Bob')
+    const viewer = page.text.match(/data-viewer="([^"]*)"/)[1]
+    await Carol.post(`wishlist/Bob/pledge/${id}`, { viewer })
+    assert.equal((await Carol.gifts('Bob'))[0].reservedBy, 'you')
+  } finally {
+    await guests.app.stop()
+  }
+})

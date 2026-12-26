@@ -8,6 +8,8 @@ const COOKIE_NAME = 'christmas_community.guestpassword'
 export function otherViewerError(req) {
   const viewer = req.body.viewer
   if (viewer === undefined || viewer === req.user._id) return null
+  // Someone whose login ended, on a browser that may also visit as a guest
+  if (req.user._id === '_CCUNKNOWN') return _CC.lang('LOGIN_ENDED_NOT_SAVED')
   return _CC.lang('LOGIN_CHANGED_NOT_SAVED', _CC.displayNames.get(req.user._id))
 }
 
@@ -40,7 +42,7 @@ export default function (options) {
       res.cookie(COOKIE_NAME, _CC.config.guestPassword, {
         maxAge: ROUGHLY_ONE_YEAR_IN_MILLISECONDS,
       })
-      return next()
+      return refuseOtherViewer(req, res, next)
     }
     // A form sent once the login ended (a page left open, a logout in another tab) would otherwise just show the login,
     // as if the gift or reservation had gone through

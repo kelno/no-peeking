@@ -43,3 +43,11 @@ test('a gift someone else added does not exist for the owner of the list', async
     assert.deepEqual(hidden.errors, missing.errors, route)
   }
 })
+
+test('no page is kept by the browser, which would show it to the next person logged in there', async () => {
+  const { Alice } = family
+  for (const address of ['wishlist', 'wishlist/Bob', 'profile', 'login']) {
+    const response = await Alice.send(address)
+    assert.equal(response.headers.get('cache-control'), 'no-store', address)
+  }
+})

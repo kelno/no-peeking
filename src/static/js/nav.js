@@ -40,3 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 })
+
+// A page the browser kept whole and brings back with its back button may be one another person logged in here saw, so it
+// is hidden and read again. Pages ask not to be kept (Cache-Control in routes/index.js), which not every browser follows.
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return
+  document.documentElement.hidden = true
+  location.reload()
+})

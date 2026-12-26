@@ -36,6 +36,13 @@ export default ({ db, config }) => {
 
   router.use('/', express.static(path.resolve('./src/static')))
 
+  // Pages show what their visitor may see and nobody else, so the browser must not keep them: on a shared one, the back
+  // button showed a list's owner their own list as the person logged in before had seen it, reservations included (D-03)
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    next()
+  })
+
   router.get(
     '/',
     async (_req, res, next) => {

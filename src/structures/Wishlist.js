@@ -102,14 +102,19 @@ export class Wishlist {
     const nonFatalErrors = []
 
     // Words typed before the link name the gift, rather than being dropped for the shop page's title
-    const words = itemUrlOrName.split(' ')
-    const url = parseURL(words.at(-1))
-    if (url) words.pop()
-    const typedName = words.join(' ').trim()
+    const lastWord = itemUrlOrName.match(/\S+$/)[0]
+    const url = parseURL(lastWord)
+    const typedName = url
+      ? itemUrlOrName.slice(0, -lastWord.length).trim()
+      : itemUrlOrName
 
     let productData
     try {
       if (url) productData = await lookUpProduct(url, _CC.config.proxyServer)
+      // With a name typed, there is less to miss
+      if (url && !productData && !typedName) {
+        nonFatalErrors.push(_CC.lang('WISHLIST_LOOKUP_FAILED'))
+      }
     } catch (err) {
       // The lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
       console.log('Product lookup failed:', JSON.stringify(url?.href), `${err}`)

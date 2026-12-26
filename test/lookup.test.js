@@ -55,3 +55,31 @@ for (const [what, body] of [
     if (added.errors.length) assert.deepEqual(added.errors, [NOT_READ])
   })
 }
+
+test('filling a gift from a page that says nothing of it says so', async () => {
+  const { Bob } = family
+  const link = shop.serve('<h1>Prove you are human</h1>')
+
+  const added = await Bob.post('wishlist/Bob', { itemUrlOrName: link })
+  assert.deepEqual(added.errors, [NOT_READ])
+  assert.deepEqual(added.successes, ['Added item to wishlist.'])
+
+  const { id } = added.gifts.at(-1)
+  const filled = await Bob.post(`wishlist/Bob/refresh/${id}`)
+  assert.deepEqual(filled.successes, [])
+  assert.deepEqual(filled.errors, [
+    "The gift's page had nothing to fill in, so nothing was updated.",
+  ])
+})
+
+test('a link after a non-breaking space, as French text has before a colon, is still the link', async () => {
+  const { Bob } = family
+  const link = shop.page('Not this name')
+
+  const added = await Bob.post('wishlist/Bob', {
+    itemUrlOrName: `Casque\u00a0:\u00a0${link}`,
+  })
+
+  assert.match(added.gifts.at(-1).name, /^Casque\u00a0:/)
+  assert.ok(added.gifts.at(-1).html.includes(`href="${link}"`))
+})

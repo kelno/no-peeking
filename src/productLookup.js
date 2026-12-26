@@ -4,7 +4,8 @@ import { Worker } from 'node:worker_threads'
 const TIMEOUT_MS = 15_000
 const MEMORY_MB = 128
 
-// What a gift's page says of it, `{ name, price, image }`, any of them missing. The link may lead to anything, such as a
+// What a gift's page says of it, `{ name, price, image }`, any of them missing, or null when it says nothing, as a
+// shop's "prove you are human" page. The link may lead to anything, such as a
 // film or a manual, which get-product-name reads whole and parses as a page. So it runs in a thread of its own
 // (productLookupWorker.js), whose memory running out or whose time running over ends the lookup and not the app, and
 // which leaves the app answering everyone else meanwhile.
@@ -23,7 +24,7 @@ export function lookUpProduct(url, proxy) {
     }, TIMEOUT_MS)
     worker.once('message', ({ product, error }) => {
       if (error) reject(new Error(error))
-      else resolve(product)
+      else resolve(Object.values(product).some(Boolean) ? product : null)
       // It may still be downloading, after get-product-name's own timeout
       void worker.terminate()
     })

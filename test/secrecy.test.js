@@ -118,6 +118,14 @@ test('a warning left by an earlier version of the app still shows, and goes when
     const lamp = account.wishlist.at(-1)
     lamp.note = 'Blue'
     lamp.beforeChange = { name: 'A lamp', url: undefined, note: 'Red' }
+    // Not text, which only a much older version could have stored, and which mustn't stop the app from starting
+    account.wishlist.unshift({
+      id: 'odd',
+      name: 'A bell',
+      addedBy: 'Bob',
+      note: ['Loud'],
+      beforeChange: { name: 12, note: ['Quiet'] },
+    })
   })
   const card = async () => (await Alice.gifts('Bob')).at(-1).html
 

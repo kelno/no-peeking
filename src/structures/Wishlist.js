@@ -412,9 +412,12 @@ export function keptVersion(item) {
 }
 
 export function fingerprint(text) {
-  return createHash('sha256')
-    .update(text || '')
-    .digest('hex')
+  return (
+    createHash('sha256')
+      // As text whatever was stored, since the migration at start reads every account
+      .update(`${text || ''}`)
+      .digest('hex')
+  )
 }
 
 // Takes a reservation off a gift

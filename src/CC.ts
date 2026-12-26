@@ -31,9 +31,6 @@ CC.settings = new Settings(
 )
 await CC.settings.load()
 
-const { WishlistManager } = await import('./structures/WishlistManager.js')
-CC.wishlistManager = new WishlistManager(CC.usersDb)
-
 CC.updateNotice = (await import('./UpdateNotice.js')).default
 
 CC.getUrlForPfp = (pfp) => {

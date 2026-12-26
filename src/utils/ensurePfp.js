@@ -1,6 +1,8 @@
 import fs from 'fs/promises'
 import { randomInt } from 'crypto'
 
+import { changeUser } from './changeUsers.js'
+
 /**
  * Ensures a user has a profile picture. If not, assigns a random default.
  * @param {object} db - The user database (PouchDB instance)
@@ -21,6 +23,8 @@ export default async function ensurePfp(db, config, username) {
   const pool = filteredPool.length ? filteredPool : unfilteredPool
   if (!pool.length) return
 
-  user.pfp = { default: pool[randomInt(pool.length)] }
-  await db.put(user)
+  const pfp = { default: pool[randomInt(pool.length)] }
+  await changeUser(db, username, (user) => {
+    user.pfp ||= pfp
+  })
 }

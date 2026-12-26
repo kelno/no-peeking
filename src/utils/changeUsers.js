@@ -1,10 +1,28 @@
+// A user document holds a person's account and their list, so several people save it: its owner, whoever reserves or
+// suggests a gift, the admin. PouchDB refuses a save made on an older revision, so every change goes through here: it's
+// made on the document as it is now, and made again on the fresh one when someone saved it meanwhile. `change` must
+// therefore look at the document it's given, and give the same result when applied twice.
+export const TRIES = 10
+
+// Applies `change` to one user document and saves it. A `change` that returns false leaves the document as it was.
+// Answers whether it was saved.
+export async function changeUser(db, username, change) {
+  for (let tries = 1; ; tries++) {
+    const doc = await db.get(username)
+    if (change(doc) === false) return false
+    try {
+      await db.put(doc)
+      return true
+    } catch (error) {
+      if (error.status !== 409 || tries >= TRIES) throw error
+    }
+  }
+}
+
 // Applies `change` to every user document and saves them together. PouchDB's bulkDocs answers a conflict for
 // each document someone saved meanwhile instead of failing, so a rename or clearing every list would say it
 // worked while missing those documents (a reservation made during a rename would keep the old name, and nobody could
-// cancel it). The documents that conflicted are read again and changed again, so `change` must give the same result
-// when applied twice.
-export const TRIES = 3
-
+// cancel it).
 export async function changeEveryUser(db, change) {
   const { rows } = await db.allDocs({ include_docs: true })
   let docs = rows.map((row) => row.doc)

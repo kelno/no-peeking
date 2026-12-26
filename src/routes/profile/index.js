@@ -9,6 +9,7 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   cleanName,
 } from '../../structures/DisplayNames.js'
+import { changeUser } from '../../utils/changeUsers.js'
 import { errorText } from '../../utils/errorText.js'
 
 export default function ({ db, ensurePfp }) {
@@ -33,12 +34,10 @@ export default function ({ db, ensurePfp }) {
         req.user._id,
       )
       if (nameError) throw new Error(nameError)
-      // Through the list's cached document, so the list's next save doesn't conflict
-      const wishlist = await _CC.wishlistManager.get(req.user._id)
-      await wishlist.fetch()
-      if (name && name !== req.user._id) wishlist.doc.displayName = name
-      else delete wishlist.doc.displayName
-      await wishlist.save()
+      await changeUser(db, req.user._id, (user) => {
+        if (name && name !== user._id) user.displayName = name
+        else delete user.displayName
+      })
       req.flash('success', _CC.lang('PROFILE_DISPLAY_NAME_SUCCESS'))
     } catch (error) {
       req.flash('error', errorText(error))
@@ -59,16 +58,19 @@ export default function ({ db, ensurePfp }) {
   ]
   const INFO_MAX_LENGTH = 100
   router.post('/info', verifyAuth(), async (req, res) => {
-    if (!req.user.info) {
-      req.user.info = {}
-    }
     // As text of a sensible length, since a field sent twice arrives as a list and would be saved as one; and
     // not written to the app's log, which would then hold everyone's sizes
-    for (const [k, v] of Object.entries(req.body)) {
-      if (!INFO_KEYS.includes(k)) continue
-      req.user.info[k] = String(v ?? '').slice(0, INFO_MAX_LENGTH)
-    }
-    await db.put(req.user)
+    const sizes = Object.fromEntries(
+      Object.entries(req.body)
+        .filter(([key]) => INFO_KEYS.includes(key))
+        .map(([key, size]) => [
+          key,
+          String(size ?? '').slice(0, INFO_MAX_LENGTH),
+        ]),
+    )
+    await changeUser(db, req.user._id, (user) => {
+      user.info = { ...user.info, ...sizes }
+    })
     req.flash('success', _CC.lang('PROFILE_UPDATE_INFO_SUCCESS'))
     res.redirect('/profile')
   })
@@ -98,9 +100,9 @@ export default function ({ db, ensurePfp }) {
       return res.redirect('/profile/password')
     }
     const hash = await hashPassword(req.body.newPassword)
-    const doc = await db.get(req.user._id)
-    doc.password = hash
-    await db.put(doc)
+    await changeUser(db, req.user._id, (user) => {
+      user.password = hash
+    })
     req.flash('success', _CC.lang('PROFILE_PASSWORD_SUCCESS'))
     res.redirect('/profile/password')
   })

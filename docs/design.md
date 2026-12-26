@@ -29,7 +29,7 @@ The whole app rests on one rule: a list's owner must not learn which of their gi
 - A gift's name is one line of at most `ITEM_NAME_MAX_LENGTH` characters (`src/utils/itemName.js`, D-04), links not counted. The forms say so before sending (`src/static/js/itemName.js`), so nothing typed is lost, and the server checks again. "Fill from link" and adding by link cut a longer page title. The edit page accepts an older, longer name as long as it isn't changed.
 - Only `http://` and `https://` addresses become links, for the name and the "Voir le site" button (`parseURL` in `src/structures/Wishlist.js`, `src/views/wishlist.pug`). The edit page stores an address as typed, so any member could otherwise save a `javascript:` link; other addresses stay as text in the edit page's field.
 - A failed product lookup says in plain words that the page couldn't be read and what to do (`WISHLIST_LOOKUP_FAILED`, `WISHLIST_REFRESH_FAILED`), and the lookup's own error ("Res not ok. Status: 404") goes to the app's log. Both adding and the edit page's "fill from link" go through `PROXY_SERVER`.
-- "Fill from link" applies its result to the item as it is when the lookup ends, since the lookup takes seconds and someone opening the list meanwhile reloads it. When the page had nothing to fill in, or the link changed during the lookup, it says so and changes nothing (`WISHLIST_REFRESH_NO_DATA`, `WISHLIST_REFRESH_LINK_CHANGED`).
+- "Fill from link" applies its result to the item as it is when the lookup ends, since the lookup takes seconds. When the page had nothing to fill in, or the link changed during the lookup, it says so and changes nothing (`WISHLIST_REFRESH_NO_DATA`, `WISHLIST_REFRESH_LINK_CHANGED`).
 - Routes flash an error's own words through `errorText` (`src/utils/errorText.js`): flashing the error object stores "{}" in the session, and `${error}` starts with "Error: ", which says nothing to the person.
 
 ### Who may change an item
@@ -54,7 +54,7 @@ The whole app rests on one rule: a list's owner must not learn which of their gi
 - The pages say that the person makes up their password. The invite page is titled "Choisissez votre mot de passe" and says that nobody sent them one and that they'll log in with their name and it (D-08). Neither page shows an example password, which read as one to type. Each field has a label in the visitor's language, and password managers are told it's a new password for that name.
 - A code that matches no account redirects to the page, which says the link is invalid, rather than throwing. The invalid-link page says first that the link may have been used already, with a login button for a visitor who isn't logged in.
 - A used link leads to the login. For some people the link they were sent is the only address they keep, so the account keeps the used code, and the link leads to the login page with their name filled in and a line saying the link has served, or home when they're logged in. On a browser where someone else is logged in, it goes home with a line saying whose link it is, who is logged in, and the username to log in with. Links used before the app started keeping used codes show the invalid-link page.
-- A double tap logs in once. A double tap on the password button sends two posts; the second one usually finds the link already used. When it carries the password the first one saved, within two minutes, it logs in too, since the browser shows the answer to the last tap. The time limit keeps a used link from becoming a second place to try passwords. A save that fails because someone saved the person's list meanwhile (the list lives in the account's document) is tried again on the fresh document.
+- A double tap logs in once. A double tap on the password button sends two posts; the second one usually finds the link already used. When it carries the password the first one saved, within two minutes, it logs in too, since the browser shows the answer to the last tap. The time limit keeps a used link from becoming a second place to try passwords.
 - An empty password is refused on the invite, reset and setup pages, since it locked the person out. Only a hand-made post can send one past the form's required field.
 
 ### Logging in
@@ -81,7 +81,7 @@ The whole app rests on one rule: a list's owner must not learn which of their gi
 - A display name has at most 40 characters, and it is refused when it could pass for someone else's, so that a reservation can't be mistaken for another person's. That covers a name that matches another person's username or display name once case, runs of spaces, Unicode's variant forms of the same letters, accents and other marks are ignored, and letters of other scripts drawn like Latin ones are read as Latin (an all-Cyrillic "Рарі", a dotless "Papı"). It also covers a name with invisible, blank or unassigned characters outside an emoji, or with letters from more than one writing system.
 - New and renamed usernames get the same check (`usernameError`, `displayNameError`), on the admin page, on the setup page for the first admin, and for accounts made through OIDC, whose provider's display name is kept only when it passes, and whose blank username is refused with a message.
 - A username can't start with "_", which PouchDB keeps for itself, nor contain `/`, `?`, `#`, `%` or `\`, nor be "." or "..", since those break its list's address. A name is tidied (`cleanName`) before it's checked, so a rename to "Grandpa " says it's the same name.
-- Display names are kept in memory from the users database and its changes feed, so pages show them without waiting, and the profile saves through the list's cached document, so the list's next save doesn't conflict.
+- Display names are kept in memory from the users database and its changes feed, so pages show them without waiting.
 
 ## Admin
 
@@ -105,8 +105,8 @@ An admin manages someone's list by acting as them (`src/impersonation.js`, `src/
 
 - The admin check sits on the admin router (D-05), once for all its routes, and the account a route names is read once. A name that matches no account goes back to the admin page with "There's no account named "X"." (`ADMIN_SETTINGS_USERS_MISSING`). Promoting, demoting and removing name the person by their display name.
 - A user's admin page builds the invite and reset links from `ROOT_URL`, so with `ROOT_URL` set to a full URL the admin sees a link they can copy and send as it is.
-- Removing a user removes all their gifts and reservations. It walks a copy of each list, since removing from the list being walked skips the item after each removed one, and reads each list fresh first, since a cached copy that someone's own save had overtaken (sizes, a password, a new link) stops the walk halfway. The account itself goes last, so a stopped walk can be run again, and its error message says so, and that some gifts and reservations are already gone (`ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED`).
-- A rename and clearing every list change every account through `src/utils/changeEveryUser.js`. PouchDB's `bulkDocs` answers a conflict per document instead of failing, so the accounts that conflicted are read and changed again, and one removed meanwhile is left alone; otherwise a reservation made during a rename would keep the old name, and nobody could cancel it. The renamed account's own document is copied under the new name last, from its latest revision, and removed by that revision, so a wish or reservation saved to it during the rename is copied too. A rename that fails partway is undone, references included, so none names an account nobody has. If the undo fails too, the admin is told that both accounts exist and not to remove either, since the gifts and reservations may name either one (`ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED`).
+- Removing a user removes all their gifts and reservations. It walks a copy of each list, since removing from the list being walked skips the item after each removed one. The account itself goes last, so a stopped walk can be run again, and its error message says so, and that some gifts and reservations are already gone (`ADMIN_SETTINGS_USERS_EDIT_DELETE_UNFINISHED`).
+- A rename and clearing every list change every account through `src/utils/changeUsers.js`. PouchDB's `bulkDocs` answers a conflict per document instead of failing, so the accounts that conflicted are read and changed again, and one removed meanwhile is left alone; otherwise a reservation made during a rename would keep the old name, and nobody could cancel it. The renamed account's own document is copied under the new name last, from its latest revision, and removed by that revision, so a wish or reservation saved to it during the rename is copied too. A rename that fails partway is undone, references included, so none names an account nobody has. If the undo fails too, the admin is told that both accounts exist and not to remove either, since the gifts and reservations may name either one (`ADMIN_SETTINGS_USERS_EDIT_RENAME_UNFINISHED`).
 
 ## Look, accessibility and language
 
@@ -153,14 +153,14 @@ Every page was checked with axe-core (WCAG 2.1 A and AA) and reviewed by keyboar
 - Passwords are hashed by bcrypt, native and on another thread, as `$2a$` with cost 10, so older versions of the app can still check them.
 - The startup's profile-picture loop logs a failure rather than stopping the app (`src/routes/index.js`).
 
-### The list cache
+### Saving an account
 
-Each list's user document is cached in a `Wishlist` (`src/structures/WishlistManager.js`, D-15).
+An account's document holds both the person's settings and their list, so its owner, whoever reserves or suggests a gift and the admin may all save it at the same moment, and the database refuses a save made on an older revision.
 
-- The cache follows the users database's changes and drops a list whose document changed elsewhere (the profile's sizes, a password, an invite or reset link, the admin's pages), so the next request reads it fresh. Otherwise the next reservation or gift on that list would conflict and fail with "Items are being added too quickly", losing what was typed.
-- Requests that miss the cache at once share one read, since two copies of a list make the second one's save fail.
-- A save's new revision goes on the document it saved, not on whatever the list holds by then: opening the list can read it again during a reservation's save, and the old content with the new revision would be written back over the reservation.
-- If a database feed stops, the app's log says so.
+- Every change goes through `changeUser` or `changeEveryUser` (`src/utils/changeUsers.js`, D-15): it's made on the document as it is then, and made again on the fresh one when someone saved it meanwhile. So a gift whose link takes seconds to read is added to the list as it is once the page has answered, and of two people reserving one gift at once, the second is told it's taken.
+- So a check a change relies on (is the gift still free, does it still exist) is made inside the change, in `Wishlist`'s methods (`src/structures/Wishlist.js`), and not only in the route before it.
+- Lists aren't cached: each request reads its own (`Wishlist.new`).
+- An item's id is the time it was added, or the next one free on that list when several are added at once.
 
 ### Running under a path
 

@@ -3,8 +3,9 @@ import express from 'express'
 import { nanoid } from 'nanoid'
 import { actingAs } from '../../impersonation.js'
 import { cleanName } from '../../structures/DisplayNames.js'
+import { Wishlist } from '../../structures/Wishlist.js'
 import { errorText } from '../../utils/errorText.js'
-import { changeEveryUser, TRIES } from '../../utils/changeEveryUser.js'
+import { changeEveryUser, changeUser, TRIES } from '../../utils/changeUsers.js'
 import { logIn } from '../../utils/logins.js'
 
 const SECRET_TOKEN_LENGTH = 32
@@ -119,26 +120,26 @@ export default function ({ db, ensurePfp }) {
   })
 
   router.post('/edit/refresh-signup-token/:username', async (req, res) => {
-    const doc = req.managedAccount
-    doc.signupToken = nanoid(SECRET_TOKEN_LENGTH)
-    doc.expiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
-    await db.put(doc)
+    await changeUser(db, req.params.username, (user) => {
+      user.signupToken = nanoid(SECRET_TOKEN_LENGTH)
+      user.expiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
+    })
     return res.redirect(`/admin-settings/edit/${req.params.username}`)
   })
 
   router.post('/edit/resetpw/:username', async (req, res) => {
-    const doc = req.managedAccount
-    doc.pwToken = nanoid(SECRET_TOKEN_LENGTH)
-    doc.pwExpiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
-    await db.put(doc)
+    await changeUser(db, req.params.username, (user) => {
+      user.pwToken = nanoid(SECRET_TOKEN_LENGTH)
+      user.pwExpiry = new Date().getTime() + SECRET_TOKEN_LIFETIME
+    })
     return res.redirect(`/admin-settings/edit/${req.params.username}`)
   })
 
   router.post('/edit/cancelresetpw/:username', async (req, res) => {
-    const doc = req.managedAccount
-    delete doc.pwToken
-    delete doc.pwExpiry
-    await db.put(doc)
+    await changeUser(db, req.params.username, (user) => {
+      delete user.pwToken
+      delete user.pwExpiry
+    })
     return res.redirect(`/admin-settings/edit/${req.params.username}`)
   })
 
@@ -195,7 +196,6 @@ export default function ({ db, ensurePfp }) {
         console.log('Rename undone:', error)
         throw error
       }
-      await _CC.wishlistManager.clearCache()
 
       req.flash('success', _CC.lang('ADMIN_SETTINGS_USERS_EDIT_RENAMED_USER'))
       return res.redirect(`/wishlist/${newName}`)
@@ -228,8 +228,9 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${req.params.username}`)
     }
 
-    user.admin = true
-    await db.put(user)
+    await changeUser(db, user._id, (user) => {
+      user.admin = true
+    })
 
     req.flash(
       'success',
@@ -253,8 +254,9 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${req.params.username}`)
     }
 
-    user.admin = false
-    await db.put(user)
+    await changeUser(db, user._id, (user) => {
+      user.admin = false
+    })
 
     req.flash(
       'success',
@@ -283,29 +285,22 @@ export default function ({ db, ensurePfp }) {
       walking = true
       for (const row of rows) {
         if (row.id === userToRemove._id) continue
-        const wishlist = await _CC.wishlistManager.get(row.id)
-        // Fresh, since a direct save of that account (sizes, password, a link) since the cached copy made the
-        // save below conflict and stop the walk halfway
-        await wishlist.fetch()
-        // Over a copy, since remove() splices the list, which skipped the item after each removed one
-        for (const item of [...wishlist.items]) {
+        const wishlist = await Wishlist.new(row.id)
+        for (const item of wishlist.items) {
           if (item.addedBy === userToRemove._id) {
             const { telling } = await wishlist.remove(item.id, userToRemove._id)
             await telling
-            // The reserver's note may have saved this same document, when it's theirs
-            await wishlist.fetch()
           } else if (item.pledgedBy === userToRemove._id) {
-            await wishlist.unpledge(item.id)
+            await wishlist.unpledge(item.id, userToRemove._id)
           }
         }
         // Notes about gifts removed from the removed account's list could never be shown or dismissed
-        const notes = wishlist.doc.removedReservations
-        if (notes?.some((note) => note.list === userToRemove._id)) {
-          wishlist.doc.removedReservations = notes.filter(
-            (note) => note.list !== userToRemove._id,
-          )
-          await wishlist.save()
-        }
+        await changeUser(db, row.id, (user) => {
+          const notes = user.removedReservations ?? []
+          const kept = notes.filter((note) => note.list !== userToRemove._id)
+          if (kept.length === notes.length) return false
+          user.removedReservations = kept
+        })
       }
       // The account goes last, so that a walk stopped by an error can be run again
       await db.remove(await db.get(userToRemove._id))
@@ -342,8 +337,6 @@ export default function ({ db, ensurePfp }) {
       // And the season's notes about removed gifts (Wishlist.remove), which would show next season
       delete user.removedReservations
     })
-
-    await _CC.wishlistManager.clearCache()
 
     req.flash('success', _CC.lang('ADMIN_SETTINGS_CLEARDB_SUCCESS'))
     res.redirect('/admin-settings')

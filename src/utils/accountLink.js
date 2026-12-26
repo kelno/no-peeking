@@ -1,6 +1,7 @@
 import express from 'express'
 import { logIn as logInAs } from './logins.js'
 
+import { changeUser } from './changeUsers.js'
 import { checkPassword, hashPassword } from './passwords.js'
 import { errorText } from './errorText.js'
 
@@ -55,8 +56,6 @@ export const RESET_LINK = {
 // code already used; when it carries the same password, it logs in too, since the browser shows the answer to the
 // last tap. Only for a short while, so a used link doesn't become a second place to try passwords.
 const DOUBLE_POST_MS = 2 * 60 * 1000
-
-const SAVE_TRIES = 5
 
 async function samePassword(password, doc, fields) {
   if (!password || typeof doc.password !== 'string' || !doc.password)
@@ -142,7 +141,7 @@ async function setPasswordFromLink(db, req, res, { fields, page, success }) {
   }
 
   const { rows } = await db.allDocs({ include_docs: true })
-  let doc = rows.find((row) => row.doc[fields.token] === code)?.doc
+  const doc = rows.find((row) => row.doc[fields.token] === code)?.doc
   if (!doc) {
     const used = rows.find((row) => row.doc[fields.used] === code)?.doc
     if (used && (await samePassword(password, used, fields)))
@@ -153,27 +152,18 @@ async function setPasswordFromLink(db, req, res, { fields, page, success }) {
   if (!password || !(doc[fields.expiry] > Date.now())) return back()
 
   const hash = await hashPassword(password)
-  for (let tries = 1; ; tries++) {
-    doc.password = hash
-    doc[fields.used] = code
-    doc[fields.usedAt] = Date.now()
-    delete doc[fields.token]
-    delete doc[fields.expiry]
-    try {
-      await db.put(doc)
-      return logIn(doc._id)
-    } catch (error) {
-      // The account document also holds the person's list, so someone saving it meanwhile makes this save fail
-      // too; then save again on the fresh document. If the code is gone, another post used it first.
-      if (error.status !== 409 || tries >= SAVE_TRIES) throw error
-      doc = await db.get(doc._id)
-      if (doc[fields.token] === code) continue
-      if (
-        doc[fields.used] === code &&
-        (await samePassword(password, doc, fields))
-      )
-        return logIn(doc._id)
-      return back()
-    }
-  }
+  const saved = await changeUser(db, doc._id, (user) => {
+    // Another post used the code meanwhile
+    if (user[fields.token] !== code) return false
+    user.password = hash
+    user[fields.used] = code
+    user[fields.usedAt] = Date.now()
+    delete user[fields.token]
+    delete user[fields.expiry]
+  })
+  if (saved) return logIn(doc._id)
+  const now = await db.get(doc._id)
+  if (now[fields.used] === code && (await samePassword(password, now, fields)))
+    return logIn(now._id)
+  return back()
 }

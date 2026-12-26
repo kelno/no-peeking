@@ -6,6 +6,7 @@ import { marked } from 'marked'
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
 import { isActingOnOwnList } from '../../impersonation.js'
+import { Wishlist } from '../../structures/Wishlist.js'
 import { errorText } from '../../utils/errorText.js'
 import { ITEM_NAME_MAX_LENGTH } from '../../utils/itemName.js'
 
@@ -24,8 +25,6 @@ const totals = (wishlist) => {
 
 export default function (db) {
   const router = express.Router()
-
-  const wishlistManager = _CC.wishlistManager
 
   router.get('/', publicRoute(), async (_req, res) => {
     const docs = await db.allDocs({ include_docs: true })
@@ -77,11 +76,10 @@ export default function (db) {
     redirectIfSingleUserMode,
     async (req, res) => {
       try {
-        const wishlist = await wishlistManager.get(req.params.user)
-        await wishlist.fetch()
+        const wishlist = await Wishlist.new(req.params.user)
         // An admin acting as someone sees their own real list as its owner would (routes/impersonate)
         const ownListWhileActing = isActingOnOwnList(req, wishlist.username)
-        const items = await wishlist.itemsVisibleToUser(
+        const items = wishlist.itemsVisibleToUser(
           ownListWhileActing ? wishlist.username : req.user._id,
         )
 
@@ -132,7 +130,7 @@ export default function (db) {
 
   router.post('/:user', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
+      const wishlist = await Wishlist.new(req.params.user)
 
       const { nonFatalErrors } = await wishlist.add({
         itemUrlOrName: req.body.itemUrlOrName,
@@ -171,12 +169,8 @@ export default function (db) {
         throw new Error(_CC.lang('WISHLIST_PLEDGE_OWN_GUARD'))
       }
 
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId, req.user)
-
-      if (item.pledgedBy !== undefined) {
-        throw new Error(_CC.lang('WISHLIST_PLEDGE_DUPLICATE'))
-      }
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.itemId, req.user)
 
       await wishlist.pledge(item.id, req.user._id)
       // Say it's reserved; otherwise only the card's colour tells
@@ -193,15 +187,9 @@ export default function (db) {
 
   router.post('/:user/unpledge/:itemId', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId, req.user)
-
-      const pledgedByUser = item.pledgedBy === req.user._id
-      if (!pledgedByUser) {
-        throw new Error(_CC.lang('WISHLIST_UNPLEDGE_GUARD'))
-      }
-
-      await wishlist.unpledge(item.id)
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.itemId, req.user)
+      await wishlist.unpledge(item.id, req.user._id)
 
       req.flash('success', _CC.lang('WISHLIST_UNPLEDGE_SUCCESS'))
     } catch (error) {
@@ -214,11 +202,9 @@ export default function (db) {
   // The reserver has seen that the gift changed since they reserved it
   router.post('/:user/seen/:itemId', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      await wishlist.markChangeSeen(
-        (await wishlist.get(req.params.itemId, req.user)).id,
-        req.user._id,
-      )
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.itemId, req.user)
+      await wishlist.markChangeSeen(item.id, req.user._id)
     } catch (error) {
       req.flash('error', errorText(error))
     }
@@ -228,7 +214,7 @@ export default function (db) {
   // The reserver has seen that a gift they reserved on this list was removed (Wishlist.remove)
   router.post('/:user/removed-seen/:itemId', verifyAuth(), async (req, res) => {
     try {
-      const own = await wishlistManager.get(req.user._id)
+      const own = await Wishlist.new(req.user._id)
       await own.markRemovalSeen(req.params.user, req.params.itemId)
     } catch (error) {
       req.flash('error', errorText(error))
@@ -238,8 +224,8 @@ export default function (db) {
 
   router.post('/:user/remove/:itemId', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId, req.user)
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.itemId, req.user)
 
       if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
@@ -262,12 +248,12 @@ export default function (db) {
     verifyAuth(),
     async (req, res) => {
       try {
-        const wishlist = await wishlistManager.get(req.params.user)
+        const wishlist = await Wishlist.new(req.params.user)
 
         if (!wishlist.canBeManagedBy(req.user)) {
           throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
         }
-        await wishlist.get(req.params.itemId, req.user)
+        wishlist.get(req.params.itemId, req.user)
 
         // One place up or down, from the cards' buttons
         if (req.params.direction === 'up') {
@@ -290,8 +276,8 @@ export default function (db) {
 
   router.get('/:user/note/:id', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id, req.user)
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.id, req.user)
       // The edit page only for those who may save it, as its routes below
       if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('NOTE_GUARD'))
@@ -309,8 +295,8 @@ export default function (db) {
 
   router.post('/:user/note/:id', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id, req.user)
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.id, req.user)
 
       if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('NOTE_GUARD'))
@@ -328,8 +314,8 @@ export default function (db) {
 
   router.post('/:user/refresh/:id', verifyAuth(), async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id, req.user)
+      const wishlist = await Wishlist.new(req.params.user)
+      const item = wishlist.get(req.params.id, req.user)
 
       if (!wishlist.canChange(item, req.user)) {
         throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))

@@ -65,8 +65,6 @@ block content
     each item in items
       //- What the card's buttons name for screen readers, since each card has the same buttons
       - const itemLabel = item.name || item.url || ''
-      - const sameGroup = items.filter(other => (other.addedBy === req.params.user) === (item.addedBy === req.params.user))
-      - const place = sameGroup.indexOf(item)
       - const reserved = !reservationsHidden && item.pledgedBy
       - const reservedByMe = reserved && item.pledgedBy === req.user._id
       - const mayEdit = canManage || (item.addedBy === req.user._id && (!item.pledgedBy || item.pledgedBy === req.user._id))
@@ -147,18 +145,17 @@ block content
               button.button(type='submit')
                 = lang('WISHLIST_UNPLEDGE')
                 span.is-sr-only= ` – ${itemLabel}`
-          //- Buttons that move a gift, for the keyboard and screen readers, which can't drag
+          //- Buttons that move a gift, for the keyboard and screen readers, which can't drag. Each card
+          //- has both, and main.css hides the first one's up and the last one's down, so that they follow a drag
           if canManage
-            if place > 0
-              form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/up/${item.id}`)
-                button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_UP'), aria-label=`${lang('WISHLIST_MOVE_UP')} – ${itemLabel}`)
-                  span.icon
-                    i.fas.fa-arrow-up(aria-hidden='true')
-            if place < sameGroup.length - 1
-              form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/down/${item.id}`)
-                button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_DOWN'), aria-label=`${lang('WISHLIST_MOVE_DOWN')} – ${itemLabel}`)
-                  span.icon
-                    i.fas.fa-arrow-down(aria-hidden='true')
+            form.wish-move-up(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/up/${item.id}`)
+              button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_UP'), aria-label=`${lang('WISHLIST_MOVE_UP')} – ${itemLabel}`)
+                span.icon
+                  i.fas.fa-arrow-up(aria-hidden='true')
+            form.wish-move-down(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/move/down/${item.id}`)
+              button.button.wish-icon-button(type='submit', title=lang('WISHLIST_MOVE_DOWN'), aria-label=`${lang('WISHLIST_MOVE_DOWN')} – ${itemLabel}`)
+                span.icon
+                  i.fas.fa-arrow-down(aria-hidden='true')
           if mayEdit
             a.button.wish-icon-button(href=`${_CC.config.base}wishlist/${req.params.user}/note/${item.id}`, title=lang('WISHLIST_EDIT_ITEM'), aria-label=`${lang('WISHLIST_EDIT_ITEM')} – ${itemLabel}`)
               span.icon

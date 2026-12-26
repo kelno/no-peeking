@@ -387,6 +387,12 @@ button.navbar-link {
 .wish-actions form {
   display: inline;
 }
+/* The first gift can't go up, nor the last one down. Whoever manages a list sees only their own gifts on it, so these
+   are the first and last of their group */
+.wish-card:first-child .wish-move-up,
+.wish-card:last-child .wish-move-down {
+  display: none;
+}
 .button.wish-icon-button {
   background: transparent;
   border-color: transparent;

@@ -81,3 +81,20 @@ test('a form left without what it needs is not sent, so the rest of it is not lo
   edit.type('noteUrl', 'https://shop.example/two')
   assert.equal(editing.checkValidity(), true)
 })
+
+test("after a drag, the arrows are those of each card's new place", async () => {
+  const { window, document } = await open('wishlist/Alice')
+  const list = document.querySelector('.wish-list')
+  const arrows = () =>
+    [...list.children].map((card) =>
+      ['up', 'down'].filter((way) => {
+        const form = card.querySelector(`form[action*="/move/${way}/"]`)
+        return form && window.getComputedStyle(form).display !== 'none'
+      }),
+    )
+  const expected = [['down'], ['up', 'down'], ['up']]
+  assert.deepEqual(arrows(), expected)
+
+  list.prepend(list.lastElementChild)
+  assert.deepEqual(arrows(), expected)
+})

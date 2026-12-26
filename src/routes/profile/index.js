@@ -3,7 +3,8 @@ import fileUpload from 'express-fileupload'
 import { checkPassword, hashPassword } from '../../utils/passwords.js'
 import express from 'express'
 import path from 'path'
-import fs from 'fs'
+import fs from 'fs/promises'
+import { randomUUID } from 'crypto'
 
 import {
   DISPLAY_NAME_MAX_LENGTH,
@@ -11,6 +12,8 @@ import {
 } from '../../structures/DisplayNames.js'
 import { changeUser } from '../../utils/changeUsers.js'
 import { errorText } from '../../utils/errorText.js'
+
+const PFP_MAX_BYTES = _CC.config.pfpUploadMaxSize * 1024 * 1024
 
 export default function ({ db, ensurePfp }) {
   const router = express.Router()
@@ -111,8 +114,10 @@ export default function ({ db, ensurePfp }) {
     '/upload-pfp',
     // Refused when profile pictures are off (PFP=false), so a hand-made post can't upload one either
     (_req, res, next) => (_CC.config.pfp ? next() : res.redirect('/profile')),
-    fileUpload(),
+    // Before the upload is read, since it's kept in memory and anyone on the internet can send one
     verifyAuth(),
+    // One byte more than allowed is enough to tell a picture that's too big (below), and the rest isn't kept
+    fileUpload({ limits: { files: 1, fileSize: PFP_MAX_BYTES + 1 } }),
     async (req, res) => {
       // Check that a file was uploaded
       if (!req.files?.profilePicture) {
@@ -126,7 +131,6 @@ export default function ({ db, ensurePfp }) {
       const allowedExtensions = /^\.(png|jpe?g)$/
       const allowedTypes = /^image\/(png|jpeg)$/
       const extName = path.extname(profilePicture.name).toLowerCase()
-      const oldPfp = req.user.pfp
 
       // Validate file type
       if (
@@ -139,34 +143,31 @@ export default function ({ db, ensurePfp }) {
         return res.redirect('/profile')
       }
 
-      // Validate file size (e.g., n MB limit)
-      const maxSize = _CC.config.pfpUploadMaxSize * 1024 * 1024 // n MB
-      if (profilePicture.size > maxSize) {
+      if (profilePicture.size > PFP_MAX_BYTES) {
         req.flash('error', _CC.lang('PROFILE_PFP_UPLOAD_FILE_SIZE'))
         return res.redirect('/profile')
       }
 
-      // Generate unique filename and save file
-      const fileName = `${Date.now()}${extName}`
-      const uploadPath = path.join(_CC.uploadDir, fileName)
+      const pictureFile = (name) => path.join(_CC.uploadDir, name)
+      const fileName = `${randomUUID()}${extName}`
+      // The file nothing names any more afterwards: the picture before, or the new one when it couldn't be saved
+      let unused = fileName
       try {
-        await profilePicture.mv(uploadPath)
-        // Update the user object
-        req.user.pfp = { file: fileName }
-        await db.put(req.user)
+        await profilePicture.mv(pictureFile(fileName))
+        await changeUser(db, req.user._id, (user) => {
+          unused = user.pfp?.file
+          user.pfp = { file: fileName }
+        })
         req.flash('success', _CC.lang('PROFILE_PFP_UPLOAD_SUCCESS'))
       } catch (err) {
+        unused = fileName
         console.error(err)
         req.flash('error', _CC.lang('PROFILE_PFP_UPLOAD_ERROR'))
       }
-
-      if (oldPfp?.file) {
-        try {
-          // Delete old profile picture if it exists
-          await fs.promises.unlink(path.join(_CC.uploadDir, oldPfp.file))
-        } catch {
-          // Probably didn't exist
-        }
+      if (unused) {
+        await fs
+          .rm(pictureFile(unused), { force: true })
+          .catch((error) => console.log('Picture not removed:', `${error}`))
       }
 
       res.redirect('/profile')

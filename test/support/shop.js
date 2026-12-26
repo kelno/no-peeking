@@ -3,8 +3,12 @@ import http from 'node:http'
 
 export async function startShop() {
   const pages = new Map()
+  let reading = 0
+  let mostAtOnce = 0
   const server = http.createServer(async (req, res) => {
     const { body, delay } = pages.get(req.url)
+    mostAtOnce = Math.max(mostAtOnce, ++reading)
+    res.on('close', () => reading--)
     await new Promise((resolve) => setTimeout(resolve, delay))
     res.setHeader('content-type', 'text/html')
     res.end(body)
@@ -21,6 +25,8 @@ export async function startShop() {
       serve(`<meta property="og:title" content="${name}">`, delay),
     // The address of anything else
     serve,
+    // How many pages were being read at the same moment, at most
+    mostAtOnce: () => mostAtOnce,
     stop() {
       server.closeAllConnections()
       return new Promise((resolve) => server.close(resolve))

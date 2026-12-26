@@ -83,3 +83,20 @@ test('a link after a non-breaking space, as French text has before a colon, is s
   assert.match(added.gifts.at(-1).name, /^Casque\u00a0:/)
   assert.ok(added.gifts.at(-1).html.includes(`href="${link}"`))
 })
+
+test('gifts added at the same moment have their pages read one at a time', async () => {
+  const { Alice, Bob } = family
+  const added = await Promise.all(
+    [Alice, Bob, Bob].map((person, i) =>
+      person.post('wishlist/Alice', {
+        itemUrlOrName: shop.page(`Lamp ${i}`, { delay: 500 }),
+        suggest: '1',
+      }),
+    ),
+  )
+  assert.deepEqual(
+    added.flatMap((answer) => answer.errors),
+    [],
+  )
+  assert.equal(shop.mostAtOnce(), 1)
+})

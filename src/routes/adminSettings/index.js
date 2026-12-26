@@ -5,7 +5,12 @@ import { actingAs } from '../../impersonation.js'
 import { cleanName } from '../../structures/DisplayNames.js'
 import { Wishlist } from '../../structures/Wishlist.js'
 import { errorText } from '../../utils/errorText.js'
-import { changeEveryUser, changeUser, TRIES } from '../../utils/changeUsers.js'
+import {
+  changeEveryUser,
+  changeUser,
+  TRIES,
+  whileChangesWait,
+} from '../../utils/changeUsers.js'
 import { logIn } from '../../utils/logins.js'
 
 const SECRET_TOKEN_LENGTH = 32
@@ -321,24 +326,30 @@ export default function ({ db, pickDefaultPfp }) {
   }
 
   // The account goes under its new name, then the old document is removed by the revision just copied, so a wish or
-  // reservation saved to it during the rename is copied again rather than lost
-  async function moveAccount(oldName, newName) {
-    for (let tries = 1; ; tries++) {
-      const old = await db.get(oldName)
-      const { _id, _rev, ...content } = structuredClone(old)
-      renameReferences(oldName, newName)(content)
-      // The first time without a revision, which fails if someone else was just given that name
-      const copied = tries > 1 ? { _rev: (await db.get(newName))._rev } : {}
-      await db.put({ ...content, _id: newName, ...copied })
+  // reservation being saved to it at that moment is copied again rather than lost. Other changes wait, so nobody can
+  // save anything to the new account before the old one is gone.
+  function moveAccount(oldName, newName) {
+    return whileChangesWait(async () => {
+      let copy = null
       try {
-        await db.remove(old)
-        return
+        for (let tries = 1; ; tries++) {
+          const old = await db.get(oldName)
+          const { _id, _rev, ...content } = structuredClone(old)
+          renameReferences(oldName, newName)(content)
+          // The first time without a revision, which fails if someone else was just given that name
+          const over = copy ? { _rev: copy.rev } : {}
+          copy = await db.put({ ...content, _id: newName, ...over })
+          try {
+            return await db.remove(old)
+          } catch (error) {
+            if (error.status !== 409 || tries >= TRIES) throw error
+          }
+        }
       } catch (error) {
-        if (error.status === 409 && tries < TRIES) continue
-        await db.remove(await db.get(newName))
+        if (copy) await db.remove(newName, copy.rev)
         throw error
       }
-    }
+    })
   }
 
   return router

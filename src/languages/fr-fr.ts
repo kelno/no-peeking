@@ -321,6 +321,8 @@ export const strings = {
   WISHLIST_MOVE_DOWN: 'Descendre',
   WISHLIST_MOVE_GUARD:
     'Seul le propriétaire de la liste peut changer son ordre.',
+  WISHLIST_ORDER_FAILED:
+    "Le nouvel ordre n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
   WISHLIST_MOVE_INVALID: 'Déplacement Invalide',
   WISHLIST_MOVE_SUCCESS: 'Article déplacé avec succès!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Direction inconnue',

@@ -12,6 +12,27 @@ const reduceMotion = window.matchMedia(
 
 const wishList = document.querySelector('.wish-list.is-sortable')
 const orderApi = document.querySelector('[type="data/order_api"]')?.textContent
+
+// Answers what went wrong, in words for the person, or nothing once it's saved
+async function saveOrder(order) {
+  try {
+    const res = await fetch(orderApi, {
+      method: 'post',
+      credentials: 'include',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        order: JSON.stringify(order),
+        viewer: document.body.dataset.viewer,
+      }),
+    })
+    return (await res.json()).error
+  } catch (error) {
+    // The line is down, or something other than the app answered
+    console.error(error)
+    return wishList.dataset.orderFailed
+  }
+}
+
 if (wishList && orderApi) {
   Sortable.create(wishList, {
     animation: reduceMotion ? 0 : 150,
@@ -28,22 +49,10 @@ if (wishList && orderApi) {
       const order = [...wishList.children]
         .filter((card) => card.dataset.group === group)
         .map((card) => card.id)
-      try {
-        const res = await fetch(orderApi, {
-          method: 'post',
-          credentials: 'include',
-          headers: { 'content-type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            order: JSON.stringify(order),
-            viewer: document.body.dataset.viewer,
-          }),
-        })
-        const data = await res.json()
-        if (data.error) throw new Error(data.error)
-      } catch (error) {
-        alert(error.message)
-        location.reload()
-      }
+      const error = await saveOrder(order)
+      if (!error) return
+      alert(error)
+      location.reload()
     },
   })
 }

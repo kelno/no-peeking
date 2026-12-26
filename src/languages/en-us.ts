@@ -307,6 +307,8 @@ export const strings = {
   WISHLIST_ITEM_MISSING: 'Failed to find item',
   WISHLIST_MOVE_DOWN: 'Move Down',
   WISHLIST_MOVE_GUARD: "Only the list's owner can reorder it.",
+  WISHLIST_ORDER_FAILED:
+    "The new order couldn't be saved. Check your connection and try again.",
   WISHLIST_MOVE_INVALID: 'Invalid move',
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',

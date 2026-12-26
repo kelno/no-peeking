@@ -98,3 +98,26 @@ test("after a drag, the arrows are those of each card's new place", async () => 
   list.prepend(list.lastElementChild)
   assert.deepEqual(arrows(), expected)
 })
+
+test('a drag that could not be saved says so in plain words', async () => {
+  const { window, run } = await open('wishlist/Alice', 'wishlist.js')
+  let dropped
+  window.Sortable = { create: (_list, options) => (dropped = options.onEnd) }
+  const said = []
+  window.alert = (message) => said.push(message)
+  window.console.error = () => {}
+  await run()
+  const drag = () =>
+    dropped({ oldIndex: 0, newIndex: 1, item: { dataset: {} } })
+
+  const failed =
+    "The new order couldn't be saved. Check your connection and try again."
+  // The line is down, then a proxy answers its own page, then the app refuses
+  window.fetch = () => Promise.reject(new TypeError('Failed to fetch'))
+  await drag()
+  window.fetch = async () => new Response('<h1>Bad gateway</h1>')
+  await drag()
+  window.fetch = async () => Response.json({ error: 'Invalid move' })
+  await drag()
+  assert.deepEqual(said, [failed, failed, 'Invalid move'])
+})

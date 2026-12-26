@@ -61,7 +61,7 @@ block content
   if items.length === 0
     p.has-text-grey= lang('WISHLIST_EMPTY')
   //- role=list, since Safari drops a list's meaning once its bullets are hidden
-  ul.wish-list(class=canManage ? 'is-sortable' : '', role='list')
+  ul.wish-list(class=canManage ? 'is-sortable' : '', role='list', data-order-failed=lang('WISHLIST_ORDER_FAILED'))
     each item in items
       //- What the card's buttons name for screen readers, since each card has the same buttons
       - const itemLabel = item.name || item.url || ''

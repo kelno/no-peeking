@@ -29,6 +29,16 @@ test("a gift takes its name from its link's page", async () => {
   assert.match(added.gifts.at(-1).name, /^A blue kettle/)
 })
 
+test("a heavy page takes none of the app's own memory", async () => {
+  const { app, Bob } = family
+  const before = await app.peakMemory()
+  await Bob.post('wishlist/Bob', {
+    itemUrlOrName: shop.serve('<b>y</b>'.repeat(600_000)),
+  })
+  const taken = (await app.peakMemory()) - before
+  assert.ok(taken < 50, `took ${Math.round(taken)} MB`)
+})
+
 for (const [what, body] of [
   ['a large file', Buffer.alloc(30 * 1024 * 1024, 'some words <b>x</b> ')],
   ['a page too heavy to read', '<b>x</b>'.repeat(600_000)],

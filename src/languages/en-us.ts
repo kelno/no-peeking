@@ -185,7 +185,9 @@ export const strings = {
   // The edit page's button that fills the item from its link, and its help
   NOTE_REFRESH_DATA: 'Fill from link',
   NOTE_REFRESH_HELP: "Takes the name, price and image from the link's page.",
-  NOTE_REFRESH_SAVE_FIRST: 'Save a link first to fill the item from its page.',
+  NOTE_REFRESH_UNSAVED:
+    'Save your changes first, then fill in the rest from the link.',
+  NOTE_REFRESH_NO_LINK: 'Save a link first to fill the item from its page.',
   NOTE_CANCEL: 'Cancel',
   NOTE_SAVE_BUTTON: 'Save Item',
   NOTE_SUCCESS: 'Successfully saved!',

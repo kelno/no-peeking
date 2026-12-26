@@ -195,7 +195,9 @@ export const strings = {
   NOTE_REFRESH_DATA: 'Remplir depuis le lien',
   NOTE_REFRESH_HELP:
     "Reprend le nom, le prix et l'image depuis la page du lien.",
-  NOTE_REFRESH_SAVE_FIRST:
+  NOTE_REFRESH_UNSAVED:
+    "Enregistrez d'abord vos changements, puis remplissez le reste depuis le lien.",
+  NOTE_REFRESH_NO_LINK:
     "Enregistrez d'abord un lien pour pouvoir remplir l'article depuis sa page.",
   NOTE_CANCEL: 'Annuler',
   NOTE_SAVE_BUTTON: "Enregistrer l'article",

@@ -1,6 +1,6 @@
-import getProductData from 'get-product-name'
 import u64 from 'u64'
 
+import { lookUpProduct } from '../productLookup.js'
 import { changeUser } from '../utils/changeUsers.js'
 import {
   checkItemName,
@@ -109,7 +109,7 @@ export class Wishlist {
 
     let productData
     try {
-      if (url) productData = await getProductData(url, _CC.config.proxyServer)
+      if (url) productData = await lookUpProduct(url, _CC.config.proxyServer)
     } catch (err) {
       // The lookup's own error ("Res not ok. Status: 404") means nothing to the person adding the gift
       console.log('Product lookup failed:', JSON.stringify(url?.href), `${err}`)
@@ -321,7 +321,7 @@ export class Wishlist {
 
     let productData
     try {
-      productData = await getProductData(url, _CC.config.proxyServer)
+      productData = await lookUpProduct(url, _CC.config.proxyServer)
     } catch (err) {
       console.log('Product lookup failed:', JSON.stringify(`${url}`), `${err}`)
       throw new Error(_CC.lang('WISHLIST_REFRESH_FAILED'), { cause: err })

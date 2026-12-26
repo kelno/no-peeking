@@ -222,7 +222,8 @@ export class Wishlist {
     })
     await this.#keepOnlyFromAccount(user, () => {
       const item = this.items.find((item) => item.id === id)
-      if (!item) return false
+      // Someone else's by now, when the admin's route freed it first
+      if (item?.pledgedBy !== user) return false
       item.pledgedBy = undefined
     })
   }

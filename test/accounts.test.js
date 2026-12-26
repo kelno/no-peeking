@@ -2,12 +2,17 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 
 import { startFamily } from './support/app.js'
+import { startShop } from './support/shop.js'
 
-let family
+let family, shop
 before(async () => {
-  family = await startFamily(['Bob', 'Carol', 'Dave'])
+  shop = await startShop()
+  family = await startFamily(['Bob', 'Carol', 'Dave', 'Erin', 'Frank'])
 })
-after(() => family.app.stop())
+after(async () => {
+  await family?.app.stop()
+  await shop.stop()
+})
 
 test("someone given a freed username isn't logged in on its former owner's browser", async () => {
   const { Alice, Bob, Carol } = family
@@ -25,4 +30,23 @@ test("someone given a freed username isn't logged in on its former owner's brows
   await Alice.post('admin-settings/edit/remove/Dave')
   await Alice.post('admin-settings/edit/rename/Robert', { newUsername: 'Dave' })
   assert.equal((await family.Dave.get('wishlist')).path, '/gifts/login')
+})
+
+test("a gift still being added when its giver is renamed or removed isn't left under a name nobody has", async () => {
+  const { Alice, Carol, Erin, Frank } = family
+  for (const [giver, name, address, fields] of [
+    [Carol, 'Carol', 'admin-settings/edit/remove/Carol', {}],
+    [Frank, 'Frank', 'admin-settings/edit/rename/Frank', { newUsername: 'F' }],
+  ]) {
+    const link = shop.page(`From ${name}`, { delay: 800 })
+    const adding = giver.post('wishlist/Alice', { itemUrlOrName: link })
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await Alice.post(address, fields)
+
+    assert.equal((await adding).path, '/gifts/login')
+    assert.deepEqual((await adding).errors, [
+      "You weren't logged in any more, so what you just did wasn't saved. Log in and do it again.",
+    ])
+    assert.deepEqual(await Erin.gifts('Alice'), [])
+  }
 })

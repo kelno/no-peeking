@@ -125,6 +125,11 @@ export class Wishlist {
 
     if (url) item.url = url.href
 
+    // The lookup takes seconds, and a gift left under the name of an account removed or renamed meanwhile is one nobody
+    // could cancel or change
+    if (addedBy !== '_CCUNKNOWN' && !(await isAccount(addedBy))) {
+      throw new Error(_CC.lang('LOGIN_ENDED_NOT_SAVED'))
+    }
     await this.#change(() => {
       item.id = this.#newId()
       this.items.push(item)
@@ -344,6 +349,16 @@ const CHANGE_KEYS = ['name', 'url', 'note']
 
 function whatItIs(item) {
   return Object.fromEntries(CHANGE_KEYS.map((key) => [key, item[key]]))
+}
+
+async function isAccount(username) {
+  try {
+    await _CC.usersDb.get(username)
+    return true
+  } catch (error) {
+    if (error.status === 404) return false
+    throw error
+  }
 }
 
 // Only a web address counts as the gift's link. Anything else that parses as a URL ("mailto:…", "note:"),

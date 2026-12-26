@@ -17,6 +17,13 @@ export default function ({ db }) {
     }),
   )
 
+  // The provider sends people back with a code or an error. passport starts a login when there's neither, so these two
+  // addresses, which must be GETs, would do what the POSTs above are there to prevent.
+  router.get(['/redirect', '/link/redirect'], (req, res, next) => {
+    if (req.query.code || req.query.error) return next()
+    res.redirect('/')
+  })
+
   // Callback route once OIDC has authenticated the user
   router.get(
     '/redirect',

@@ -45,6 +45,16 @@ test("a picture's address on a list cannot log in, link or unlink whoever opens 
   for (const address of ['auth/oidc', 'auth/oidc/link', 'auth/oidc/unlink']) {
     assert.equal((await Bob.send(address)).status, 404, address)
   }
+  // Where the provider sends people back, without anything from it
+  for (const address of [
+    'auth/oidc/redirect',
+    'auth/oidc/link/redirect',
+    'auth/oidc/redirect?code=',
+    'auth/oidc/link/redirect?error=',
+  ]) {
+    const response = await Bob.send(address)
+    assert.match(response.headers.get('location'), /^\/gifts\//, address)
+  }
 
   const elsewhere = app.browser()
   await provider.visit(elsewhere, 'auth/oidc', 'bob@provider')

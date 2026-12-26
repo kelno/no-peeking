@@ -116,8 +116,16 @@ export default function ({ db, ensurePfp }) {
     (_req, res, next) => (_CC.config.pfp ? next() : res.redirect('/profile')),
     // Before the upload is read, since it's kept in memory and anyone on the internet can send one
     verifyAuth(),
-    // One byte more than allowed is enough to tell a picture that's too big (below), and the rest isn't kept
-    fileUpload({ limits: { files: 1, fileSize: PFP_MAX_BYTES + 1 } }),
+    // One byte more than allowed is enough to tell a picture that's too big (below), and the rest isn't kept. The form's
+    // only other field is `viewer`, a username (static/js/forms.js)
+    fileUpload({
+      limits: {
+        files: 1,
+        fileSize: PFP_MAX_BYTES + 1,
+        fields: 1,
+        fieldSize: 1000,
+      },
+    }),
     refuseOtherViewer,
     async (req, res) => {
       // Check that a file was uploaded

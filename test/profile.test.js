@@ -107,3 +107,18 @@ test('a picture over the size limit is refused, and the one before stays', async
   )
   assert.deepEqual(largest.successes, ['Profile picture uploaded'])
 })
+
+test("an upload's other fields don't fill the app's memory", async () => {
+  const { app, Bob } = await startFamily(['Bob'], {
+    env: { NODE_OPTIONS: '--max-old-space-size=256' },
+  })
+  try {
+    const form = new FormData()
+    for (let i = 0; i < 400; i++) form.set(`field${i}`, 'a'.repeat(1_000_000))
+    const answer = await Bob.upload('profile/upload-pfp', form)
+    assert.deepEqual(answer.errors, ['No file selected'])
+    assert.ok(app.isRunning())
+  } finally {
+    await app.stop()
+  }
+})

@@ -316,7 +316,8 @@ app.use((req, res, next) => {
   const basepath = req.path.substring(0, req.path.lastIndexOf('/'))
 
   // Clear cookies for paths that are not the base path. See #17
-  if (basepath.length > config.base.length) {
+  // A cookie's path can't hold a ";", which an address can (a username with one), and Express throws when given one
+  if (basepath.length > config.base.length && !/[^ -:=-~]/.test(req.path)) {
     res.clearCookie('christmas_community.connect.sid', { path: req.path })
     res.clearCookie('christmas_community.connect.sid', { path: basepath })
   }

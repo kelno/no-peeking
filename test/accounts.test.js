@@ -50,3 +50,16 @@ test("a gift still being added when its giver is renamed or removed isn't left u
     assert.deepEqual(await Erin.gifts('Alice'), [])
   }
 })
+
+test('an account whose username has a semicolon opens its pages', async () => {
+  const { Alice } = family
+  await Alice.post('admin-settings/add', { newUserUsername: 'Tom;Jerry' })
+
+  for (const address of [
+    'admin-settings/edit/Tom;Jerry',
+    'wishlist/Tom;Jerry',
+    'wishlist/Tom;Jerry/note/1',
+  ]) {
+    assert.equal((await Alice.send(address)).status < 400, true, address)
+  }
+})

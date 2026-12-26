@@ -170,6 +170,14 @@ a.box:hover {
   box-shadow: var(--wish-shadow);
   transition: box-shadow 0.15s;
 }
+/* A moved card comes into view under the fixed top bar, and under the bar an admin acting as someone has, which takes
+   several lines on a phone */
+.wish-card {
+  scroll-margin-top: calc(var(--bulma-navbar-height, 3.25rem) + 1rem);
+}
+.impersonation-bar ~ main .wish-card {
+  scroll-margin-top: calc(var(--bulma-navbar-height, 3.25rem) + 9rem);
+}
 .wish-list.is-sortable .wish-card {
   cursor: grab;
 }

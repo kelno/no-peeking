@@ -93,7 +93,7 @@ block content
             else
               = itemLabel
           if item.note
-            if _CC.settings.get('markdownNotes')
+            if compiledNotes[item.id] != null
               .wish-note.ugc!= compiledNotes[item.id]
             else
               p.wish-note.ugc= item.note
@@ -225,7 +225,7 @@ block print
         span.ugc.has-text-grey= item.url
         if item.note
           .box
-            if _CC.settings.get('markdownNotes')
+            if compiledNotes[item.id] != null
               span.is-block.ugc!= compiledNotes[item.id]
             else
               span.is-block.ugc= item.note

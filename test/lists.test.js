@@ -127,3 +127,25 @@ test('an edit cannot leave a gift with neither a name nor a link', async () => {
     'the shop on the corner',
   )
 })
+
+test('a note that cannot be formatted shows as it was typed, with the rest of the list', async () => {
+  const { Alice, Bob } = family
+  await Alice.post('admin-settings/options', {
+    sessionMaxAgeDays: '7',
+    markdownNotes: 'on',
+  })
+  await Alice.post('wishlist/Alice', {
+    itemUrlOrName: 'Tea',
+    note: '**green**',
+  })
+  await Alice.post('wishlist/Alice', {
+    itemUrlOrName: 'Riddle',
+    note: '>'.repeat(30_000),
+  })
+
+  const list = await Bob.get('wishlist/Alice')
+
+  assert.deepEqual(list.errors, [])
+  assert.ok(list.gifts.at(-2).html.includes('<strong>green</strong>'))
+  assert.ok(list.gifts.at(-1).html.includes('&gt;'.repeat(30_000)))
+})

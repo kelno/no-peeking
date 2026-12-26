@@ -13,6 +13,18 @@ import { ITEM_NAME_MAX_LENGTH } from '../../utils/itemName.js'
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
 
+// A note's Markdown as HTML, or null for one marked can't read (thousands of nested quotes overflow its stack), which
+// the page then shows as typed, since one note must not keep the whole list from everyone
+function formatNote(item) {
+  try {
+    // Older gifts may have no note, since add() hasn't always stored an empty one
+    return DOMPurify.sanitize(marked.parse(item.note ?? '', { async: false }))
+  } catch (error) {
+    console.log('Note not formatted:', item.id, `${error}`)
+    return null
+  }
+}
+
 const totals = (wishlist) => {
   let unpledged = 0
   let pledged = 0
@@ -86,10 +98,7 @@ export default function (db) {
         const compiledNotes = {}
         if (_CC.settings.get('markdownNotes')) {
           for (const item of items) {
-            // Older gifts may have no note, since add() hasn't always stored an empty one
-            compiledNotes[item.id] = DOMPurify.sanitize(
-              marked.parse(item.note ?? '', { async: false }),
-            )
+            compiledNotes[item.id] = formatNote(item)
           }
         }
 

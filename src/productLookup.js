@@ -11,9 +11,15 @@ let lookupBefore = Promise.resolve()
 // reads whole and parses as a page. So it runs in a thread of its own (productLookupWorker.js), whose memory running
 // out or whose time running over ends the lookup and not the app, and which leaves the app answering everyone else
 // meanwhile. One thread at a time, since MEMORY_MB counts only a part of what one takes (a page of nothing but small
-// tags took about 330 MB), and a small machine hasn't got that several times.
+// tags took about 330 MB), and a small machine hasn't got that several times. The time spent waiting for one's turn
+// counts too, so that every answer comes before the form can be sent again (ANSWER_MS in static/js/forms.js).
 export function lookUpProduct(url, proxy) {
-  const lookup = lookupBefore.then(() => lookUpInThread(url, proxy))
+  const deadline = Date.now() + TIMEOUT_MS
+  const lookup = lookupBefore.then(() => {
+    const timeLeft = deadline - Date.now()
+    if (timeLeft <= 0) throw new Error('No turn in time, behind other lookups')
+    return lookUpInThread(url, proxy, timeLeft)
+  })
   lookupBefore = lookup.then(
     () => {},
     () => {},
@@ -22,7 +28,7 @@ export function lookUpProduct(url, proxy) {
 }
 
 // Answers once the thread is gone, and its memory with it
-function lookUpInThread(url, proxy) {
+function lookUpInThread(url, proxy, timeLeft) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(
       new URL('./productLookupWorker.js', import.meta.url),
@@ -36,9 +42,9 @@ function lookUpInThread(url, proxy) {
       'The lookup stopped without an answer',
     )
     const stop = setTimeout(() => {
-      error = new Error(`Stopped after ${TIMEOUT_MS} ms`)
+      error = new Error('Stopped, out of time')
       void worker.terminate()
-    }, TIMEOUT_MS)
+    }, timeLeft)
     worker.once('message', (answer) => {
       error = answer.error ? new Error(answer.error) : null
       product = answer.product

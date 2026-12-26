@@ -100,3 +100,17 @@ test('gifts added at the same moment have their pages read one at a time', async
   )
   assert.equal(shop.mostAtOnce(), 1)
 })
+
+test('a gift behind slow pages is answered before its button can be pressed again', async () => {
+  const { Alice, Bob } = family
+  const add = (person, link) =>
+    person.post('wishlist/Alice', { itemUrlOrName: link, suggest: '1' })
+  const slow = [1, 2].map((i) =>
+    add(Alice, shop.page(`Slow ${i}`, { delay: 60_000 })),
+  )
+  const started = Date.now()
+  await add(Bob, shop.page('A quick one'))
+  // ANSWER_MS in src/static/js/forms.js
+  assert.ok(Date.now() - started < 20_000, `${Date.now() - started} ms`)
+  await Promise.all(slow)
+})

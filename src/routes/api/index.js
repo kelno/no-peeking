@@ -1,12 +1,15 @@
 import Wishlist from './wishlist/index.js'
 
-import verifyAuth from '../../middlewares/verifyAuth.js'
 import express from 'express'
 
 export default function () {
   const router = express.Router()
 
-  router.use(verifyAuth())
+  // Answered in JSON, as the page's script reads it (static/js/wishlist.js), rather than sent to the login page
+  router.use((req, res, next) => {
+    if (req.isAuthenticated()) return next()
+    res.status(401).send({ error: _CC.lang('LOGIN_ENDED_NOT_SAVED') })
+  })
 
   router.get('/', (_req, res) => {
     res.send({

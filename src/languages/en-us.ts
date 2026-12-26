@@ -153,6 +153,9 @@ export const strings = {
   LOGIN_INCORRECT_USERNAME: 'Incorrect username',
   LOGIN_INCORRECT_PASSWORD: 'Incorrect password',
   LOGIN_MISSING_CREDENTIALS: 'Type your username and your password.',
+  // Something sent once the login had ended (middlewares/verifyAuth.js)
+  LOGIN_ENDED_NOT_SAVED:
+    "You weren't logged in any more, so what you just did wasn't saved. Log in and do it again.",
   LOGIN_NO_PASSWORD_YET:
     'This account has no password yet: open the link you were sent to choose one.',
   LOGIN_SSO_UNKNOWN_USER: 'Unknown user',

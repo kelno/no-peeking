@@ -25,6 +25,11 @@ export default function (options) {
       })
       return next()
     }
+    // A form sent once the login ended (a page left open, a logout in another tab) would otherwise just show the login,
+    // as if the gift or reservation had gone through
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      req.flash('error', _CC.lang('LOGIN_ENDED_NOT_SAVED'))
+    }
     res.redirect(options.failureRedirect || _CC.config.defaultFailureRedirect)
   }
 }

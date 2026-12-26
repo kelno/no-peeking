@@ -149,3 +149,15 @@ test('a note that cannot be formatted shows as it was typed, with the rest of th
   assert.ok(list.gifts.at(-2).html.includes('<strong>green</strong>'))
   assert.ok(list.gifts.at(-1).html.includes('&gt;'.repeat(30_000)))
 })
+
+test('a very long link with words after it keeps nobody waiting', async () => {
+  const { Alice, Bob } = family
+  const adding = Bob.post('wishlist/Bob', {
+    itemUrlOrName: `https://shop.example/${'a'.repeat(150_000)} the red one`,
+  })
+  const started = Date.now()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await Alice.get('wishlist')
+  assert.ok(Date.now() - started < 5000)
+  await adding
+})

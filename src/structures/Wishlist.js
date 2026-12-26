@@ -102,7 +102,8 @@ export class Wishlist {
     const nonFatalErrors = []
 
     // Words typed before the link name the gift, rather than being dropped for the shop page's title
-    const lastWord = itemUrlOrName.match(/\S+$/)[0]
+    // split, since matching /\S+$/ takes time in the square of a long link's length when more words follow it
+    const lastWord = itemUrlOrName.split(/\s+/).at(-1)
     const url = parseURL(lastWord)
     const typedName = url
       ? itemUrlOrName.slice(0, -lastWord.length).trim()

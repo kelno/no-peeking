@@ -51,3 +51,33 @@ test('no page is kept by the browser, which would show it to the next person log
     assert.equal(response.headers.get('cache-control'), 'no-store', address)
   }
 })
+
+test("a reserved gift's earlier version is kept short, since a long one would slow its owner's own pages", async () => {
+  const { Alice, Bob } = family
+  const long = 'A very long story. '.repeat(1000)
+  await Bob.post('wishlist/Bob', { itemUrlOrName: 'A book', note: long })
+  const { id } = (await Alice.gifts('Bob')).at(-1)
+  await Alice.post(`wishlist/Bob/pledge/${id}`)
+  const edit = (note) =>
+    Bob.post(`wishlist/Bob/note/${id}`, {
+      name: 'A book',
+      url: '',
+      note,
+      price: '',
+      image: '',
+    })
+  const warning = async () =>
+    (await Alice.gifts('Bob'))
+      .at(-1)
+      .html.match(/Changed since you reserved it[\s\S]*?<form/)?.[0]
+
+  await edit('A short one')
+  assert.match(await warning(), /A very long story\./)
+  assert.ok((await warning()).length < 3000)
+
+  // Changed after what is kept of it, then back as it was
+  await edit(`${long}But a different end`)
+  assert.ok(await warning())
+  await edit(long)
+  assert.equal(await warning(), undefined)
+})

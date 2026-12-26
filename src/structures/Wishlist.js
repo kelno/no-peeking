@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import u64 from 'u64'
 
 import { lookUpProduct } from '../productLookup.js'
@@ -269,12 +271,10 @@ export class Wishlist {
   // username of who changes it.
   #keepVersionForReserver(item, before, editor) {
     if (!item.pledgedBy || item.pledgedBy === editor) return
-    const same = (a, b) =>
-      CHANGE_KEYS.every((key) => (a[key] || '') === (b[key] || ''))
-    if (!item.beforeChange && !same(before, item)) {
-      item.beforeChange = before
-    } else if (item.beforeChange && same(item.beforeChange, item)) {
-      delete item.beforeChange
+    if (item.beforeChange) {
+      if (item.beforeChange.whole === hashOf(item)) delete item.beforeChange
+    } else if (hashOf(before) !== hashOf(item)) {
+      item.beforeChange = shortVersion(before)
     }
   }
 
@@ -393,6 +393,25 @@ const CHANGE_KEYS = ['name', 'url', 'note']
 
 function whatItIs(item) {
   return Object.fromEntries(CHANGE_KEYS.map((key) => [key, item[key]]))
+}
+
+// What the reserver is shown of a gift as it was. Cut, since it's kept in the list owner's own document, whose size they
+// could feel in how long their pages take, and so learn that the gift is reserved (D-03). `whole` tells whether the gift
+// is back as it was, beyond what's cut.
+const KEPT_LENGTH = 1000
+
+function shortVersion(item) {
+  const cut = (text) =>
+    text?.length > KEPT_LENGTH ? `${text.slice(0, KEPT_LENGTH)}…` : text
+  return {
+    ...Object.fromEntries(CHANGE_KEYS.map((key) => [key, cut(item[key])])),
+    whole: hashOf(item),
+  }
+}
+
+function hashOf(item) {
+  const content = CHANGE_KEYS.map((key) => item[key] || '')
+  return createHash('sha256').update(JSON.stringify(content)).digest('hex')
 }
 
 // Takes a reservation off a gift

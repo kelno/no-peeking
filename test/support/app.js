@@ -211,6 +211,6 @@ function gifts(html) {
       reservedBy: card.includes('Reserved by you')
         ? 'you'
         : (card.match(/Reserved by ([^<]*)/)?.[1] ?? null),
-      html: card.split('</li>')[0],
+      html: card.split('<form class="box"')[0],
     }))
 }

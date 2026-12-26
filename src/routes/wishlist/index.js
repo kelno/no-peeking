@@ -13,12 +13,28 @@ import { ITEM_NAME_MAX_LENGTH } from '../../utils/itemName.js'
 const window = new JSDOM('').window
 const DOMPurify = createDOMPurify(window)
 
-// A note's Markdown as HTML, or null for one marked can't read (thousands of nested quotes overflow its stack), which
-// the page then shows as typed, since one note must not keep the whole list from everyone
+// What Markdown makes, and nothing else HTML can do: a style could load an address only on a reserved card, which tells
+// the note's author, the list's owner, that it's reserved (D-03), and a form would post as whoever presses its button
+const NOTE_HTML = {
+  ALLOWED_TAGS:
+    'a b blockquote br code del em h1 h2 h3 h4 h5 h6 hr i img li ol p pre s strong table tbody td th thead tr u ul'.split(
+      ' ',
+    ),
+  ALLOWED_ATTR: ['align', 'alt', 'href', 'src', 'start', 'title'],
+  ALLOW_ARIA_ATTR: false,
+  ALLOW_DATA_ATTR: false,
+}
+// marked's time grows with the square of some texts' length, and the app answers nobody meanwhile
+const FORMATTED_NOTE_MAX_LENGTH = 10_000
+
+// A note's Markdown as HTML, or null for one too long or that marked can't read (thousands of nested quotes overflow
+// its stack), which the page then shows as typed, since one note must not keep the list from everyone
 function formatNote(item) {
+  // Older gifts may have no note, since add() hasn't always stored an empty one
+  const note = item.note ?? ''
+  if (note.length > FORMATTED_NOTE_MAX_LENGTH) return null
   try {
-    // Older gifts may have no note, since add() hasn't always stored an empty one
-    return DOMPurify.sanitize(marked.parse(item.note ?? '', { async: false }))
+    return DOMPurify.sanitize(marked.parse(note, { async: false }), NOTE_HTML)
   } catch (error) {
     console.log('Note not formatted:', item.id, `${error}`)
     return null

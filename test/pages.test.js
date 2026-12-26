@@ -121,3 +121,13 @@ test('a drag that could not be saved says so in plain words', async () => {
   await drag()
   assert.deepEqual(said, [failed, failed, 'Invalid move'])
 })
+
+test('the browser is asked not to put back what someone typed for the next person', async () => {
+  const { document } = await open('wishlist/Alice')
+  for (const id of ['addItemUrlOrName', 'addItemNote']) {
+    assert.equal(
+      document.getElementById(id).getAttribute('autocomplete'),
+      'off',
+    )
+  }
+})

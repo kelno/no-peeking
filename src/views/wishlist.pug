@@ -181,6 +181,7 @@ block content
           input.input#addItemUrlOrName(
             type='text',
             name='itemUrlOrName',
+            autocomplete='off',
             required,
             data-name-max=ITEM_NAME_MAX_LENGTH,
             data-name-too-long=lang('WISHLIST_NAME_TOO_LONG', ITEM_NAME_MAX_LENGTH),
@@ -193,6 +194,7 @@ block content
         .control
           textarea.textarea#addItemNote(
             name='note',
+            autocomplete='off',
             placeholder=lang('WISHLIST_OPTIONAL')
           )
       .field.is-grouped.is-grouped-multiline

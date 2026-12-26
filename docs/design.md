@@ -34,7 +34,7 @@ The whole app rests on one rule: a list's owner must not learn which of their gi
 - "Fill from link" applies its result to the item as it is when the lookup ends, since the lookup takes seconds. When the page had nothing to fill in, or the link changed during the lookup, it says so and changes nothing (`WISHLIST_REFRESH_NO_DATA`, `WISHLIST_REFRESH_LINK_CHANGED`).
 - Routes flash an error's own words through `errorText` (`src/utils/errorText.js`): flashing the error object stores "{}" in the session, and `${error}` starts with "Error: ", which says nothing to the person.
 
-- A form is sent once however often its button is pressed while the answer is on its way, and the button shows that it's working (`src/static/js/forms.js`). A double tap otherwise added a gift twice, or answered "Item already reserved" to the person who had just reserved it. The script loads before the forms, so it covers one pressed while the page is still arriving, as does the question before deleting.
+- A form is sent once however often its button is pressed while the answer is on its way, and the button shows that it's working (`src/static/js/forms.js`). When no answer comes within 20 seconds, it can be pressed again. A double tap otherwise added a gift twice, or answered "Item already reserved" to the person who had just reserved it. The script loads before the forms, so it covers one pressed while the page is still arriving, as does the question before deleting.
 
 ### Who may change an item
 

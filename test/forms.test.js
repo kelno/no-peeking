@@ -57,3 +57,17 @@ test('a form says whose page it was sent from', () => {
   window.document.querySelector('form').dispatchEvent(event)
   assert.equal(sent.get('viewer'), 'Bob')
 })
+
+test('a form whose answer never came can be sent again, its text still there', () => {
+  const later = []
+  const { window, sent, button } = open(
+    '<form method="post"><button>Add</button></form>',
+  )
+  window.setTimeout = (then) => later.push(then)
+  button.click()
+  later.forEach((then) => then())
+  // Bulma lets nobody press a button that is loading
+  assert.ok(!button.classList.contains('is-loading'))
+  button.click()
+  assert.equal(sent.length, 2)
+})

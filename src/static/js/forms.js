@@ -4,11 +4,11 @@
 // A second press while the first is being answered would do the thing twice (a gift added twice), or answer that it's
 // already done, as if it had failed. It's ignored for as long as an answer may take, a product lookup included.
 const ANSWER_MS = 20_000
-const sentAt = new WeakMap()
+const sent = new WeakSet()
 
 document.addEventListener('submit', (event) => {
   const form = event.target
-  if (Date.now() - (sentAt.get(form) ?? -Infinity) < ANSWER_MS) {
+  if (sent.has(form)) {
     event.preventDefault()
     return
   }
@@ -17,11 +17,15 @@ document.addEventListener('submit', (event) => {
     event.preventDefault()
     return
   }
-  sentAt.set(form, Date.now())
-  // Shows that the press counted. Bulma draws this on buttons only
-  if (event.submitter?.matches('button')) {
-    event.submitter.classList.add('is-loading')
-  }
+  sent.add(form)
+  // Shows that the press counted. Bulma draws this on buttons only, and lets nobody press them meanwhile
+  const button = event.submitter?.matches('button') ? event.submitter : null
+  button?.classList.add('is-loading')
+  // The page is still there when no answer came (a lost connection, a press on "stop"), and so is what was typed
+  setTimeout(() => {
+    sent.delete(form)
+    button?.classList.remove('is-loading')
+  }, ANSWER_MS)
 })
 
 // Says whose page the form is on, so that one left open from before another account logged in on this browser is refused

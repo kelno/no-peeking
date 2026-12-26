@@ -6,13 +6,13 @@ block content
     .field
       label.label= lang('SETUP_USERNAME')
       .control.has-icons-left
-        input.input(type='text', name='adminUsername', placeholder=lang('SETUP_USERNAME_PLACEHOLDER'))
+        input.input(type='text', name='adminUsername', required, placeholder=lang('SETUP_USERNAME_PLACEHOLDER'))
         span.icon.is-small.is-left
           i.fas.fa-user(aria-hidden='true')
     .field
       label.label= lang('SETUP_PASSWORD')
       .control.has-icons-left
-        input.input(type='password', name='adminPassword', placeholder=lang('SETUP_PASSWORD_PLACEHOLDER'))
+        input.input(type='password', name='adminPassword', required, placeholder=lang('SETUP_PASSWORD_PLACEHOLDER'))
         span.icon.is-small.is-left
           i.fas.fa-lock(aria-hidden='true')
     .field

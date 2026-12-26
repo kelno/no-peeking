@@ -1,3 +1,14 @@
+// A gift needs a name or a link, and the server's refusal would lose the rest of what was typed
+;(() => {
+  const name = document.getElementById('noteName')
+  const url = document.getElementById('noteUrl')
+  const check = () => {
+    name.required = url.value.trim() === ''
+  }
+  url.addEventListener('input', check)
+  check()
+})()
+
 // The edit page's "Fill from link" button sends a form of its own, and the page comes back as the gift is then saved, so
 // it waits until nothing typed would be lost
 ;(() => {

@@ -62,3 +62,22 @@ test('"Fill from link" waits until what was typed is saved', async () => {
   assert.equal(button.disabled, false)
   assert.match(help.textContent, /^Takes the name/)
 })
+
+test('a form left without what it needs is not sent, so the rest of it is not lost', async () => {
+  const list = await open('wishlist/Alice', 'itemName.js')
+  const adding = list.document.getElementById('addWishlistItem')
+  list.type('addItemNote', 'The blue one')
+  assert.equal(adding.checkValidity(), false)
+  list.type('addItemUrlOrName', 'A kettle')
+  assert.equal(adding.checkValidity(), true)
+
+  const { id } = (await family.Alice.gifts('Alice'))[1]
+  const edit = await open(`wishlist/Alice/note/${id}`, 'note.js')
+  await edit.run()
+  const editing = edit.document.getElementById('noteForm')
+  edit.type('noteName', '')
+  assert.equal(editing.checkValidity(), false)
+  // A gift may go without a name when it has a link
+  edit.type('noteUrl', 'https://shop.example/two')
+  assert.equal(editing.checkValidity(), true)
+})
